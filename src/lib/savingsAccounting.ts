@@ -107,14 +107,45 @@ export function diffCalendarDays(fromIso: string, toIso: string): number | null 
 }
 
 /**
- * Return strictly isolated entries for one goal and currency, newest first.
+ * Deduplicate savings entries strictly by non-empty trimmed ID, preserving the
+ * first occurrence without mutating or deleting stored records.
+ */
+export function deduplicateSavingsEntries(allEntries: SavingsEntry[]): SavingsEntry[] {
+  const seenIds = new Set<string>();
+  const unique: SavingsEntry[] = [];
+  for (const e of allEntries) {
+    const id = typeof e?.id === 'string' ? e.id.trim() : '';
+    if (!id || seenIds.has(id)) continue;
+    seenIds.add(id);
+    unique.push(e);
+  }
+  return unique;
+}
+
+/**
+ * Inspect stored savings entries for duplicate IDs without modifying data.
+ */
+export function findDuplicateSavingsEntryIds(allEntries: SavingsEntry[]): string[] {
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const e of allEntries) {
+    const id = typeof e?.id === 'string' ? e.id.trim() : '';
+    if (!id) continue;
+    if (seen.has(id)) dupes.add(id);
+    else seen.add(id);
+  }
+  return Array.from(dupes).sort();
+}
+
+/**
+ * Return strictly isolated, deduplicated entries for one goal and currency, newest first.
  */
 export function getGoalEntries(
   goalId: string,
   allEntries: SavingsEntry[],
   currency: Currency
 ): SavingsEntry[] {
-  return allEntries
+  return deduplicateSavingsEntries(allEntries)
     .filter((e) => e.goalId === goalId && e.currency === currency)
     .sort((a, b) => {
       const dateCmp = b.date.localeCompare(a.date);
@@ -229,7 +260,7 @@ export function computeTotalSavingsEntriesNet(
         .reduce((sum, g) => sum + Math.max(0, g.initialSaved || 0), 0)
     : 0;
   let net = goalBaseline;
-  for (const e of allEntries) {
+  for (const e of deduplicateSavingsEntries(allEntries)) {
     if (e.currency !== currency) continue;
     const amt = Number.isFinite(e.amount) && e.amount > 0 ? e.amount : 0;
     if (e.type === 'deposit') net += amt;
@@ -277,14 +308,8 @@ export function computeSixGoalsTotalSaved(
   let totalSaved = 0;
   let totalTarget = 0;
 
-  // Track unique entry IDs to prevent duplicate counting even if imported backups contain duplicates
-  const seenIds = new Set<string>();
-  const uniqueEntries: SavingsEntry[] = [];
-  for (const e of allEntries) {
-    if (!e.id || seenIds.has(e.id)) continue;
-    seenIds.add(e.id);
-    uniqueEntries.push(e);
-  }
+  // Deduplicate consistently using the shared ID-integrity helper
+  const uniqueEntries = deduplicateSavingsEntries(allEntries);
 
   for (const id of SIX_PRIMARY_GOAL_IDS) {
     const g = goals.find((item) => item.id === id);
@@ -306,4 +331,24 @@ export function computeSixGoalsTotalSaved(
     totalTarget,
     overallProgressPercent,
   };
+}
+
+/**
+ * Returns strictly positive business net profit (losses contribute 0 so they
+ * never deduct from Total Saved or other Goals while remaining reflected in Business balance).
+ */
+export function computePositiveBusinessProfit(businessNetProfit: number): number {
+  return Number.isFinite(businessNetProfit) && businessNetProfit > 0 ? businessNetProfit : 0;
+}
+
+/**
+ * Combines positive six-goal savings with positive business net profit exactly once.
+ * Business entries live in a separate ledger from savingsEntries so there is zero double counting.
+ */
+export function computeCombinedTotalSaved(
+  sixGoalsTotalSaved: number,
+  businessNetProfit: number
+): number {
+  const safeGoals = Number.isFinite(sixGoalsTotalSaved) && sixGoalsTotalSaved > 0 ? sixGoalsTotalSaved : 0;
+  return safeGoals + computePositiveBusinessProfit(businessNetProfit);
 }

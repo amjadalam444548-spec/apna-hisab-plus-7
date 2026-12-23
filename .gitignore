@@ -9,3 +9,4 @@ coverage/
 .vite/
 *.local
 *.zip
+!public/apna-hisab-plus-website.zip

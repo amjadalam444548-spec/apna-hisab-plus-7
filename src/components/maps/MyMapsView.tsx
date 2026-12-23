@@ -20,6 +20,7 @@ import {
 
 interface MyMapsViewProps {
   settings: AppSettings;
+  syncKey?: number;
   onBack: () => void;
 }
 
@@ -34,9 +35,9 @@ const DAY_PRESETS = [
  * Page 1 — Create Map (Goal Name + dropdown presets, Target Amount, Days, Orange "Create Saving Grid")
  * Page 2 — Saving Grid Page (Mixed non-equal daily buttons totaling exact Target Amount,
  *          Blue #3B82F6 when paid, progress bar, feedback message, Mark As Complete button).
- * Stored locally under `ahp_saving_maps_v1` — strictly isolated from Goals & balances.
+ * Stored locally under `ahp_saving_maps_v1` — included in full JSON backup/restore & Clear All Data.
  */
-export function MyMapsView({ settings, onBack }: MyMapsViewProps) {
+export function MyMapsView({ settings, syncKey = 0, onBack }: MyMapsViewProps) {
   const isUr = settings.language === 'ur';
   const [maps, setMaps] = useState<SavingMap[]>(() => loadSavingMaps());
   const [activeMapId, setActiveMapId] = useState<string | null>(null);
@@ -51,9 +52,28 @@ export function MyMapsView({ settings, onBack }: MyMapsViewProps) {
   // Grid click feedback message
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  // Sync cleanly when full backup is restored or all data is wiped
   useEffect(() => {
-    saveSavingMaps(maps);
-  }, [maps]);
+    setMaps(loadSavingMaps());
+  }, [syncKey]);
+
+  const persistNextMaps = (nextMaps: SavingMap[]): boolean => {
+    try {
+      saveSavingMaps(nextMaps);
+      setMaps(nextMaps);
+      return true;
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : isUr
+            ? 'براؤزر اسٹوریج میں نقشہ محفوظ نہیں ہو سکا۔'
+            : 'Could not save My Maps to browser LocalStorage.';
+      setFormError(msg);
+      setStatusMessage(msg);
+      return false;
+    }
+  };
 
   const activeMap = useMemo(
     () => maps.find((m) => m.id === activeMapId) ?? null,
@@ -93,7 +113,7 @@ export function MyMapsView({ settings, onBack }: MyMapsViewProps) {
     }
 
     const newMap = createSavingMap(cleanGoal, targetNum, Math.floor(daysNum));
-    setMaps((prev) => [newMap, ...prev]);
+    if (!persistNextMaps([newMap, ...maps])) return;
     setActiveMapId(newMap.id);
     setStatusMessage(null);
     setPage('grid');
@@ -106,31 +126,31 @@ export function MyMapsView({ settings, onBack }: MyMapsViewProps) {
     let markedPaid = false;
     let updatedTotalPaid = 0;
 
-    setMaps((prev) =>
-      prev.map((m) => {
-        if (m.id !== activeMap.id) return m;
-        const nextCells = m.cells.map((c) => {
-          if (c.index !== cellIndex) return c;
-          clickedAmount = c.amount;
-          markedPaid = !c.paid;
-          return {
-            ...c,
-            paid: markedPaid,
-            paidAt: markedPaid ? Date.now() : undefined,
-          };
-        });
-        updatedTotalPaid = nextCells
-          .filter((c) => c.paid)
-          .reduce((sum, c) => sum + c.amount, 0);
-        const allPaidNow = nextCells.length > 0 && nextCells.every((c) => c.paid);
+    const nextMaps = maps.map((m) => {
+      if (m.id !== activeMap.id) return m;
+      const nextCells = m.cells.map((c) => {
+        if (c.index !== cellIndex) return c;
+        clickedAmount = c.amount;
+        markedPaid = !c.paid;
         return {
-          ...m,
-          cells: nextCells,
-          completed: allPaidNow ? m.completed : false,
-          updatedAt: Date.now(),
+          ...c,
+          paid: markedPaid,
+          paidAt: markedPaid ? Date.now() : undefined,
         };
-      })
-    );
+      });
+      updatedTotalPaid = nextCells
+        .filter((c) => c.paid)
+        .reduce((sum, c) => sum + c.amount, 0);
+      const allPaidNow = nextCells.length > 0 && nextCells.every((c) => c.paid);
+      return {
+        ...m,
+        cells: nextCells,
+        completed: allPaidNow ? m.completed : false,
+        updatedAt: Date.now(),
+      };
+    });
+
+    if (!persistNextMaps(nextMaps)) return;
 
     const fmtAmt = formatMapAmount(clickedAmount);
     const fmtTot = formatMapAmount(updatedTotalPaid);
@@ -144,11 +164,10 @@ export function MyMapsView({ settings, onBack }: MyMapsViewProps) {
 
   const handleMarkComplete = () => {
     if (!activeMap || !activeStats?.allPaid) return;
-    setMaps((prev) =>
-      prev.map((m) =>
-        m.id === activeMap.id ? { ...m, completed: true, updatedAt: Date.now() } : m
-      )
+    const nextMaps = maps.map((m) =>
+      m.id === activeMap.id ? { ...m, completed: true, updatedAt: Date.now() } : m
     );
+    if (!persistNextMaps(nextMaps)) return;
     setStatusMessage(
       isUr
         ? `مبارک ہو! ${activeMap.goalName} کا سیونگ گرڈ مکمل ہو گیا۔`
@@ -157,7 +176,8 @@ export function MyMapsView({ settings, onBack }: MyMapsViewProps) {
   };
 
   const handleDeleteMap = (id: string) => {
-    setMaps((prev) => prev.filter((m) => m.id !== id));
+    const nextMaps = maps.filter((m) => m.id !== id);
+    if (!persistNextMaps(nextMaps)) return;
     if (activeMapId === id) {
       setActiveMapId(null);
       setPage('create');

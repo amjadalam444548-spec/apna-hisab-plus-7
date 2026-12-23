@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import type {
   AppSettings,
-  BusinessBackupPayload,
   BusinessEntry,
   BusinessLoan,
   BusinessLoanRepayment,
@@ -39,7 +38,6 @@ import type {
   UserProfile,
 } from './types';
 import {
-  type AdConsentChoice,
   dbApi,
   DEFAULT_BUSINESS_PROFILE,
   DEFAULT_EDUCATION_PROFILE,
@@ -47,10 +45,8 @@ import {
   DEFAULT_PROFILE,
   DEFAULT_SETTINGS,
   getLocalStorageUsageBytes,
-  loadAdConsent,
   loadAllData,
   loadSettings,
-  saveAdConsent,
   saveSettings,
 } from './lib/db';
 import {
@@ -62,6 +58,7 @@ import {
 } from './lib/accounting';
 import { computeBusinessSummary } from './lib/businessAccounting';
 import {
+  computeCombinedTotalSaved,
   computeSixGoalsTotalSaved,
   computeTotalSavingsEntriesNet,
 } from './lib/savingsAccounting';
@@ -79,8 +76,10 @@ import {
   shouldAutoRefreshRates,
 } from './lib/rates';
 import { ApnaHisabLogo } from './components/ApnaHisabLogo';
-import { BannerAdSlot } from './components/BannerAdSlot';
 import { FooterDisclaimer } from './components/FooterDisclaimer';
+import { OnboardingScreens } from './components/onboarding/OnboardingScreens';
+import { hasCompletedOnboarding, markOnboardingCompleted } from './lib/onboarding';
+import { applyRouteSeoMetadata, resolveInitialRouteFromUrl } from './lib/seoRoutes';
 import { HomeView } from './components/HomeView';
 import { HomeHisabView } from './components/home/HomeHisabView';
 import { GoldTool } from './components/tools/GoldTool';
@@ -112,7 +111,11 @@ interface ModalConfig {
 
 export default function App() {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
-  const [route, setRoute] = useState<RouteId>('home');
+  const [initialUrlRoute] = useState<RouteId | null>(() => resolveInitialRouteFromUrl());
+  const [route, setRoute] = useState<RouteId>(() => initialUrlRoute ?? 'home');
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(
+    () => !initialUrlRoute && !hasCompletedOnboarding()
+  );
   const [activeGoalId, setActiveGoalId] = useState<string>('saving_money');
   const [profileSubPage, setProfileSubPage] = useState<ProfileSubPage>('main');
   const [loadingDb, setLoadingDb] = useState(true);
@@ -128,7 +131,7 @@ export default function App() {
   const [educationProfile, setEducationProfile] = useState<EducationProfile>(DEFAULT_EDUCATION_PROFILE);
   const [rates, setRates] = useState<RatesState>(() => loadInitialRatesState());
   const [toast, setToast] = useState<string | null>(null);
-  const [adConsent, setAdConsent] = useState<AdConsentChoice>(() => loadAdConsent());
+  const [mapsSyncKey, setMapsSyncKey] = useState(0);
   const [backupFeedback, setBackupFeedback] = useState<BackupFeedback | null>(null);
 
   const [txModal, setTxModal] = useState<ModalConfig>({
@@ -165,10 +168,28 @@ export default function App() {
     document.documentElement.dir = isRtlLanguage(settings.language) ? 'rtl' : 'ltr';
   }, [settings.language]);
 
-  // Persist settings
+  // Keep per-route SEO title, meta description, OpenGraph, and dynamic canonical synced
   useEffect(() => {
-    saveSettings(settings);
-  }, [settings]);
+    applyRouteSeoMetadata(route);
+  }, [route]);
+
+  const handleFinishOnboarding = useCallback(() => {
+    markOnboardingCompleted();
+    setShowOnboarding(false);
+  }, []);
+
+  const handleReplayOnboarding = useCallback(() => {
+    setShowOnboarding(true);
+  }, []);
+
+  // Persist settings and surface storage errors instead of swallowing them
+  useEffect(() => {
+    try {
+      saveSettings(settings);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save settings.');
+    }
+  }, [settings, showToast]);
 
   // First-visit independent browser language + IP-based country detection (no GPS)
   useEffect(() => {
@@ -357,16 +378,21 @@ export default function App() {
     [savingsEntries, goals, settings.currency]
   );
 
+  const totalSavedWithBusinessProfit = useMemo(
+    () => computeCombinedTotalSaved(sixGoalsBreakdown.totalSaved, businessAllSummary.netProfit),
+    [sixGoalsBreakdown.totalSaved, businessAllSummary.netProfit]
+  );
+
   const summary = useMemo(() => {
     const base = computeLedgerSummary(transactions, settings.currency);
     return {
       ...base,
-      totalSaved: sixGoalsBreakdown.totalSaved,
+      totalSaved: totalSavedWithBusinessProfit,
       availableBalance: base.personalIncome - base.totalSpent - (base.totalSaved + totalSavingsFlow),
       cashInHand: businessAllSummary.currentBalance,
       businessProfitLoss: businessAllSummary.netProfit,
     };
-  }, [transactions, settings.currency, businessAllSummary, sixGoalsBreakdown, totalSavingsFlow]);
+  }, [transactions, settings.currency, businessAllSummary, totalSavedWithBusinessProfit, totalSavingsFlow]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -405,11 +431,6 @@ export default function App() {
       defaultTool: tx.tool,
       defaultCategory: tx.category,
     });
-  }, []);
-
-  const handleAdConsentChange = useCallback((choice: AdConsentChoice) => {
-    saveAdConsent(choice);
-    setAdConsent(choice);
   }, []);
 
   const handleSaveTx = useCallback(
@@ -735,15 +756,26 @@ export default function App() {
     async (file: File) => {
       try {
         const text = await file.text();
-        const payload = JSON.parse(text) as BusinessBackupPayload;
+        let payload: unknown;
+        try {
+          payload = JSON.parse(text);
+        } catch {
+          throw new Error('Selected business backup file is not valid JSON.');
+        }
         await dbApi.importBusinessBackup(payload);
         const reloaded = await loadAllData();
         setBusinessEntries(reloaded.businessEntries);
         setBusinessLoans(reloaded.businessLoans);
         setBusinessProfile(reloaded.businessProfile);
         showToast(settings.language === 'ur' ? 'کاروباری بیک اپ بحال ہو گیا' : 'Business backup restored');
-      } catch {
-        showToast(settings.language === 'ur' ? 'غلط کاروباری بیک اپ فائل ہے۔' : 'Invalid business backup file.');
+      } catch (err) {
+        const reason =
+          err instanceof Error
+            ? err.message
+            : settings.language === 'ur'
+              ? 'غلط کاروباری بیک اپ فائل ہے۔'
+              : 'Invalid business backup file.';
+        showToast(reason);
       }
     },
     [settings.language, showToast]
@@ -792,10 +824,11 @@ export default function App() {
         setBusinessProfile(reloaded.businessProfile);
         setEducationProfile(reloaded.educationProfile);
         setSettings(loadSettings());
+        setMapsSyncKey((k) => k + 1);
         const msg =
           settings.language === 'ur'
-            ? `بیک اپ بحال ہو گیا: ${stats.transactions} لین دین، ${stats.savingsEntries} بچت ریکارڈز، ${stats.businessEntries} کاروباری اندراجات۔`
-            : `Backup restored: ${stats.transactions} transactions, ${stats.savingsEntries} savings records, ${stats.businessEntries} business entries, ${stats.businessLoans} loans.`;
+            ? `بیک اپ بحال ہو گیا: ${stats.transactions} لین دین، ${stats.savingsEntries} بچت ریکارڈز، ${stats.businessEntries} کاروباری اندراجات، ${stats.savingMaps} نقشے۔`
+            : `Backup restored: ${stats.transactions} transactions, ${stats.savingsEntries} savings records, ${stats.businessEntries} business entries, ${stats.businessLoans} loans, ${stats.savingMaps} maps.`;
         setBackupFeedback({ kind: 'success', message: msg });
         showToast(settings.language === 'ur' ? 'بیک اپ بحال ہو گیا' : 'Backup restored successfully');
       } catch (err) {
@@ -821,23 +854,30 @@ export default function App() {
           ? 'اس سے تمام لین دین، اہداف، لاگز اور پروفائل مستقل طور پر حذف ہو جائیں گے۔ پہلے بیک اپ ڈاؤن لوڈ کر لیں۔'
           : 'This permanently removes all transactions, goals, logs, and profile data from this browser. Export a backup first if needed.',
       onConfirm: async () => {
-        await dbApi.wipeAllData();
-        setTransactions([]);
-        setGoals(DEFAULT_GOALS);
-        setSavingsEntries([]);
-        setFuelLogs([]);
-        setGoldHistory([]);
-        setBusinessEntries([]);
-        setBusinessLoans([]);
-        setProfile(DEFAULT_PROFILE);
-        setBusinessProfile(DEFAULT_BUSINESS_PROFILE);
-        setEducationProfile(DEFAULT_EDUCATION_PROFILE);
-        setSettings(DEFAULT_SETTINGS);
-        setAdConsent('unset');
-        setBackupFeedback(null);
-        setConfirmState((s) => ({ ...s, open: false }));
-        navigate('home');
-        showToast(settings.language === 'ur' ? 'تمام مقامی ڈیٹا حذف کر دیا گیا' : 'All local data cleared');
+        try {
+          await dbApi.wipeAllData();
+          setTransactions([]);
+          setGoals(DEFAULT_GOALS);
+          setSavingsEntries([]);
+          setFuelLogs([]);
+          setGoldHistory([]);
+          setBusinessEntries([]);
+          setBusinessLoans([]);
+          setProfile(DEFAULT_PROFILE);
+          setBusinessProfile(DEFAULT_BUSINESS_PROFILE);
+          setEducationProfile(DEFAULT_EDUCATION_PROFILE);
+          setSettings(DEFAULT_SETTINGS);
+          setMapsSyncKey((k) => k + 1);
+          setBackupFeedback(null);
+          setConfirmState((s) => ({ ...s, open: false }));
+          navigate('home');
+          showToast(settings.language === 'ur' ? 'تمام مقامی ڈیٹا حذف کر دیا گیا' : 'All local data cleared');
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : 'Failed to clear all local data.';
+          setBackupFeedback({ kind: 'error', message: reason });
+          setConfirmState((s) => ({ ...s, open: false }));
+          showToast(reason);
+        }
       },
     });
   }, [navigate, settings.language, showToast]);
@@ -898,7 +938,7 @@ export default function App() {
                   settings={settings}
                   profile={profile}
                   summary={summary}
-                  sixGoalsTotalSaved={sixGoalsBreakdown.totalSaved}
+                  sixGoalsTotalSaved={totalSavedWithBusinessProfit}
                   rates={rates}
                   onNavigate={navigate}
                   onOpenProfileSection={handleOpenProfileSection}
@@ -916,7 +956,7 @@ export default function App() {
               )}
 
               {route === 'my_maps' && (
-                <MyMapsView settings={settings} onBack={() => navigate('home')} />
+                <MyMapsView settings={settings} syncKey={mapsSyncKey} onBack={() => navigate('home')} />
               )}
 
               {route === 'home_hisab' && (
@@ -1147,10 +1187,8 @@ export default function App() {
                     summary={summary}
                     rates={rates}
                     initialSubPage={profileSubPage}
-                    adConsent={adConsent}
                     backupFeedback={backupFeedback}
                     storageBytes={getLocalStorageUsageBytes()}
-                    onAdConsentChange={handleAdConsentChange}
                     onBack={() => {
                       setProfileSubPage('main');
                       navigate('home');
@@ -1160,10 +1198,10 @@ export default function App() {
                     onExportBackup={handleExportBackup}
                     onImportBackup={handleImportBackup}
                     onRequestWipeData={handleRequestWipe}
+                    onReplayOnboarding={handleReplayOnboarding}
                   />
                 </div>
               )}
-              <BannerAdSlot consent={adConsent} onConsentChange={handleAdConsentChange} />
               <FooterDisclaimer lang={settings.language} />
             </>
           )}
@@ -1244,6 +1282,15 @@ export default function App() {
         onConfirm={confirmState.onConfirm}
         onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
       />
+
+      {/* Five-Screen First-Visit Introduction (Replayable from Profile & Settings) */}
+      {showOnboarding && (
+        <OnboardingScreens
+          lang={settings.language}
+          onComplete={handleFinishOnboarding}
+          onSkip={handleFinishOnboarding}
+        />
+      )}
     </div>
   );
 }

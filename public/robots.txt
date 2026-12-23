@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# After deploying to your verified production domain, run:
+#   SITE_URL=https://your-verified-domain node scripts/generate-seo.mjs
+# to automatically generate public/sitemap.xml and append the Sitemap URL here.

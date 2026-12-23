@@ -291,11 +291,125 @@ export function loadSavingMaps(): SavingMap[] {
   }
 }
 
+export function validateSavingMapsArray(
+  raw: unknown
+): { valid: boolean; error?: string; normalized?: SavingMap[] } {
+  if (!Array.isArray(raw)) {
+    return { valid: false, error: 'Invalid backup: savingMaps must be a list.' };
+  }
+  const seenMapIds = new Set<string>();
+  const normalized: SavingMap[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      return { valid: false, error: 'Invalid saving map entry detected in backup.' };
+    }
+    const rec = item as Record<string, unknown>;
+    const id = typeof rec.id === 'string' ? rec.id.trim() : '';
+    const goalName = typeof rec.goalName === 'string' ? rec.goalName.trim() : '';
+    const targetAmount = Number(rec.targetAmount);
+    const days = Number(rec.days);
+
+    if (!id) {
+      return { valid: false, error: 'One or more saving maps are missing a valid ID.' };
+    }
+    if (seenMapIds.has(id)) {
+      return { valid: false, error: `Duplicate saving map ID detected in backup: ${id}` };
+    }
+    seenMapIds.add(id);
+
+    if (!goalName) {
+      return { valid: false, error: `Saving map "${id}" is missing a goal name.` };
+    }
+    if (!Number.isFinite(targetAmount) || targetAmount <= 0) {
+      return { valid: false, error: `Saving map "${goalName}" has an invalid target amount.` };
+    }
+    if (!Number.isInteger(days) || days < 1 || days > 1000) {
+      return { valid: false, error: `Saving map "${goalName}" has an invalid number of days.` };
+    }
+    if (!Array.isArray(rec.cells) || rec.cells.length !== days) {
+      return { valid: false, error: `Saving map "${goalName}" cells do not match its day count.` };
+    }
+
+    const seenCellIndices = new Set<number>();
+    let cellsSum = 0;
+    const validCells: SavingMapCell[] = [];
+
+    for (const c of rec.cells) {
+      if (!c || typeof c !== 'object' || Array.isArray(c)) {
+        return { valid: false, error: `Saving map "${goalName}" contains an invalid cell.` };
+      }
+      const cell = c as Record<string, unknown>;
+      const index = Number(cell.index);
+      const amount = Number(cell.amount);
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= days ||
+        seenCellIndices.has(index) ||
+        !Number.isFinite(amount) ||
+        amount < 0 ||
+        typeof cell.paid !== 'boolean'
+      ) {
+        return { valid: false, error: `Saving map "${goalName}" contains invalid cell data.` };
+      }
+      seenCellIndices.add(index);
+      cellsSum += amount;
+      const paidAt =
+        typeof cell.paidAt === 'number' && Number.isFinite(cell.paidAt) && cell.paidAt >= 0
+          ? cell.paidAt
+          : undefined;
+      validCells.push({
+        index,
+        amount,
+        paid: cell.paid,
+        ...(paidAt !== undefined ? { paidAt } : {}),
+      });
+    }
+
+    if (Math.abs(cellsSum - Math.round(targetAmount)) > 0.01) {
+      return {
+        valid: false,
+        error: `Saving map "${goalName}" cell amounts do not sum to its target amount.`,
+      };
+    }
+
+    const createdAt =
+      typeof rec.createdAt === 'number' && Number.isFinite(rec.createdAt) ? rec.createdAt : Date.now();
+    const updatedAt =
+      typeof rec.updatedAt === 'number' && Number.isFinite(rec.updatedAt) ? rec.updatedAt : createdAt;
+
+    normalized.push({
+      id,
+      goalName,
+      targetAmount,
+      days,
+      cells: validCells.sort((a, b) => a.index - b.index),
+      completed: Boolean(rec.completed),
+      createdAt,
+      updatedAt,
+    });
+  }
+
+  return { valid: true, normalized };
+}
+
 export function saveSavingMaps(maps: SavingMap[]): void {
+  if (typeof localStorage === 'undefined') {
+    throw new Error('Browser LocalStorage is not available. Saving maps could not be stored.');
+  }
   try {
-    if (typeof localStorage === 'undefined') return;
     localStorage.setItem(SAVING_MAPS_STORAGE_KEY, JSON.stringify(maps));
-  } catch {
-    // Ignore storage quota errors
+  } catch (err) {
+    const isQuota =
+      err instanceof Error &&
+      (err.name === 'QuotaExceededError' ||
+        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        err.message.toLowerCase().includes('quota'));
+    throw new Error(
+      isQuota
+        ? 'Browser storage is full. Could not save My Maps changes. Export a backup and clear unused data.'
+        : 'Failed to save My Maps to browser LocalStorage.'
+    );
   }
 }

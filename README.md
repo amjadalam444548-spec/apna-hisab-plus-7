@@ -33,56 +33,41 @@ Output is written to `dist/`, which can be served as a static website.
 
 ## Local Backup & Restore
 
-- Open **Profile → Local Backup & Restore** to export all locally stored records as a JSON file (`apna-hisab-plus-backup-YYYY-MM-DD.json`).
-- Importing a JSON backup **strictly validates** the schema, header, IDs, dates, currencies, and numeric amounts **before** overwriting existing records. Invalid or corrupted files are rejected safely without damaging existing data.
-- **Important**: Clearing browser site data, cookies/storage, or uninstalling the browser may permanently delete locally stored records. Export JSON backups regularly.
+- Open **Profile → Local Backup & Restore** to export all locally stored records (including **My Maps** saving grids) as a JSON file (`apna-hisab-plus-backup-YYYY-MM-DD.json`).
+- Importing a JSON backup **strictly validates** the header, version, unique non-empty IDs, genuine calendar dates, supported currency codes, numeric amounts, fuel/gold records, business entries/loans/repayments, and My Maps saving grids **before** modifying existing records. Invalid or corrupted files are rejected safely.
+- Restores use a **snapshot-and-rollback** strategy over browser `localStorage` (note: browser `localStorage` does not provide true multi-key database transactions). Storage quota errors are surfaced explicitly rather than swallowed.
+- **Important**: LocalStorage stores **plain, unencrypted JSON**. Clearing browser site data, resetting storage, or uninstalling the browser may permanently delete locally stored records. Export JSON backups regularly.
 
-## Advertising Configuration (Small Banner Only)
+## No Advertisements
 
-Advertisements are **disabled by default** and no publisher IDs or ad unit IDs are hardcoded.
-
-To enable small responsive banner advertisements later (for example, Google AdSense):
-
-1. Copy `.env.example` to `.env`.
-2. Provide your real approved credentials:
-   ```env
-   VITE_ADS_ENABLED="true"
-   VITE_ADSENSE_CLIENT_ID="ca-pub-YOUR_ACTUAL_PUBLISHER_ID"
-   VITE_ADSENSE_SLOT_ID="YOUR_ACTUAL_BANNER_SLOT_ID"
-   ```
-3. Run `npm run build` and redeploy.
-
-Built-in advertising safeguards (`src/config/adsConfig.ts` & `src/components/BannerAdSlot.tsx`):
-- Small horizontal bottom banner container only (`max-height: 90px`).
-- Never full-screen, interstitial, pop-up, forced video, or auto-audio.
-- Always labeled **Advertisement** / **Sponsored**.
-- Explicit user consent is required before any third-party ad script loads (manageable anytime from **Profile → Advertising Privacy Preferences**).
-- Financial records, transactions, income, expenses, and savings data are never sent to advertising providers.
+This release is **permanently ad-free**:
+- No advertisement placeholders, AdSense/AdMob scripts, ad SDKs, or ad-consent banners are included.
+- No analytics or tracking scripts are bundled.
 
 ## Future Optional Firebase Support
 
-Firebase and Google Login are intentionally **not installed or configured** in this release. All data access is isolated behind `src/lib/db.ts`, keeping the architecture straightforward to extend with an optional opt-in cloud sync module in the future without changing anonymous local-first usage.
+Firebase and Google Login are intentionally **not installed or configured** in this release. All data access is isolated behind `src/lib/db.ts`.
 
 ## Privacy Policy & Disclaimer
 
-The full 12-section Privacy Policy is available directly inside the website under **Profile → Privacy Policy** (covering IP country detection, LocalStorage storage, no login, no Firebase/backend, no cloud storage, market-rate APIs, third-party advertising disclosures, JSON backup/restore, data deletion, disclaimer, and contact options).
+The full 11-section Privacy Policy is available directly inside the website under **Profile → Privacy Policy** (disclosing plain unencrypted LocalStorage, no login/backend/ads, IP-based country detection with no GPS, ExchangeRate-API, jsDelivr CDN, Gold-API, OilPrices.pk, GitHub raw Pakistan fuel-price mirror, CoinGecko, Google Fonts, WhatsApp share links, JSON backup/restore, data deletion, disclaimer, and contact options).
 
 ## Key Features & Modules
 
 - **Home & Live Market Rates** (`src/components/HomeView.tsx`, `src/components/home/`): Available balance masking, live Petrol/Gold/Dollar cards, Home Hisab ledger, and 6 tool shortcuts (`Gold`, `Petrol`, `Dollar`, `Crypto / USDT`, `Hajj wa Zakat`, `Business Hisab`).
-- **Goals Map & Detail Views** (`src/components/GoalsMapView.tsx`, `src/components/goals/GoalDetailView.tsx`): 6 primary Goals (`Gold`, `Petrol`, `Dollar`, `Business`, `Saving Money`, `Education`) with isolated business loss tracking plus Hajj, Umrah, and custom goals.
-- **My Maps Saving Grid** (`src/components/maps/MyMapsView.tsx`, `src/lib/savingMaps.ts`): Custom multi-day saving grids with mixed button amounts summing exactly to the target amount.
+- **Goals Map & Detail Views** (`src/components/GoalsMapView.tsx`, `src/components/goals/GoalDetailView.tsx`): 6 primary Goals (`Gold`, `Petrol`, `Dollar`, `Business`, `Saving Money`, `Education`) with isolated business loss tracking plus positive business profit included in Total Saved, and Hajj, Umrah, and custom goals.
+- **My Maps Saving Grid** (`src/components/maps/MyMapsView.tsx`, `src/lib/savingMaps.ts`): Custom multi-day saving grids with mixed button amounts summing exactly to the target amount; included in full JSON export/restore and Clear All Data.
 - **Business Accounting** (`src/components/tools/BusinessTool.tsx`, `src/components/business/`): Isolated daily earnings, expenses, cash-in-hand, loan ledger, repayments, and business JSON backup/restore.
 - **Insights & History** (`src/components/InsightsView.tsx`, `src/components/HistoryView.tsx`): Charts, breakdowns, and searchable transaction logs.
-- **Profile, Settings & Rate Sharing** (`src/components/ProfileView.tsx`, `src/components/profile/RateSharingPage.tsx`, `src/lib/publicRateMessages.ts`): 10 languages (with Urdu/Arabic RTL), country/currency/gold unit preferences, local JSON backup/restore, advertising consent, Privacy Policy, existing WhatsApp summary share, and independent **Share Current Rates on WhatsApp** page with 6 public-only rate cards.
+- **Profile, Settings & Rate Sharing** (`src/components/ProfileView.tsx`, `src/components/profile/RateSharingPage.tsx`, `src/lib/publicRateMessages.ts`): 10 languages (with Urdu/Arabic RTL), country/currency/gold unit preferences, local JSON backup/restore, Privacy Policy, existing WhatsApp summary share, and independent **Share Current Rates on WhatsApp** page with 6 public-only rate cards.
 
 ## Repository Structure
 
 ```text
 .
-├── .env.example        # Optional banner-ad env template (no secrets)
+├── .env.example        # Environment template (no secrets, no ads)
 ├── .gitignore          # Excludes node_modules, dist, logs, .env*, *.zip
-├── index.html          # HTML entry point with metadata & fonts
+├── index.html          # HTML entry point with metadata & Google Fonts
 ├── metadata.json       # App metadata
 ├── package.json        # Dependencies and npm scripts
 ├── tsconfig.json       # TypeScript configuration
@@ -94,7 +79,7 @@ The full 12-section Privacy Policy is available directly inside the website unde
     ├── main.tsx        # React entry point
     ├── index.css       # Tailwind v4 theme tokens
     ├── types.ts        # Shared TypeScript interfaces
-    ├── config/         # Tool registry & optional ad safeguards
+    ├── config/         # Tool registry
     ├── lib/            # LocalStorage DB, accounting, rates, i18n, maps
     └── components/     # Home, tools, business, goals, maps, profile UI
 ```

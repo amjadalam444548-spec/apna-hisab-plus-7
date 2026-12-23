@@ -1,0 +1,18 @@
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Apna Hisab Plus">
+  <path d="M48 6L14 19V45.5C14 66.8 28.4 83.8 48 90C67.6 83.8 82 66.8 82 45.5V19L48 6Z" fill="#087A43" stroke="#086B3C" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M48 11.5L19.5 22.5V45.5C19.5 63.6 31.6 78.2 48 83.8C64.4 78.2 76.5 63.6 76.5 45.5V22.5L48 11.5Z" fill="#0B7A43" opacity="0.35"/>
+  <g>
+    <path d="M47 34C40 33.5 34.5 28.5 34 21.5C41 21.8 46.5 26.8 47 34Z" fill="#8CE2A9"/>
+    <path d="M47 34C43 29.8 39 26.2 35.5 23" stroke="#087A43" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M49 34C56 33.5 61.5 28.5 62 21.5C55 21.8 49.5 26.8 49 34Z" fill="#B7F0C9"/>
+    <path d="M49 34C53 29.8 57 26.2 60.5 23" stroke="#087A43" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M48 37V32" stroke="#B7F0C9" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M27.5 48.5L48 33.5L68.5 48.5H63V67.5C63 69.1569 61.6569 70.5 60 70.5H36C34.3431 70.5 33 69.1569 33 67.5V48.5H27.5Z" fill="#FFFFFF"/>
+    <path d="M43.5 70.5V57.5C43.5 55.0147 45.5147 53 48 53C50.4853 53 52.5 55.0147 52.5 57.5V70.5H43.5Z" fill="#087A43"/>
+    <rect x="36.5" y="51.5" width="4.5" height="5" rx="1" fill="#087A43" opacity="0.22"/>
+    <rect x="55" y="51.5" width="4.5" height="5" rx="1" fill="#087A43" opacity="0.22"/>
+    <circle cx="50.5" cy="62" r="0.9" fill="#FFF8F0"/>
+  </g>
+</svg>

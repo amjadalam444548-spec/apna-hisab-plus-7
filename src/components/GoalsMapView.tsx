@@ -23,6 +23,7 @@ import { getTranslations } from '../lib/i18n';
 import { computeLedgerSummary, formatMoney } from '../lib/accounting';
 import { computeBusinessSummary } from '../lib/businessAccounting';
 import {
+  computeCombinedTotalSaved,
   computeSavingsGoalSummary,
   computeSixGoalsTotalSaved,
   type PrimaryGoalId,
@@ -83,6 +84,7 @@ export function GoalsMapView({
   );
   const businessNetProfit = businessSummary.netProfit;
   const isBusinessLoss = businessNetProfit < 0;
+  const combinedTotalSaved = computeCombinedTotalSaved(sixBreakdown.totalSaved, businessNetProfit);
 
   const getSum = (id: string) => {
     const g = goals.find((item) => item.id === id);
@@ -111,12 +113,12 @@ export function GoalsMapView({
         <div>
           <p className="text-xs font-medium text-[#E8F5F0]">{t.sixGoalsTotalLabel}</p>
           <p className="text-2xl font-bold tabular-nums mt-0.5">
-            {formatMoney(sixBreakdown.totalSaved, currency, settings.hideBalances)}
+            {formatMoney(combinedTotalSaved, currency, settings.hideBalances)}
           </p>
           <p className="text-[10px] text-[#E8F5F0]/85 mt-1 leading-snug">
             {isUr
-              ? 'صرف 6 بنیادی اہداف کی مثبت بچت شامل ہے۔ کاروباری نقصان دوسرے اہداف سے نہیں کٹتا۔'
-              : 'Combined positive savings from the 6 primary Goals only. Business loss never reduces other Goals.'}
+              ? '6 بنیادی اہداف کی بچت اور مثبت کاروباری منافع شامل ہے۔ کاروباری نقصان دوسرے اہداف سے نہیں کٹتا۔'
+              : 'Combines the 6 primary Goals and positive business net profit. Business loss never reduces Total Saved or other Goals.'}
           </p>
         </div>
         <div>

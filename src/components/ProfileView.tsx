@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
+  Compass,
   Copy,
   Download,
   HardDrive,
@@ -37,8 +38,6 @@ import {
   getGoldUnitLabel,
 } from '../lib/countries';
 import { buildWhatsAppSummary, type LedgerSummary } from '../lib/accounting';
-import { isAdvertisingConfigured } from '../config/adsConfig';
-import type { AdConsentChoice } from '../lib/db';
 import { ApnaHisabLogo } from './ApnaHisabLogo';
 import { RateSharingPage } from './profile/RateSharingPage';
 
@@ -54,16 +53,15 @@ interface ProfileViewProps {
   summary: LedgerSummary;
   rates: RatesState;
   initialSubPage?: ProfileSubPage;
-  adConsent: AdConsentChoice;
   backupFeedback?: BackupFeedback | null;
   storageBytes: number;
-  onAdConsentChange: (choice: AdConsentChoice) => void;
   onBack: () => void;
   onSaveProfile: (profile: UserProfile) => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onExportBackup: () => void;
   onImportBackup: (file: File) => void;
   onRequestWipeData: () => void;
+  onReplayOnboarding?: () => void;
 }
 
 const SUPPORT_EMAIL = 'amjadalam444548@gmail.com';
@@ -75,20 +73,18 @@ export function ProfileView({
   summary,
   rates,
   initialSubPage = 'main',
-  adConsent,
   backupFeedback,
   storageBytes,
-  onAdConsentChange,
   onBack,
   onSaveProfile,
   onUpdateSettings,
   onExportBackup,
   onImportBackup,
   onRequestWipeData,
+  onReplayOnboarding,
 }: ProfileViewProps) {
   const t = getTranslations(settings.language);
   const countryCfg = getCountryConfig(settings.country);
-  const adsConfigured = isAdvertisingConfigured();
   const [subPage, setSubPage] = useState<ProfileSubPage>(initialSubPage);
 
   useEffect(() => {
@@ -212,20 +208,20 @@ export function ProfileView({
         {subPage === 'privacy' && (
           <div className="card-surface p-5 space-y-4 text-sm text-[#171717] leading-relaxed">
             <p className="text-xs text-[#777777]">
-              Effective for Apna Hisab Plus - Website. This Privacy Policy accurately reflects how this website works without user accounts, Firebase, or a private application backend.
+              Effective for Apna Hisab Plus - Website. This Privacy Policy accurately reflects how this static, ad-free website works without user accounts, Firebase, or a private application backend.
             </p>
 
             <section className="space-y-1">
               <h2 className="font-bold text-[#087A43]">1. Approximate IP-Based Country Detection (No GPS)</h2>
               <p className="text-[#777777]">
-                On your first visit, Apna Hisab Plus performs an approximate IP-based country lookup using third-party geolocation services (such as ipwho.is or geojs.io) solely to suggest your initial country, flag, currency, and local measurement units. We never request GPS permission and never store your exact location. Your browser language is detected separately from your browser settings, and you may change country, language, currency, and units manually at any time.
+                On your first visit (if country detection has not already been completed or manually overridden), Apna Hisab Plus performs an approximate IP-based country lookup using third-party geolocation services (<strong>ipwho.is</strong>, with fallback to <strong>get.geojs.io</strong>) solely to suggest your initial country, flag, currency, and local measurement units. Standard request metadata (such as your IP address and browser user agent) is transmitted directly to those services. This feature is optional—you may manually select country, language, currency, and units at any time. We never request GPS permission, never store your exact location, and never send financial records to geolocation services.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">2. LocalStorage-Based Financial Data Storage</h2>
+              <h2 className="font-bold text-[#087A43]">2. LocalStorage-Based Financial Data Storage (Unencrypted)</h2>
               <p className="text-[#777777]">
-                All financial records you create—including transactions, household income and expenses, savings goals, savings records, business entries, loans, fuel logs, gold calculations, and local preferences—are stored exclusively inside your browser&apos;s LocalStorage on your own device. Clearing browser data, resetting site storage, or uninstalling your browser may permanently delete these records unless you export a JSON backup.
+                All financial records you create—including transactions, household income and expenses, savings goals, savings records, My Maps saving grids, business entries, loans, fuel logs, gold calculations, and local preferences—are stored exclusively inside your browser&apos;s LocalStorage on your own device as <strong>plain, unencrypted JSON data</strong>. Anyone with direct access to your unlocked device or browser profile may view or modify local storage. Clearing browser data, resetting site storage, or uninstalling your browser can permanently delete these records unless you maintain exported JSON backups.
               </p>
             </section>
 
@@ -237,9 +233,9 @@ export function ProfileView({
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">4. No Firebase or Private Backend</h2>
+              <h2 className="font-bold text-[#087A43]">4. No Firebase, No Backend &amp; No Advertisements</h2>
               <p className="text-[#777777]">
-                This website does not use Firebase, Firestore, Firebase Authentication, or any private application backend server to process or store your financial records.
+                This website does not use Firebase, Firestore, Firebase Authentication, advertising networks, AdSense/AdMob SDKs, analytics trackers, or any private application backend server to process or store your financial records. This release is permanently ad-free.
               </p>
             </section>
 
@@ -257,63 +253,65 @@ export function ProfileView({
               </p>
             </section>
 
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">7. Third-Party Public Market-Rate APIs</h2>
-              <p className="text-[#777777]">
-                To display reference exchange rates, international gold spot prices, and official Pakistan petrol prices, your browser makes direct requests to public market-rate endpoints (such as open.er-api.com, api.gold-api.com, jsDelivr CDN currency feeds, and oilprices.pk). These third-party services may technically receive standard network request data such as your IP address and user agent when responding to requests. Apna Hisab Plus never sends your financial records, balances, transactions, income, expenses, or savings entries to market-rate APIs.
-              </p>
-            </section>
-
             <section className="space-y-2">
-              <h2 className="font-bold text-[#087A43]">8. Advertising and Third-Party Ads</h2>
+              <h2 className="font-bold text-[#087A43]">7. Third-Party External Services &amp; Public APIs</h2>
               <p className="text-[#777777]">
-                Apna Hisab Plus may display small banner advertisements through third-party advertising providers.
+                To provide optional live market rates, fonts, and user-initiated sharing, your browser makes direct HTTPS requests to the external services listed below. Each service technically receives standard HTTP request data (such as your IP address, user agent, and requested URL). None of the market-rate, geolocation, or font services receive your personal financial records, balances, transactions, income, expenses, or savings entries.
               </p>
-              <p className="text-[#777777]">Our advertising policy follows these principles:</p>
-              <ul className="list-disc ps-5 space-y-1 text-[#777777]">
-                <li>Only small banner advertisements are permitted.</li>
-                <li>Full-screen, interstitial, pop-up and forced video advertisements are not permitted.</li>
-                <li>Advertisements will appear in designated areas of the website, such as the bottom section.</li>
-                <li>Advertisements will be clearly identified as sponsored content.</li>
-                <li>Advertisements will not block access to financial tools or interfere with normal website usage.</li>
+              <ul className="list-disc ps-5 space-y-1.5 text-xs text-[#777777]">
+                <li>
+                  <strong>ExchangeRate-API (open.er-api.com):</strong> Fetches live USD-based currency exchange rates. Optional (cached locally). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>jsDelivr CDN Currency &amp; Metals Feed (cdn.jsdelivr.net / @fawazahmed0/currency-api):</strong> Fallback live exchange rates and up to 30 days of historical currency and XAU gold spot rates. Optional (cached locally). Transmits IP/user-agent and requested date/asset path. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>Gold-API (api.gold-api.com):</strong> Fetches live international gold spot reference prices (XAU/USD). Optional (cached locally). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>OilPrices.pk (oilprices.pk):</strong> Fetches official Pakistan OGRA petrol rates and historical notifications (used for Pakistan only). Optional (cached locally). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>Pakistan Fuel Prices Dataset Mirror (raw.githubusercontent.com/quantanow/pakistan-fuel-prices):</strong> Fallback public JSON mirror for Pakistan fuel prices and history when OilPrices.pk is unavailable. Optional. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>CoinGecko Free API (api.coingecko.com):</strong> Fetches live Bitcoin (BTC), Ethereum (ETH), and Tether (USDT) reference prices and 7-day USDT/PKR chart data (throttled and cached locally). Optional. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>ipwho.is &amp; GeoJS (ipwho.is, get.geojs.io):</strong> First-visit approximate IP-based country detection (no GPS). Optional; skipped once detected or manually set. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>Google Fonts (fonts.googleapis.com, fonts.gstatic.com):</strong> Loads display fonts (Plus Jakarta Sans, Noto Nastaliq Urdu, Noto Sans Arabic) for UI readability across scripts. Transmits IP/user-agent and requested font files. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>WhatsApp Share Links (wa.me):</strong> Opened strictly when you tap a share button. The separate <em>Share Current Rates</em> page shares public market quotes only (no private ledger data). The <em>Account Summary</em> share sends only the previewed summary text you explicitly choose to share.
+                </li>
               </ul>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">8. JSON Export and Restore (User Responsibility)</h2>
               <p className="text-[#777777]">
-                Third-party advertising providers may use cookies, device information, IP addresses or similar technologies to deliver advertisements, measure advertising performance and prevent fraud, depending on the provider and applicable consent requirements.
-              </p>
-              <p className="text-[#777777]">
-                Apna Hisab Plus does not intentionally send users&apos; financial records, transactions, income, expenses or savings information to advertising providers for advertising purposes.
-              </p>
-              <p className="text-[#777777]">
-                Users may be able to manage advertising preferences through available browser settings and advertising consent controls.
-              </p>
-              <p className="text-[#777777]">
-                Advertising availability and providers may change over time.
+                There are no automatic cloud backups—creating and storing backups safely is your responsibility. You can export all local records (including My Maps saving grids) as a JSON backup file at any time. When restoring a JSON backup, Apna Hisab Plus strictly validates headers, versions, IDs, dates, currencies, and numeric values before replacing LocalStorage entries, and attempts a snapshot-and-rollback if a browser storage error occurs during restoration.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">9. JSON Export and Restore</h2>
+              <h2 className="font-bold text-[#087A43]">9. Local Data Deletion</h2>
               <p className="text-[#777777]">
-                You can export your local records as a JSON backup file at any time to store safely on your own device or external drive. When restoring a JSON backup, Apna Hisab Plus validates the file structure and record values before replacing existing LocalStorage entries, protecting your saved data from invalid or corrupted files. There are no automatic cloud backups.
+                You can permanently delete individual records inside each tool or clear all LocalStorage data (including transactions, goals, savings records, business entries/loans, fuel logs, gold history, My Maps saving grids, profiles, and settings) from the Profile &amp; Settings page at any time. You can also remove stored data using your browser&apos;s site data settings. Once deleted locally, Apna Hisab Plus has no server copy to recover it.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">10. Local Data Deletion</h2>
-              <p className="text-[#777777]">
-                You can permanently delete individual records inside each tool or clear all LocalStorage data from the Profile &amp; Settings page at any time. You can also remove stored data using your browser&apos;s site data settings. Once deleted locally, Apna Hisab Plus has no server copy to recover it.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">11. Financial Disclaimer</h2>
+              <h2 className="font-bold text-[#087A43]">10. Financial Disclaimer</h2>
               <p className="text-[#777777]">
                 {t.disclaimerText}
               </p>
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">12. Contact Information</h2>
+              <h2 className="font-bold text-[#087A43]">11. Contact Information</h2>
               <p className="text-[#777777]">
                 If you have questions about this Privacy Policy or Apna Hisab Plus, you may contact:{' '}
                 <a
@@ -432,63 +430,7 @@ export function ProfileView({
           <span>✓ No Account or Password</span>
           <span>✓ No Firebase / Cloud Database</span>
           <span>✓ No Financial Uploads</span>
-        </div>
-      </div>
-
-      {/* Advertising Privacy Preferences Card */}
-      <div className="card-surface p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Shield className="w-4 h-4 text-[#087A43] shrink-0" />
-            <h2 className="text-sm font-bold text-[#171717] truncate">
-              Advertising Privacy Preferences
-            </h2>
-          </div>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg shrink-0 bg-[#FFF8F0] text-[#777777] border border-[#C4E2D2]">
-            {!adsConfigured
-              ? 'Disabled (No Provider)'
-              : adConsent === 'granted'
-                ? 'Banners Allowed'
-                : adConsent === 'denied'
-                  ? 'Banners Disabled'
-                  : 'Consent Needed'}
-          </span>
-        </div>
-        <p className="text-xs text-[#777777] leading-relaxed">
-          Only small bottom banner advertisements are permitted (never pop-ups, interstitials, or forced videos). No financial records are ever shared with advertising providers.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onAdConsentChange('granted')}
-            className={`min-h-[38px] px-3.5 rounded-xl text-xs font-bold border cursor-pointer ${
-              adConsent === 'granted'
-                ? 'bg-[#087A43] text-white border-[#087A43]'
-                : 'bg-[#E8F5EC] text-[#087A43] border-[#C4E2D2]'
-            }`}
-          >
-            Allow Banners
-          </button>
-          <button
-            type="button"
-            onClick={() => onAdConsentChange('denied')}
-            className={`min-h-[38px] px-3.5 rounded-xl text-xs font-bold border cursor-pointer ${
-              adConsent === 'denied'
-                ? 'bg-[#171717] text-white border-[#171717]'
-                : 'bg-white text-[#171717] border-[#C4E2D2]'
-            }`}
-          >
-            Keep Disabled
-          </button>
-          {adConsent !== 'unset' && (
-            <button
-              type="button"
-              onClick={() => onAdConsentChange('unset')}
-              className="min-h-[38px] px-3.5 rounded-xl text-xs font-bold bg-[#FFF8F0] text-[#777777] border border-[#C4E2D2] cursor-pointer"
-            >
-              Reset
-            </button>
-          )}
+          <span>✓ Ad-Free</span>
         </div>
       </div>
 
@@ -812,6 +754,25 @@ export function ProfileView({
             </button>
           );
         })}
+        {onReplayOnboarding && (
+          <button
+            type="button"
+            onClick={onReplayOnboarding}
+            className="w-full min-h-[54px] px-4 flex items-center justify-between gap-3 text-start hover:bg-[#E8F5EC]/50 transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-3 text-sm font-semibold text-[#171717]">
+              <span className="w-9 h-9 rounded-xl bg-[#E8F5EC] text-[#087A43] flex items-center justify-center shrink-0">
+                <Compass className="w-4 h-4" />
+              </span>
+              {settings.language === 'ur'
+                ? 'تعارف دوبارہ دیکھیں'
+                : settings.language === 'ar'
+                  ? 'عرض المقدمة مرة أخرى'
+                  : 'View Introduction Again'}
+            </span>
+            <ChevronRight className="w-4 h-4 text-[#777777] rtl:rotate-180" />
+          </button>
+        )}
       </div>
     </div>
   );
