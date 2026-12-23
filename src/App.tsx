@@ -1,0 +1,1249 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  BarChart3,
+  Bitcoin,
+  Briefcase,
+  CircleDollarSign,
+  Coins,
+  Compass,
+  DollarSign,
+  Fuel,
+  GraduationCap,
+  History,
+  Home,
+  Landmark,
+  PiggyBank,
+  Plus,
+  User,
+} from 'lucide-react';
+import type {
+  AppSettings,
+  BusinessBackupPayload,
+  BusinessEntry,
+  BusinessLoan,
+  BusinessLoanRepayment,
+  BusinessProfile,
+  EducationProfile,
+  FuelLog,
+  GoldHistoryItem,
+  Language,
+  PriceHistoryRecord,
+  ProfileSubPage,
+  RatesState,
+  RouteId,
+  SavingsEntry,
+  SavingsGoal,
+  ToolCategory,
+  Transaction,
+  TransactionType,
+  UserProfile,
+} from './types';
+import {
+  type AdConsentChoice,
+  dbApi,
+  DEFAULT_BUSINESS_PROFILE,
+  DEFAULT_EDUCATION_PROFILE,
+  DEFAULT_GOALS,
+  DEFAULT_PROFILE,
+  DEFAULT_SETTINGS,
+  getLocalStorageUsageBytes,
+  loadAdConsent,
+  loadAllData,
+  loadSettings,
+  saveAdConsent,
+  saveSettings,
+} from './lib/db';
+import {
+  computeLedgerSummary,
+  generateId,
+  getTodayISO,
+  TOLA_TO_GRAMS,
+  TROY_OUNCE_TO_GRAMS,
+} from './lib/accounting';
+import { computeBusinessSummary } from './lib/businessAccounting';
+import {
+  computeSixGoalsTotalSaved,
+  computeTotalSavingsEntriesNet,
+} from './lib/savingsAccounting';
+import { getTranslations, isRtlLanguage, LANGUAGE_OPTIONS } from './lib/i18n';
+import {
+  detectBrowserLanguage,
+  detectCountryByIp,
+  getCountryConfig,
+} from './lib/countries';
+import {
+  isDifferentCalendarDay,
+  loadInitialRatesState,
+  refreshLiveRates,
+  SCHEDULED_REFRESH_INTERVAL_MS,
+  shouldAutoRefreshRates,
+} from './lib/rates';
+import { ApnaHisabLogo } from './components/ApnaHisabLogo';
+import { BannerAdSlot } from './components/BannerAdSlot';
+import { FooterDisclaimer } from './components/FooterDisclaimer';
+import { HomeView } from './components/HomeView';
+import { HomeHisabView } from './components/home/HomeHisabView';
+import { GoldTool } from './components/tools/GoldTool';
+import { PetrolTool } from './components/tools/PetrolTool';
+import { DollarTool } from './components/tools/DollarTool';
+import { BusinessTool } from './components/tools/BusinessTool';
+import { HajjTool } from './components/tools/HajjTool';
+import { HajjZakatTool } from './components/tools/HajjZakatTool';
+import { CurrencyExchangeTool } from './components/tools/CurrencyExchangeTool';
+import { CryptoTool } from './components/tools/CryptoTool';
+import { EducationTool } from './components/tools/EducationTool';
+import { GoalDetailView } from './components/goals/GoalDetailView';
+import { MyMapsView } from './components/maps/MyMapsView';
+import { SavingMoneyView } from './components/savings/SavingMoneyView';
+import { HistoryView } from './components/HistoryView';
+import { GoalsMapView } from './components/GoalsMapView';
+import { InsightsView } from './components/InsightsView';
+import { ProfileView, type BackupFeedback } from './components/ProfileView';
+import { TransactionModal } from './components/TransactionModal';
+import { ConfirmDialog } from './components/ConfirmDialog';
+
+interface ModalConfig {
+  open: boolean;
+  editing: Transaction | null;
+  defaultType: TransactionType;
+  defaultTool: ToolCategory;
+  defaultCategory?: string;
+}
+
+export default function App() {
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [route, setRoute] = useState<RouteId>('home');
+  const [activeGoalId, setActiveGoalId] = useState<string>('saving_money');
+  const [profileSubPage, setProfileSubPage] = useState<ProfileSubPage>('main');
+  const [loadingDb, setLoadingDb] = useState(true);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [goals, setGoals] = useState<SavingsGoal[]>(DEFAULT_GOALS);
+  const [savingsEntries, setSavingsEntries] = useState<SavingsEntry[]>([]);
+  const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
+  const [goldHistory, setGoldHistory] = useState<GoldHistoryItem[]>([]);
+  const [businessEntries, setBusinessEntries] = useState<BusinessEntry[]>([]);
+  const [businessLoans, setBusinessLoans] = useState<BusinessLoan[]>([]);
+  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
+  const [businessProfile, setBusinessProfile] = useState<BusinessProfile>(DEFAULT_BUSINESS_PROFILE);
+  const [educationProfile, setEducationProfile] = useState<EducationProfile>(DEFAULT_EDUCATION_PROFILE);
+  const [rates, setRates] = useState<RatesState>(() => loadInitialRatesState());
+  const [toast, setToast] = useState<string | null>(null);
+  const [adConsent, setAdConsent] = useState<AdConsentChoice>(() => loadAdConsent());
+  const [backupFeedback, setBackupFeedback] = useState<BackupFeedback | null>(null);
+
+  const [txModal, setTxModal] = useState<ModalConfig>({
+    open: false,
+    editing: null,
+    defaultType: 'expense',
+    defaultTool: 'general',
+  });
+
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    open: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
+  const t = getTranslations(settings.language);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  }, []);
+
+  // Sync HTML dir/lang with active language (RTL for ur and ar; LTR for all others)
+  useEffect(() => {
+    document.documentElement.lang = settings.language;
+    document.documentElement.dir = isRtlLanguage(settings.language) ? 'rtl' : 'ltr';
+  }, [settings.language]);
+
+  // Persist settings
+  useEffect(() => {
+    saveSettings(settings);
+  }, [settings]);
+
+  // First-visit independent browser language + IP-based country detection (no GPS)
+  useEffect(() => {
+    const hasSavedSettings = (() => {
+      try {
+        return Boolean(localStorage.getItem('ahp_settings_v1'));
+      } catch {
+        return false;
+      }
+    })();
+
+    if (!hasSavedSettings) {
+      const detectedLang = detectBrowserLanguage();
+      setSettings((prev) =>
+        prev.manualLanguageSelected ? prev : { ...prev, language: detectedLang }
+      );
+    }
+
+    if (settings.countryDetected || settings.manualCountrySelected) return;
+
+    let cancelled = false;
+    detectCountryByIp().then((geo) => {
+      if (cancelled || !geo) return;
+      const cfg = getCountryConfig(geo.country);
+      setSettings((prev) => {
+        if (prev.manualCountrySelected) return prev;
+        return {
+          ...prev,
+          country: geo.country,
+          city: cfg.defaultCity,
+          currency: cfg.defaultCurrency,
+          goldRateCity: cfg.defaultCity,
+          preferredGoldUnit: cfg.defaultGoldUnit,
+          countryDetected: true,
+        };
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.countryDetected, settings.manualCountrySelected]);
+
+  // Hydrate LocalStorage on boot (no login required)
+  useEffect(() => {
+    let active = true;
+    loadAllData()
+      .then((data) => {
+        if (!active) return;
+        setTransactions(data.transactions);
+        setGoals(data.goals);
+        setSavingsEntries(data.savingsEntries);
+        setFuelLogs(data.fuelLogs);
+        setGoldHistory(data.goldHistory);
+        setBusinessEntries(data.businessEntries);
+        setBusinessLoans(data.businessLoans);
+        setProfile(data.profile);
+        setBusinessProfile(data.businessProfile);
+        setEducationProfile(data.educationProfile);
+      })
+      .catch(() => {
+        if (active) showToast('Local storage could not be initialized.');
+      })
+      .finally(() => {
+        if (active) setLoadingDb(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
+
+  // Refresh live rates automatically (respects 60s cooldown when force=false)
+  const handleRefreshRates = useCallback(async (force = true) => {
+    if (!force && !shouldAutoRefreshRates()) return;
+    setRates((prev) => ({ ...prev, loading: true, error: null }));
+    const updated = await refreshLiveRates(loadInitialRatesState());
+    setRates(updated);
+
+    const today = getTodayISO();
+    const now = Date.now();
+    const snapshots: PriceHistoryRecord[] = [];
+
+    if (updated.usdToPkr && !updated.usdToPkr.isManual && !updated.usdToPkr.isStale && updated.usdToPkr.value > 0) {
+      snapshots.push({
+        id: `usd_pkr:${today}`,
+        asset: 'usd_pkr',
+        date: today,
+        price: Number(updated.usdToPkr.value.toFixed(4)),
+        sourceName: updated.usdToPkr.sourceName,
+        fetchedAt: updated.usdToPkr.fetchedAt || now,
+        isLive: true,
+      });
+    }
+
+    if (updated.goldSpotUsdPerOz && !updated.goldSpotUsdPerOz.isManual && !updated.goldSpotUsdPerOz.isStale && updated.goldSpotUsdPerOz.value > 0) {
+      const usdPerGram = updated.goldSpotUsdPerOz.value / TROY_OUNCE_TO_GRAMS;
+      snapshots.push({
+        id: `gold_usd_gram:${today}`,
+        asset: 'gold_usd_gram',
+        date: today,
+        price: Number(usdPerGram.toFixed(4)),
+        sourceName: updated.goldSpotUsdPerOz.sourceName,
+        fetchedAt: updated.goldSpotUsdPerOz.fetchedAt || now,
+        isLive: true,
+      });
+
+      if (updated.usdToPkr && !updated.usdToPkr.isManual && !updated.usdToPkr.isStale && updated.usdToPkr.value > 0) {
+        const pkrPerTola = usdPerGram * updated.usdToPkr.value * TOLA_TO_GRAMS;
+        snapshots.push({
+          id: `gold_pkr_tola:${today}`,
+          asset: 'gold_pkr_tola',
+          date: today,
+          price: Number(pkrPerTola.toFixed(2)),
+          sourceName: `${updated.goldSpotUsdPerOz.sourceName} × FX`,
+          fetchedAt: Math.max(updated.goldSpotUsdPerOz.fetchedAt || now, updated.usdToPkr.fetchedAt || now),
+          isLive: true,
+        });
+      }
+    }
+
+    if (updated.petrolPkr && !updated.petrolPkr.isManual && !updated.petrolPkr.isStale && updated.petrolPkr.value > 0) {
+      const petrolDate = updated.petrolPkr.sourceUpdatedAt?.slice(0, 10) || today;
+      snapshots.push({
+        id: `petrol_pkr:${petrolDate}`,
+        asset: 'petrol_pkr',
+        date: petrolDate,
+        price: Number(updated.petrolPkr.value.toFixed(2)),
+        sourceName: updated.petrolPkr.sourceName,
+        fetchedAt: updated.petrolPkr.fetchedAt || now,
+        isLive: true,
+      });
+    }
+
+    if (snapshots.length > 0) {
+      dbApi.savePriceHistoryBatch(snapshots).catch(() => {
+        // Non-fatal: UI still displays live rates if LocalStorage snapshot fails
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void handleRefreshRates(true);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void handleRefreshRates(true);
+      }
+    }, SCHEDULED_REFRESH_INTERVAL_MS);
+
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      const cached = loadInitialRatesState();
+      const anyNewDay =
+        isDifferentCalendarDay(cached.usdToPkr?.fetchedAt ?? 0) ||
+        isDifferentCalendarDay(cached.goldSpotUsdPerOz?.fetchedAt ?? 0) ||
+        isDifferentCalendarDay(cached.petrolPkr?.fetchedAt ?? 0);
+      if (anyNewDay || shouldAutoRefreshRates()) {
+        void handleRefreshRates(false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [handleRefreshRates]);
+
+  const businessAllSummary = useMemo(
+    () =>
+      computeBusinessSummary(
+        businessEntries,
+        businessLoans,
+        settings.currency,
+        'all',
+        businessProfile.openingCash ?? 0
+      ),
+    [businessEntries, businessLoans, settings.currency, businessProfile.openingCash]
+  );
+
+  const sixGoalsBreakdown = useMemo(
+    () => computeSixGoalsTotalSaved(goals, savingsEntries, settings.currency),
+    [goals, savingsEntries, settings.currency]
+  );
+
+  const totalSavingsFlow = useMemo(
+    () => computeTotalSavingsEntriesNet(savingsEntries, goals, settings.currency, false),
+    [savingsEntries, goals, settings.currency]
+  );
+
+  const summary = useMemo(() => {
+    const base = computeLedgerSummary(transactions, settings.currency);
+    return {
+      ...base,
+      totalSaved: sixGoalsBreakdown.totalSaved,
+      availableBalance: base.personalIncome - base.totalSpent - (base.totalSaved + totalSavingsFlow),
+      cashInHand: businessAllSummary.currentBalance,
+      businessProfitLoss: businessAllSummary.netProfit,
+    };
+  }, [transactions, settings.currency, businessAllSummary, sixGoalsBreakdown, totalSavingsFlow]);
+
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleOpenProfileSection = useCallback((section: ProfileSubPage) => {
+    setProfileSubPage(section);
+    setRoute('profile');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const navigate = useCallback((next: RouteId) => {
+    setRoute(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenGoal = useCallback((goalId: string) => {
+    setActiveGoalId(goalId);
+    setRoute('goal_detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  // Transaction CRUD
+  const openAddTx = useCallback(
+    (defaultType: TransactionType = 'expense', defaultTool: ToolCategory = 'general', defaultCategory?: string) => {
+      setTxModal({ open: true, editing: null, defaultType, defaultTool, defaultCategory });
+    },
+    []
+  );
+
+  const openEditTx = useCallback((tx: Transaction) => {
+    setTxModal({
+      open: true,
+      editing: tx,
+      defaultType: tx.type,
+      defaultTool: tx.tool,
+      defaultCategory: tx.category,
+    });
+  }, []);
+
+  const handleAdConsentChange = useCallback((choice: AdConsentChoice) => {
+    saveAdConsent(choice);
+    setAdConsent(choice);
+  }, []);
+
+  const handleSaveTx = useCallback(
+    async (tx: Transaction) => {
+      await dbApi.saveTransaction(tx);
+      setTransactions((prev) => {
+        const exists = prev.some((p) => p.id === tx.id);
+        const next = exists ? prev.map((p) => (p.id === tx.id ? tx : p)) : [tx, ...prev];
+        return next.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+      });
+      showToast(t.save);
+    },
+    [showToast, t.save]
+  );
+
+  const requestDeleteTx = useCallback(
+    (tx: Transaction) => {
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message: `${t.confirmDelete} (${tx.description})`,
+        onConfirm: async () => {
+          await dbApi.deleteTransaction(tx.id);
+          setTransactions((prev) => prev.filter((p) => p.id !== tx.id));
+          setConfirmState((s) => ({ ...s, open: false }));
+          showToast(t.delete);
+        },
+      });
+    },
+    [t.confirmDelete, t.delete, showToast]
+  );
+
+  // Automatic live API rates only — manual daily market rate overrides removed
+
+  // Fuel Logs
+  const handleSaveFuelLog = useCallback(
+    async (log: FuelLog, alsoAddExpense: boolean) => {
+      await dbApi.saveFuelLog(log);
+      setFuelLogs((prev) => [log, ...prev]);
+      if (alsoAddExpense) {
+        const tx: Transaction = {
+          id: generateId('tx_fuel'),
+          type: 'expense',
+          amount: log.totalCost,
+          category: 'Petrol',
+          tool: 'petrol',
+          date: log.date,
+          description: `${log.units} ${log.unit === 'litre' ? 'L' : 'gal'} fuel (${log.city})`,
+          notes: log.notes,
+          currency: log.currency,
+          paymentStatus: 'cash',
+          createdAt: Date.now(),
+        };
+        await handleSaveTx(tx);
+      } else {
+        showToast(settings.language === 'ur' ? 'پیٹرول لاگ محفوظ ہو گیا' : 'Fuel log saved');
+      }
+    },
+    [handleSaveTx, settings.language, showToast]
+  );
+
+  const handleDeleteFuelLog = useCallback(
+    (id: string) => {
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message: t.confirmDelete,
+        onConfirm: async () => {
+          await dbApi.deleteFuelLog(id);
+          setFuelLogs((prev) => prev.filter((f) => f.id !== id));
+          setConfirmState((s) => ({ ...s, open: false }));
+        },
+      });
+    },
+    [t.confirmDelete, t.delete]
+  );
+
+  // Gold History
+  const handleSaveGoldHistory = useCallback(
+    async (item: GoldHistoryItem) => {
+      await dbApi.saveGoldHistory(item);
+      setGoldHistory((prev) => [item, ...prev]);
+      showToast(settings.language === 'ur' ? 'سونے کا حساب محفوظ ہو گیا' : 'Gold calculation saved');
+    },
+    [settings.language, showToast]
+  );
+
+  const handleDeleteGoldHistory = useCallback(
+    (id: string) => {
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message: t.confirmDelete,
+        onConfirm: async () => {
+          await dbApi.deleteGoldHistory(id);
+          setGoldHistory((prev) => prev.filter((g) => g.id !== id));
+          setConfirmState((s) => ({ ...s, open: false }));
+        },
+      });
+    },
+    [t.confirmDelete, t.delete]
+  );
+
+  // Goals & Profiles
+  const handleSaveGoal = useCallback(
+    async (goal: SavingsGoal) => {
+      await dbApi.saveGoal(goal);
+      setGoals((prev) => {
+        const exists = prev.some((g) => g.id === goal.id);
+        return exists ? prev.map((g) => (g.id === goal.id ? goal : g)) : [...prev, goal];
+      });
+      showToast(t.save);
+    },
+    [showToast, t.save]
+  );
+
+  const handleDeleteCustomGoal = useCallback(
+    (goal: SavingsGoal) => {
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message: `${t.confirmDelete} (${goal.titleEn})`,
+        onConfirm: async () => {
+          const toDelete = savingsEntries.filter((se) => se.goalId === goal.id);
+          await dbApi.deleteGoal(goal.id);
+          for (const se of toDelete) {
+            await dbApi.deleteSavingsEntry(se.id);
+          }
+          setGoals((prev) => prev.filter((g) => g.id !== goal.id));
+          setSavingsEntries((prev) => prev.filter((se) => se.goalId !== goal.id));
+          setConfirmState((s) => ({ ...s, open: false }));
+          showToast(t.delete);
+        },
+      });
+    },
+    [savingsEntries, showToast, t.confirmDelete, t.delete]
+  );
+
+  // Isolated Savings Entries CRUD
+  const handleSaveSavingsEntry = useCallback(async (entry: SavingsEntry) => {
+    await dbApi.saveSavingsEntry(entry);
+    setSavingsEntries((prev) => {
+      const exists = prev.some((se) => se.id === entry.id);
+      const next = exists ? prev.map((se) => (se.id === entry.id ? entry : se)) : [entry, ...prev];
+      return next.sort(
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          (b.time || '').localeCompare(a.time || '') ||
+          b.createdAt - a.createdAt
+      );
+    });
+  }, []);
+
+  const handleDeleteSavingsEntry = useCallback(
+    (entry: SavingsEntry) => {
+      // Guard balance integrity when deleting a deposit
+      if (entry.type === 'deposit') {
+        const goal = goals.find((g) => g.id === entry.goalId);
+        const baseline = goal && goal.currency === entry.currency ? Math.max(0, goal.initialSaved || 0) : 0;
+        const otherDeposits = savingsEntries
+          .filter((se) => se.goalId === entry.goalId && se.currency === entry.currency && se.type === 'deposit' && se.id !== entry.id)
+          .reduce((sum, se) => sum + se.amount, 0);
+        const totalWithdrawals = savingsEntries
+          .filter((se) => se.goalId === entry.goalId && se.currency === entry.currency && se.type === 'withdrawal')
+          .reduce((sum, se) => sum + se.amount, 0);
+        if (baseline + otherDeposits - totalWithdrawals < -1e-9) {
+          showToast(
+            settings.language === 'ur'
+              ? 'اس بچت کو حذف نہیں کیا جا سکتا کیونکہ پہلے نکاسی ہو چکی ہے۔'
+              : 'Cannot delete this deposit because withdrawals exceed the remaining balance.'
+          );
+          return;
+        }
+      }
+
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message:
+          settings.language === 'ur'
+            ? `کیا آپ یہ ${entry.type === 'deposit' ? 'بچت' : 'نکاسی'} ریکارڈ حذف کرنا چاہتے ہیں؟`
+            : `Delete this ${entry.type === 'deposit' ? 'deposit' : 'withdrawal'} record?`,
+        onConfirm: async () => {
+          await dbApi.deleteSavingsEntry(entry.id);
+          setSavingsEntries((prev) => prev.filter((se) => se.id !== entry.id));
+          setConfirmState((s) => ({ ...s, open: false }));
+          showToast(t.delete);
+        },
+      });
+    },
+    [goals, savingsEntries, settings.language, showToast, t.delete]
+  );
+
+  const handleSaveProfile = useCallback(async (next: UserProfile) => {
+    await dbApi.saveProfile(next);
+    setProfile(next);
+  }, []);
+
+  const handleSaveBusinessProfile = useCallback(async (next: BusinessProfile) => {
+    await dbApi.saveBusinessProfile(next);
+    setBusinessProfile(next);
+  }, []);
+
+  const handleSaveEducationProfile = useCallback(async (next: EducationProfile) => {
+    await dbApi.saveEducationProfile(next);
+    setEducationProfile(next);
+  }, []);
+
+  // Business Entries & Loans CRUD
+  const handleSaveBusinessEntry = useCallback(
+    async (entry: BusinessEntry) => {
+      await dbApi.saveBusinessEntry(entry);
+      setBusinessEntries((prev) => {
+        const exists = prev.some((e) => e.id === entry.id);
+        const next = exists ? prev.map((e) => (e.id === entry.id ? entry : e)) : [entry, ...prev];
+        return next.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+      });
+      showToast(t.save);
+    },
+    [showToast, t.save]
+  );
+
+  const handleDeleteBusinessEntry = useCallback(
+    (entry: BusinessEntry) => {
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message: `${t.confirmDelete} (${entry.description})`,
+        onConfirm: async () => {
+          await dbApi.deleteBusinessEntry(entry.id);
+          setBusinessEntries((prev) => prev.filter((e) => e.id !== entry.id));
+          setConfirmState((s) => ({ ...s, open: false }));
+          showToast(t.delete);
+        },
+      });
+    },
+    [t.confirmDelete, t.delete, showToast]
+  );
+
+  const handleSaveBusinessLoan = useCallback(
+    async (loan: BusinessLoan) => {
+      await dbApi.saveBusinessLoan(loan);
+      setBusinessLoans((prev) => {
+        const exists = prev.some((l) => l.id === loan.id);
+        const next = exists ? prev.map((l) => (l.id === loan.id ? loan : l)) : [loan, ...prev];
+        return next.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+      });
+      showToast(settings.language === 'ur' ? 'قرض ریکارڈ محفوظ ہو گیا' : 'Loan record saved');
+    },
+    [settings.language, showToast]
+  );
+
+  const handleDeleteBusinessLoan = useCallback(
+    (loan: BusinessLoan) => {
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message: `${t.confirmDelete} (${loan.partyName})`,
+        onConfirm: async () => {
+          await dbApi.deleteBusinessLoan(loan.id);
+          setBusinessLoans((prev) => prev.filter((l) => l.id !== loan.id));
+          setConfirmState((s) => ({ ...s, open: false }));
+          showToast(settings.language === 'ur' ? 'قرض ریکارڈ حذف ہو گیا' : 'Loan deleted');
+        },
+      });
+    },
+    [t.confirmDelete, t.delete, settings.language, showToast]
+  );
+
+  const handleAddLoanRepayment = useCallback(
+    async (loanId: string, repayment: BusinessLoanRepayment) => {
+      const target = businessLoans.find((l) => l.id === loanId);
+      if (!target) return;
+      const updated: BusinessLoan = {
+        ...target,
+        repayments: [repayment, ...target.repayments],
+        updatedAt: Date.now(),
+      };
+      await dbApi.saveBusinessLoan(updated);
+      setBusinessLoans((prev) => prev.map((l) => (l.id === loanId ? updated : l)));
+      showToast(settings.language === 'ur' ? 'واپسی محفوظ ہو گئی' : 'Repayment recorded');
+    },
+    [businessLoans, settings.language, showToast]
+  );
+
+  const handleDeleteLoanRepayment = useCallback(
+    (loan: BusinessLoan, repaymentId: string) => {
+      setConfirmState({
+        open: true,
+        title: t.delete,
+        message: t.confirmDelete,
+        onConfirm: async () => {
+          const updated: BusinessLoan = {
+            ...loan,
+            repayments: loan.repayments.filter((r) => r.id !== repaymentId),
+            updatedAt: Date.now(),
+          };
+          await dbApi.saveBusinessLoan(updated);
+          setBusinessLoans((prev) => prev.map((l) => (l.id === loan.id ? updated : l)));
+          setConfirmState((s) => ({ ...s, open: false }));
+          showToast(settings.language === 'ur' ? 'واپسی حذف ہو گئی' : 'Repayment deleted');
+        },
+      });
+    },
+    [t.confirmDelete, t.delete, settings.language, showToast]
+  );
+
+  const handleExportBusinessBackup = useCallback(async () => {
+    const payload = await dbApi.exportBusinessBackup();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `apna-hisab-business-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(settings.language === 'ur' ? 'کاروباری بیک اپ ڈاؤن لوڈ ہو گیا' : 'Business backup exported');
+  }, [settings.language, showToast]);
+
+  const handleImportBusinessBackup = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        const payload = JSON.parse(text) as BusinessBackupPayload;
+        await dbApi.importBusinessBackup(payload);
+        const reloaded = await loadAllData();
+        setBusinessEntries(reloaded.businessEntries);
+        setBusinessLoans(reloaded.businessLoans);
+        setBusinessProfile(reloaded.businessProfile);
+        showToast(settings.language === 'ur' ? 'کاروباری بیک اپ بحال ہو گیا' : 'Business backup restored');
+      } catch {
+        showToast(settings.language === 'ur' ? 'غلط کاروباری بیک اپ فائل ہے۔' : 'Invalid business backup file.');
+      }
+    },
+    [settings.language, showToast]
+  );
+
+  // Backup Export / Import / Wipe
+  const handleExportBackup = useCallback(async () => {
+    const payload = await dbApi.exportBackup(settings);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `apna-hisab-plus-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const msg =
+      settings.language === 'ur'
+        ? 'JSON بیک اپ کامیابی سے ڈاؤن لوڈ ہو گیا۔'
+        : 'JSON backup exported successfully.';
+    setBackupFeedback({ kind: 'success', message: msg });
+    showToast(msg);
+  }, [settings, showToast]);
+
+  const handleImportBackup = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          throw new Error('Selected file is not valid JSON. Existing records were not modified.');
+        }
+        const stats = await dbApi.importBackup(parsed);
+        const reloaded = await loadAllData();
+        setTransactions(reloaded.transactions);
+        setGoals(reloaded.goals);
+        setSavingsEntries(reloaded.savingsEntries);
+        setFuelLogs(reloaded.fuelLogs);
+        setGoldHistory(reloaded.goldHistory);
+        setBusinessEntries(reloaded.businessEntries);
+        setBusinessLoans(reloaded.businessLoans);
+        setProfile(reloaded.profile);
+        setBusinessProfile(reloaded.businessProfile);
+        setEducationProfile(reloaded.educationProfile);
+        setSettings(loadSettings());
+        const msg =
+          settings.language === 'ur'
+            ? `بیک اپ بحال ہو گیا: ${stats.transactions} لین دین، ${stats.savingsEntries} بچت ریکارڈز، ${stats.businessEntries} کاروباری اندراجات۔`
+            : `Backup restored: ${stats.transactions} transactions, ${stats.savingsEntries} savings records, ${stats.businessEntries} business entries, ${stats.businessLoans} loans.`;
+        setBackupFeedback({ kind: 'success', message: msg });
+        showToast(settings.language === 'ur' ? 'بیک اپ بحال ہو گیا' : 'Backup restored successfully');
+      } catch (err) {
+        const reason =
+          err instanceof Error
+            ? err.message
+            : 'Invalid backup JSON file. Existing records were not modified.';
+        setBackupFeedback({ kind: 'error', message: reason });
+        showToast(
+          settings.language === 'ur' ? 'غلط بیک اپ فائل — موجودہ ڈیٹا محفوظ ہے۔' : 'Invalid backup file.'
+        );
+      }
+    },
+    [settings.language, showToast]
+  );
+
+  const handleRequestWipe = useCallback(() => {
+    setConfirmState({
+      open: true,
+      title: settings.language === 'ur' ? 'تمام مقامی ڈیٹا حذف کریں' : 'Clear All Local Data',
+      message:
+        settings.language === 'ur'
+          ? 'اس سے تمام لین دین، اہداف، لاگز اور پروفائل مستقل طور پر حذف ہو جائیں گے۔ پہلے بیک اپ ڈاؤن لوڈ کر لیں۔'
+          : 'This permanently removes all transactions, goals, logs, and profile data from this browser. Export a backup first if needed.',
+      onConfirm: async () => {
+        await dbApi.wipeAllData();
+        setTransactions([]);
+        setGoals(DEFAULT_GOALS);
+        setSavingsEntries([]);
+        setFuelLogs([]);
+        setGoldHistory([]);
+        setBusinessEntries([]);
+        setBusinessLoans([]);
+        setProfile(DEFAULT_PROFILE);
+        setBusinessProfile(DEFAULT_BUSINESS_PROFILE);
+        setEducationProfile(DEFAULT_EDUCATION_PROFILE);
+        setSettings(DEFAULT_SETTINGS);
+        setAdConsent('unset');
+        setBackupFeedback(null);
+        setConfirmState((s) => ({ ...s, open: false }));
+        navigate('home');
+        showToast(settings.language === 'ur' ? 'تمام مقامی ڈیٹا حذف کر دیا گیا' : 'All local data cleared');
+      },
+    });
+  }, [navigate, settings.language, showToast]);
+
+  // Bottom Mobile Nav items (exact 4 items matching Android app)
+  const mobileNavItems: { id: RouteId; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: t.navHome, icon: Home },
+    { id: 'map', label: t.navMap, icon: Compass },
+    { id: 'business', label: t.navBusiness, icon: Briefcase },
+    { id: 'insights', label: t.navInsights, icon: BarChart3 },
+  ];
+
+  const desktopPrimaryNav: { id: RouteId; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: t.navHome, icon: Home },
+    { id: 'map', label: t.navMap, icon: Compass },
+    { id: 'business', label: t.navBusiness, icon: Briefcase },
+    { id: 'insights', label: t.navInsights, icon: BarChart3 },
+    { id: 'history', label: t.navHistory, icon: History },
+    { id: 'profile', label: t.navProfile, icon: User },
+  ];
+
+  const desktopToolNav: { id: RouteId; label: string; icon: typeof Coins }[] = [
+    { id: 'home_hisab', label: settings.language === 'ur' ? 'گھر کا حساب' : 'Home Hisab', icon: Home },
+    { id: 'savings', label: settings.language === 'ur' ? 'بچت رقم' : 'Saving Money', icon: PiggyBank },
+    { id: 'gold', label: t.toolGold, icon: Coins },
+    { id: 'petrol', label: t.toolPetrol, icon: Fuel },
+    { id: 'dollar', label: t.toolDollar, icon: DollarSign },
+    { id: 'currency_exchange', label: t.toolCurrencyExchange, icon: CircleDollarSign },
+    { id: 'crypto', label: t.toolCrypto, icon: Bitcoin },
+    { id: 'hajj_zakat', label: t.toolHajjZakat, icon: Landmark },
+    { id: 'hajj', label: t.toolHajj, icon: Landmark },
+    { id: 'education', label: t.toolEducation, icon: GraduationCap },
+  ];
+
+  const isBottomTabActive = (id: RouteId) => {
+    if (route === id) return true;
+    if (id === 'home' && (route === 'home_hisab' || route === 'my_maps')) return true;
+    if (id === 'map' && route === 'goal_detail') return true;
+    return false;
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F5F5] text-[#171717] w-full overflow-x-hidden">
+      {/* Centered 430px Mobile-App Screen Container */}
+      <div className="app-shell-430 flex flex-col">
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0 px-3 pt-0 pb-24">
+          <div className="w-full">
+          {loadingDb ? (
+            <div className="py-24 text-center">
+              <ApnaHisabLogo size={64} showWordmark />
+              <p className="text-sm text-[#777777] mt-4">{t.loading}</p>
+            </div>
+          ) : (
+            <>
+              {route === 'home' && (
+                <HomeView
+                  settings={settings}
+                  profile={profile}
+                  summary={summary}
+                  sixGoalsTotalSaved={sixGoalsBreakdown.totalSaved}
+                  rates={rates}
+                  onNavigate={navigate}
+                  onOpenProfileSection={handleOpenProfileSection}
+                  onToggleHideBalances={() =>
+                    updateSettings({ hideBalances: !settings.hideBalances })
+                  }
+                  onRefreshRates={handleRefreshRates}
+                  onToggleLanguage={() =>
+                    updateSettings({
+                      language: settings.language === 'ur' ? 'en' : 'ur',
+                      manualLanguageSelected: true,
+                    })
+                  }
+                />
+              )}
+
+              {route === 'my_maps' && (
+                <MyMapsView settings={settings} onBack={() => navigate('home')} />
+              )}
+
+              {route === 'home_hisab' && (
+                <HomeHisabView
+                  settings={settings}
+                  transactions={transactions}
+                  onBack={() => navigate('home')}
+                  onSaveTx={handleSaveTx}
+                  onDeleteTx={requestDeleteTx}
+                />
+              )}
+
+              {route === 'gold' && (
+                <div className="pt-4 lg:pt-0">
+                  <GoldTool
+                    settings={settings}
+                    rates={rates}
+                    goldHistory={goldHistory}
+                    onBack={() => navigate('home')}
+                    onRefreshRates={handleRefreshRates}
+                    onSaveGoldHistory={handleSaveGoldHistory}
+                    onDeleteGoldHistory={handleDeleteGoldHistory}
+                    onLogGoldTransaction={(type, cat) => openAddTx(type, 'gold', cat)}
+                    onChangeGoldCity={(goldRateCity) => updateSettings({ goldRateCity })}
+                    onChangeGoldUnit={(preferredGoldUnit) => updateSettings({ preferredGoldUnit })}
+                  />
+                </div>
+              )}
+
+              {route === 'petrol' && (
+                <div className="pt-4 lg:pt-0">
+                  <PetrolTool
+                    settings={settings}
+                    rates={rates}
+                    fuelLogs={fuelLogs}
+                    onBack={() => navigate('home')}
+                    onRefreshRates={handleRefreshRates}
+                    onSaveFuelLog={handleSaveFuelLog}
+                    onDeleteFuelLog={handleDeleteFuelLog}
+                  />
+                </div>
+              )}
+
+              {route === 'dollar' && (
+                <div className="pt-4 lg:pt-0">
+                  <DollarTool
+                    settings={settings}
+                    rates={rates}
+                    onBack={() => navigate('home')}
+                    onRefreshRates={handleRefreshRates}
+                    onAddExchangeTransaction={() =>
+                      openAddTx('income', 'dollar', 'Currency Exchange')
+                    }
+                    onSwitchToExchange={() => navigate('currency_exchange')}
+                  />
+                </div>
+              )}
+
+              {route === 'currency_exchange' && (
+                <div className="pt-4 lg:pt-0">
+                  <CurrencyExchangeTool
+                    settings={settings}
+                    rates={rates}
+                    onBack={() => navigate('home')}
+                    onRefreshRates={handleRefreshRates}
+                    onSwitchToDollar={() => navigate('dollar')}
+                  />
+                </div>
+              )}
+
+              {route === 'crypto' && (
+                <div className="pt-4 lg:pt-0">
+                  <CryptoTool settings={settings} onBack={() => navigate('home')} />
+                </div>
+              )}
+
+              {route === 'hajj_zakat' && (
+                <div className="pt-4 lg:pt-0">
+                  <HajjZakatTool
+                    settings={settings}
+                    rates={rates}
+                    onBack={() => navigate('home')}
+                    onNavigate={navigate}
+                  />
+                </div>
+              )}
+
+              {route === 'business' && (
+                <div className="pt-4 lg:pt-0">
+                  <BusinessTool
+                    settings={settings}
+                    businessProfile={businessProfile}
+                    entries={businessEntries}
+                    loans={businessLoans}
+                    onSaveBusinessProfile={handleSaveBusinessProfile}
+                    onSaveEntry={handleSaveBusinessEntry}
+                    onDeleteEntry={handleDeleteBusinessEntry}
+                    onSaveLoan={handleSaveBusinessLoan}
+                    onDeleteLoan={handleDeleteBusinessLoan}
+                    onAddRepayment={handleAddLoanRepayment}
+                    onDeleteRepayment={handleDeleteLoanRepayment}
+                    onExportBusinessBackup={handleExportBusinessBackup}
+                    onImportBusinessBackup={handleImportBusinessBackup}
+                  />
+                </div>
+              )}
+
+              {route === 'savings' && (
+                <div className="pt-4 lg:pt-0">
+                  <SavingMoneyView
+                    settings={settings}
+                    goals={goals}
+                    savingsEntries={savingsEntries}
+                    onBack={() => navigate('home')}
+                    onSaveGoal={handleSaveGoal}
+                    onDeleteCustomGoal={handleDeleteCustomGoal}
+                    onSaveEntry={handleSaveSavingsEntry}
+                    onDeleteEntry={handleDeleteSavingsEntry}
+                  />
+                </div>
+              )}
+
+              {route === 'hajj' && (
+                <div className="pt-4 lg:pt-0">
+                  <HajjTool
+                    settings={settings}
+                    goals={goals}
+                    savingsEntries={savingsEntries}
+                    transactions={transactions}
+                    onBack={() => navigate('home')}
+                    onSaveGoal={handleSaveGoal}
+                    onSaveSavingsEntry={handleSaveSavingsEntry}
+                    onDeleteSavingsEntry={handleDeleteSavingsEntry}
+                    onDeleteTx={requestDeleteTx}
+                  />
+                </div>
+              )}
+
+              {route === 'education' && (
+                <div className="pt-4 lg:pt-0">
+                  <EducationTool
+                    settings={settings}
+                    educationProfile={educationProfile}
+                    goals={goals}
+                    savingsEntries={savingsEntries}
+                    transactions={transactions}
+                    onBack={() => navigate('home')}
+                    onSaveEducationProfile={handleSaveEducationProfile}
+                    onSaveGoal={handleSaveGoal}
+                    onSaveSavingsEntry={handleSaveSavingsEntry}
+                    onDeleteSavingsEntry={handleDeleteSavingsEntry}
+                    onAddEducationTx={(type, cat) => openAddTx(type, 'education', cat)}
+                    onDeleteTx={requestDeleteTx}
+                  />
+                </div>
+              )}
+
+              {route === 'history' && (
+                <div className="pt-4 lg:pt-0">
+                  <HistoryView
+                    settings={settings}
+                    transactions={transactions}
+                    onBack={() => navigate('home')}
+                    onAddTransaction={() => openAddTx('expense', 'general')}
+                    onEditTx={openEditTx}
+                    onDeleteTx={requestDeleteTx}
+                  />
+                </div>
+              )}
+
+              {route === 'map' && (
+                <div className="pt-4 lg:pt-0">
+                  <GoalsMapView
+                    settings={settings}
+                    goals={goals}
+                    savingsEntries={savingsEntries}
+                    transactions={transactions}
+                    businessEntries={businessEntries}
+                    businessLoans={businessLoans}
+                    businessProfile={businessProfile}
+                    onNavigate={navigate}
+                    onOpenGoal={handleOpenGoal}
+                  />
+                </div>
+              )}
+
+              {route === 'goal_detail' && (() => {
+                const targetGoal =
+                  goals.find((g) => g.id === activeGoalId) ??
+                  goals.find((g) => g.id === 'saving_money') ??
+                  DEFAULT_GOALS[0];
+                return (
+                  <div className="pt-4 lg:pt-0">
+                    <GoalDetailView
+                      settings={settings}
+                      goal={targetGoal}
+                      savingsEntries={savingsEntries}
+                      businessEntries={businessEntries}
+                      businessLoans={businessLoans}
+                      businessProfile={businessProfile}
+                      onBack={() => navigate('map')}
+                      onOpenBusinessLedger={() => navigate('business')}
+                      onSaveGoal={handleSaveGoal}
+                      onSaveSavingsEntry={handleSaveSavingsEntry}
+                      onDeleteSavingsEntry={handleDeleteSavingsEntry}
+                    />
+                  </div>
+                );
+              })()}
+
+              {route === 'insights' && (
+                <div className="pt-4 lg:pt-0">
+                  <InsightsView
+                    settings={settings}
+                    goals={goals}
+                    savingsEntries={savingsEntries}
+                    transactions={transactions}
+                  />
+                </div>
+              )}
+
+              {route === 'profile' && (
+                <div className="pt-4 lg:pt-0">
+                  <ProfileView
+                    settings={settings}
+                    profile={profile}
+                    businessProfile={businessProfile}
+                    summary={summary}
+                    rates={rates}
+                    initialSubPage={profileSubPage}
+                    adConsent={adConsent}
+                    backupFeedback={backupFeedback}
+                    storageBytes={getLocalStorageUsageBytes()}
+                    onAdConsentChange={handleAdConsentChange}
+                    onBack={() => {
+                      setProfileSubPage('main');
+                      navigate('home');
+                    }}
+                    onSaveProfile={handleSaveProfile}
+                    onUpdateSettings={updateSettings}
+                    onExportBackup={handleExportBackup}
+                    onImportBackup={handleImportBackup}
+                    onRequestWipeData={handleRequestWipe}
+                  />
+                </div>
+              )}
+              <BannerAdSlot consent={adConsent} onConsentChange={handleAdConsentChange} />
+              <FooterDisclaimer lang={settings.language} />
+            </>
+          )}
+        </div>
+      </main>
+
+      {/* Fixed Bottom Navigation (4 tabs: Home | Goals | Business | Insights — centered at 430px) */}
+      <nav
+        aria-label="Primary navigation"
+        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-white border-t border-[#E5E7EB] pb-safe"
+      >
+        <div className="grid grid-cols-4 h-16 items-center">
+          {mobileNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = isBottomTabActive(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(item.id)}
+                className="relative flex flex-col items-center justify-center min-h-[48px] transition-colors cursor-pointer"
+                aria-current={active ? 'page' : undefined}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 w-10 h-0.5 rounded-full bg-[#FF7A00]"
+                  />
+                )}
+                <Icon
+                  className={`w-5 h-5 ${active ? 'text-[#FF7A00]' : 'text-[#1E7A4C]'}`}
+                  strokeWidth={active ? 2.4 : 1.9}
+                />
+                <span
+                  className={`text-[11px] mt-1 ${
+                    active ? 'font-bold text-[#FF7A00]' : 'font-medium text-[#6B7280]'
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+      </div>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1E7A4C] text-white text-xs font-semibold shadow-lg whitespace-nowrap"
+        >
+          {toast}
+        </div>
+      )}
+
+      {/* Add / Edit Transaction Modal */}
+      <TransactionModal
+        open={txModal.open}
+        onClose={() => setTxModal((m) => ({ ...m, open: false, editing: null }))}
+        onSave={handleSaveTx}
+        editing={txModal.editing}
+        currency={settings.currency}
+        lang={settings.language}
+        defaultType={txModal.defaultType}
+        defaultTool={txModal.defaultTool}
+        defaultCategory={txModal.defaultCategory}
+      />
+
+      {/* Delete / Wipe Confirmation Dialog */}
+      <ConfirmDialog
+        open={confirmState.open}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmLabel={t.delete}
+        cancelLabel={t.cancel}
+        onConfirm={confirmState.onConfirm}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
+    </div>
+  );
+}

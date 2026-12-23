@@ -1,0 +1,390 @@
+import type { PriceAssetKey, PriceHistoryRecord } from '../types';
+import { getTodayISO, TOLA_TO_GRAMS, TROY_OUNCE_TO_GRAMS } from './accounting';
+import { dbApi } from './db';
+
+export type RangePreset = '7d' | '15d' | '30d' | 'custom';
+
+export interface PriceReportStats {
+  count: number;
+  latest: PriceHistoryRecord | null;
+  previous: PriceHistoryRecord | null;
+  dailyDiff: number | null;
+  dailyPct: number | null;
+  direction: 'up' | 'down' | 'unchanged' | 'none';
+  highest: PriceHistoryRecord | null;
+  lowest: PriceHistoryRecord | null;
+  average: number | null;
+  first: PriceHistoryRecord | null;
+  last: PriceHistoryRecord | null;
+  periodDiff: number | null;
+  periodPct: number | null;
+}
+
+function addDaysISO(iso: string, delta: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+export function getLastNDatesISO(days: number, endIso: string = getTodayISO()): string[] {
+  const out: string[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    out.push(addDaysISO(endIso, -i));
+  }
+  return out;
+}
+
+/**
+ * Compute daily movement + range statistics strictly from actual stored records.
+ * Never fabricates missing prices.
+ */
+export function computePriceReportStats(records: PriceHistoryRecord[]): PriceReportStats {
+  const sorted = [...records]
+    .filter((r) => Number.isFinite(r.price) && r.price > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (sorted.length === 0) {
+    return {
+      count: 0,
+      latest: null,
+      previous: null,
+      dailyDiff: null,
+      dailyPct: null,
+      direction: 'none',
+      highest: null,
+      lowest: null,
+      average: null,
+      first: null,
+      last: null,
+      periodDiff: null,
+      periodPct: null,
+    };
+  }
+
+  const latest = sorted[sorted.length - 1];
+  const previous = sorted.length >= 2 ? sorted[sorted.length - 2] : null;
+
+  let dailyDiff: number | null = null;
+  let dailyPct: number | null = null;
+  let direction: 'up' | 'down' | 'unchanged' | 'none' = 'none';
+
+  if (previous) {
+    dailyDiff = latest.price - previous.price;
+    dailyPct = previous.price > 0 ? (dailyDiff / previous.price) * 100 : null;
+    if (Math.abs(dailyDiff) < 0.0001) direction = 'unchanged';
+    else direction = dailyDiff > 0 ? 'up' : 'down';
+  }
+
+  let highest = sorted[0];
+  let lowest = sorted[0];
+  let sum = 0;
+  for (const r of sorted) {
+    if (r.price > highest.price) highest = r;
+    if (r.price < lowest.price) lowest = r;
+    sum += r.price;
+  }
+
+  const first = sorted[0];
+  const last = latest;
+  const periodDiff = last.price - first.price;
+  const periodPct = first.price > 0 ? (periodDiff / first.price) * 100 : null;
+
+  return {
+    count: sorted.length,
+    latest,
+    previous,
+    dailyDiff,
+    dailyPct,
+    direction,
+    highest,
+    lowest,
+    average: sum / sorted.length,
+    first,
+    last,
+    periodDiff,
+    periodPct,
+  };
+}
+
+export function filterRecordsByRange(
+  records: PriceHistoryRecord[],
+  preset: RangePreset,
+  customStart?: string,
+  customEnd?: string,
+  todayIso: string = getTodayISO()
+): PriceHistoryRecord[] {
+  const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
+  if (preset === 'custom') {
+    return sorted.filter((r) => {
+      if (customStart && r.date < customStart) return false;
+      if (customEnd && r.date > customEnd) return false;
+      return true;
+    });
+  }
+  const days = preset === '7d' ? 7 : preset === '15d' ? 15 : 30;
+  const startIso = addDaysISO(todayIso, -(days - 1));
+  return sorted.filter((r) => r.date >= startIso && r.date <= todayIso);
+}
+
+async function fetchJsonWithTimeout(url: string, timeoutMs = 7000): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function runBatched<T>(items: T[], batchSize: number, fn: (item: T) => Promise<void>) {
+  for (let i = 0; i < items.length; i += batchSize) {
+    const chunk = items.slice(i, i + batchSize);
+    await Promise.allSettled(chunk.map(fn));
+  }
+}
+
+/**
+ * Incrementally backfill up to 30 real historical daily USD/PKR rates from jsDelivr Currency API.
+ * Skips dates already present in LocalStorage so repeat visits are instant.
+ */
+export async function syncUsdPkrHistory30d(
+  livePrice?: { value: number; date?: string; sourceName: string }
+): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
+  const existing = await dbApi.getPriceHistory('usd_pkr');
+  const existingDates = new Set(existing.map((r) => r.date));
+  const targetDates = getLastNDatesISO(30);
+  const missingDates = targetDates.filter((d) => !existingDates.has(d));
+  const fetched: PriceHistoryRecord[] = [];
+  let failedCount = 0;
+
+  // Fetch missing dates in small parallel batches
+  if (missingDates.length > 0) {
+    await runBatched(missingDates, 6, async (dateStr) => {
+      try {
+        const data = (await fetchJsonWithTimeout(
+          `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${dateStr}/v1/currencies/usd.min.json`
+        )) as { date?: string; usd?: { pkr?: number } };
+        const pkr = Number(data?.usd?.pkr);
+        if (Number.isFinite(pkr) && pkr > 0) {
+          fetched.push({
+            id: `usd_pkr:${dateStr}`,
+            asset: 'usd_pkr',
+            date: dateStr,
+            price: pkr,
+            sourceName: 'Fawazahmed0 Currency API (Mid-Market)',
+            fetchedAt: Date.now(),
+            isLive: true,
+          });
+        }
+      } catch {
+        failedCount += 1;
+      }
+    });
+  }
+
+  // Always save today's live snapshot if available
+  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
+    const todayIso = getTodayISO();
+    fetched.push({
+      id: `usd_pkr:${todayIso}`,
+      asset: 'usd_pkr',
+      date: todayIso,
+      price: livePrice.value,
+      sourceName: livePrice.sourceName,
+      fetchedAt: Date.now(),
+      isLive: true,
+    });
+  }
+
+  if (fetched.length > 0) {
+    await dbApi.savePriceHistoryBatch(fetched);
+  }
+
+  const updated = await dbApi.getPriceHistory('usd_pkr');
+  const error =
+    fetched.length === 0 && failedCount > 0 && updated.length < 2
+      ? 'Could not retrieve historical USD/PKR rates. Previously stored records are preserved.'
+      : null;
+  return { records: updated, error };
+}
+
+/**
+ * Incrementally backfill up to 30 real historical daily Gold (XAU) prices from jsDelivr Currency API.
+ * Converts troy ounce spot to PKR per Tola and USD per Gram accurately.
+ */
+export async function syncGoldHistory30d(
+  asset: 'gold_pkr_tola' | 'gold_usd_gram',
+  livePrice?: { value: number; sourceName: string }
+): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
+  const existing = await dbApi.getPriceHistory(asset);
+  const existingDates = new Set(existing.map((r) => r.date));
+  const targetDates = getLastNDatesISO(30);
+  const missingDates = targetDates.filter((d) => !existingDates.has(d));
+  const fetched: PriceHistoryRecord[] = [];
+  let failedCount = 0;
+
+  if (missingDates.length > 0) {
+    await runBatched(missingDates, 6, async (dateStr) => {
+      try {
+        const data = (await fetchJsonWithTimeout(
+          `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${dateStr}/v1/currencies/xau.min.json`
+        )) as { date?: string; xau?: { pkr?: number; usd?: number } };
+        const val =
+          asset === 'gold_pkr_tola'
+            ? (Number(data?.xau?.pkr) / TROY_OUNCE_TO_GRAMS) * TOLA_TO_GRAMS
+            : Number(data?.xau?.usd) / TROY_OUNCE_TO_GRAMS;
+        if (Number.isFinite(val) && val > 0) {
+          fetched.push({
+            id: `${asset}:${dateStr}`,
+            asset,
+            date: dateStr,
+            price: val,
+            sourceName: 'Fawazahmed0 Metals Reference (Intl. Spot XAU)',
+            fetchedAt: Date.now(),
+            isLive: true,
+          });
+        }
+      } catch {
+        failedCount += 1;
+      }
+    });
+  }
+
+  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
+    const todayIso = getTodayISO();
+    fetched.push({
+      id: `${asset}:${todayIso}`,
+      asset,
+      date: todayIso,
+      price: livePrice.value,
+      sourceName: livePrice.sourceName,
+      fetchedAt: Date.now(),
+      isLive: true,
+    });
+  }
+
+  if (fetched.length > 0) {
+    await dbApi.savePriceHistoryBatch(fetched);
+  }
+
+  const updated = await dbApi.getPriceHistory(asset);
+  const error =
+    fetched.length === 0 && failedCount > 0 && updated.length < 2
+      ? 'Could not retrieve historical gold spot prices. Previously stored records are preserved.'
+      : null;
+  return { records: updated, error };
+}
+
+interface OgraRow {
+  effectiveDate?: string;
+  product?: string;
+  pricePkr?: number;
+  unit?: string;
+  source?: string;
+}
+
+/**
+ * Sync real official Pakistan Petrol (Motor Spirit) price history from OilPrices.pk
+ * (OGRA notifications), falling back to the open GitHub dataset mirror.
+ * Deduplicates strictly by `effectiveDate` and never invents missing dates.
+ */
+export async function syncPakistanPetrolHistory(
+  livePetrol?: { value: number; effectiveDate?: string; sourceName: string }
+): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
+  let rows: OgraRow[] = [];
+  let sourceLabel = 'OilPrices.pk (Official OGRA Notification)';
+  let fetchError: string | null = null;
+
+  const year = new Date().getFullYear();
+
+  try {
+    const primary = await fetchJsonWithTimeout(
+      `https://oilprices.pk/api/price-history?product=Petrol&year=${year}&limit=365`
+    );
+    if (Array.isArray(primary) && primary.length > 0) {
+      rows = primary as OgraRow[];
+    }
+  } catch {
+    fetchError = 'Primary OGRA history endpoint unavailable.';
+  }
+
+  if (rows.length === 0) {
+    try {
+      const mirror = await fetchJsonWithTimeout(
+        'https://raw.githubusercontent.com/quantanow/pakistan-fuel-prices/main/data/prices.json',
+        9000
+      );
+      if (Array.isArray(mirror)) {
+        rows = mirror as OgraRow[];
+        sourceLabel = 'Pakistan Fuel Prices Dataset (OGRA Mirror)';
+        fetchError = null;
+      }
+    } catch {
+      fetchError = 'Could not retrieve Pakistan petrol history. Previously stored records are preserved.';
+    }
+  }
+
+  // Deduplicate by effectiveDate (only keep valid Motor Spirit / Petrol litre rows — exclude LPG)
+  const byDate = new Map<string, PriceHistoryRecord>();
+  for (const row of rows) {
+    const product = String(row?.product ?? '').toLowerCase();
+    const unit = String(row?.unit ?? '').toLowerCase();
+    if (
+      product.includes('lpg') ||
+      product.includes('petroleum gas') ||
+      product.includes('diesel') ||
+      product.includes('kerosene')
+    ) {
+      continue;
+    }
+    if (unit && unit !== 'litre' && unit !== 'liter') continue;
+    if (!product.includes('motor spirit') && !/\bpetrol\b/.test(product)) continue;
+    const date = String(row?.effectiveDate ?? '').slice(0, 10);
+    const price = Number(row?.pricePkr);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(price) || price <= 0) continue;
+    byDate.set(date, {
+      id: `petrol_pkr:${date}`,
+      asset: 'petrol_pkr',
+      date,
+      price,
+      sourceName: sourceLabel,
+      fetchedAt: Date.now(),
+      isLive: true,
+    });
+  }
+
+  // Merge latest live snapshot if present
+  if (livePetrol && Number.isFinite(livePetrol.value) && livePetrol.value > 0) {
+    const eff =
+      livePetrol.effectiveDate && /^\d{4}-\d{2}-\d{2}$/.test(livePetrol.effectiveDate)
+        ? livePetrol.effectiveDate
+        : getTodayISO();
+    byDate.set(eff, {
+      id: `petrol_pkr:${eff}`,
+      asset: 'petrol_pkr',
+      date: eff,
+      price: livePetrol.value,
+      sourceName: livePetrol.sourceName,
+      fetchedAt: Date.now(),
+      isLive: true,
+    });
+  }
+
+  // Keep most recent 90 official entries to support 7/15/30d and custom ranges cleanly
+  const toSave = Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-90);
+
+  if (toSave.length > 0) {
+    await dbApi.savePriceHistoryBatch(toSave);
+  }
+
+  const updated = await dbApi.getPriceHistory('petrol_pkr');
+  return { records: updated, error: updated.length === 0 ? fetchError : null };
+}
+
+export async function loadCachedPriceHistory(asset: PriceAssetKey): Promise<PriceHistoryRecord[]> {
+  return dbApi.getPriceHistory(asset);
+}
