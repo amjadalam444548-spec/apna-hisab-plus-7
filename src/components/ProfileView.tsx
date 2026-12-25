@@ -269,13 +269,10 @@ export function ProfileView({
                   <strong>Gold-API (api.gold-api.com):</strong> Fetches live international gold spot reference prices (XAU/USD). Optional (cached locally). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>OilPrices.pk (oilprices.pk):</strong> Fetches official Pakistan OGRA petrol rates and historical notifications (used for Pakistan only). Optional (cached locally). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                  <strong>OilPrices.pk (oilprices.pk):</strong> Third-party mirror serving parsed OGRA notification data for Pakistan Petrol and High Speed Diesel (HSD) rates and history (NOT a direct government API; cached locally, diesel checked every 24 hours). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>Pakistan Fuel Prices Dataset Mirror (raw.githubusercontent.com/quantanow/pakistan-fuel-prices):</strong> Fallback public JSON mirror for Pakistan fuel prices and history when OilPrices.pk is unavailable. Optional. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>CoinGecko Free API (api.coingecko.com):</strong> Fetches live Bitcoin (BTC), Ethereum (ETH), and Tether (USDT) reference prices and 7-day USDT/PKR chart data (throttled and cached locally). Optional. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                  <strong>Pakistan Fuel Prices Dataset Mirror (raw.githubusercontent.com/quantanow/pakistan-fuel-prices):</strong> Public third-party JSON mirror used to cross-check High Speed Diesel (HSD) rates and serve as a fallback for Pakistan fuel prices (with links to original OGRA notification PDFs on ogra.org.pk). Optional. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
                 </li>
                 <li>
                   <strong>ipwho.is &amp; GeoJS (ipwho.is, get.geojs.io):</strong> First-visit approximate IP-based country detection (no GPS). Optional; skipped once detected or manually set. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.

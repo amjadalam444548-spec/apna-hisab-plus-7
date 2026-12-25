@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import {
   BarChart3,
-  Bitcoin,
   Briefcase,
   CircleDollarSign,
   Coins,
@@ -14,6 +14,7 @@ import {
   Landmark,
   PiggyBank,
   Plus,
+  Truck,
   User,
 } from 'lucide-react';
 import type {
@@ -74,6 +75,7 @@ import {
   refreshLiveRates,
   SCHEDULED_REFRESH_INTERVAL_MS,
   shouldAutoRefreshRates,
+  shouldCheckDieselRate,
 } from './lib/rates';
 import { ApnaHisabLogo } from './components/ApnaHisabLogo';
 import { FooterDisclaimer } from './components/FooterDisclaimer';
@@ -89,7 +91,7 @@ import { BusinessTool } from './components/tools/BusinessTool';
 import { HajjTool } from './components/tools/HajjTool';
 import { HajjZakatTool } from './components/tools/HajjZakatTool';
 import { CurrencyExchangeTool } from './components/tools/CurrencyExchangeTool';
-import { CryptoTool } from './components/tools/CryptoTool';
+import { DieselTool } from './components/tools/DieselTool';
 import { EducationTool } from './components/tools/EducationTool';
 import { GoalDetailView } from './components/goals/GoalDetailView';
 import { MyMapsView } from './components/maps/MyMapsView';
@@ -260,12 +262,15 @@ export default function App() {
     };
   }, [showToast]);
 
-  // Refresh live rates automatically (respects 60s cooldown when force=false)
-  const handleRefreshRates = useCallback(async (force = true) => {
-    if (!force && !shouldAutoRefreshRates()) return;
-    setRates((prev) => ({ ...prev, loading: true, error: null }));
-    const updated = await refreshLiveRates(loadInitialRatesState());
-    setRates(updated);
+  // Refresh live rates automatically (respects 60s cooldown when force=false; diesel uses 24h auto-check)
+  const handleRefreshRates = useCallback(
+    async (force = true, options?: { forceDiesel?: boolean }) => {
+      if (!force && !shouldAutoRefreshRates()) return;
+      setRates((prev) => ({ ...prev, loading: true, error: null }));
+      const updated = await refreshLiveRates(loadInitialRatesState(), {
+        forceDiesel: options?.forceDiesel,
+      });
+      setRates(updated);
 
     const today = getTodayISO();
     const now = Date.now();
@@ -322,6 +327,29 @@ export default function App() {
       });
     }
 
+    if (
+      updated.dieselPkr &&
+      !updated.dieselPkr.isManual &&
+      !updated.dieselPkr.isStale &&
+      updated.dieselPkr.value > 0 &&
+      updated.dieselCheck?.mirrorMatched &&
+      updated.dieselPkr.sourceUpdatedAt &&
+      /^\d{4}-\d{2}-\d{2}$/.test(updated.dieselPkr.sourceUpdatedAt.slice(0, 10))
+    ) {
+      const dieselDate = updated.dieselPkr.sourceUpdatedAt.slice(0, 10);
+      snapshots.push({
+        id: `diesel_pkr:${dieselDate}`,
+        asset: 'diesel_pkr',
+        date: dieselDate,
+        price: Number(updated.dieselPkr.value.toFixed(2)),
+        sourceName: updated.dieselPkr.sourceName,
+        sourceUrl: updated.dieselCheck?.ograPdfUrl,
+        notificationId: updated.dieselCheck?.ograDownloadId,
+        fetchedAt: updated.dieselPkr.fetchedAt || now,
+        isLive: true,
+      });
+    }
+
     if (snapshots.length > 0) {
       dbApi.savePriceHistoryBatch(snapshots).catch(() => {
         // Non-fatal: UI still displays live rates if LocalStorage snapshot fails
@@ -343,7 +371,8 @@ export default function App() {
       const anyNewDay =
         isDifferentCalendarDay(cached.usdToPkr?.fetchedAt ?? 0) ||
         isDifferentCalendarDay(cached.goldSpotUsdPerOz?.fetchedAt ?? 0) ||
-        isDifferentCalendarDay(cached.petrolPkr?.fetchedAt ?? 0);
+        isDifferentCalendarDay(cached.petrolPkr?.fetchedAt ?? 0) ||
+        shouldCheckDieselRate(cached.dieselCheck, Boolean(cached.dieselPkr));
       if (anyNewDay || shouldAutoRefreshRates()) {
         void handleRefreshRates(false);
       }
@@ -906,7 +935,7 @@ export default function App() {
     { id: 'petrol', label: t.toolPetrol, icon: Fuel },
     { id: 'dollar', label: t.toolDollar, icon: DollarSign },
     { id: 'currency_exchange', label: t.toolCurrencyExchange, icon: CircleDollarSign },
-    { id: 'crypto', label: t.toolCrypto, icon: Bitcoin },
+    { id: 'diesel', label: t.toolDiesel, icon: Truck },
     { id: 'hajj_zakat', label: t.toolHajjZakat, icon: Landmark },
     { id: 'hajj', label: t.toolHajj, icon: Landmark },
     { id: 'education', label: t.toolEducation, icon: GraduationCap },
@@ -938,6 +967,8 @@ export default function App() {
                   settings={settings}
                   profile={profile}
                   summary={summary}
+                  businessSummary={businessAllSummary}
+                  sixGoalsBreakdown={sixGoalsBreakdown}
                   sixGoalsTotalSaved={totalSavedWithBusinessProfit}
                   rates={rates}
                   onNavigate={navigate}
@@ -1027,9 +1058,17 @@ export default function App() {
                 </div>
               )}
 
-              {route === 'crypto' && (
+              {route === 'diesel' && (
                 <div className="pt-4 lg:pt-0">
-                  <CryptoTool settings={settings} onBack={() => navigate('home')} />
+                  <DieselTool
+                    settings={settings}
+                    rates={rates}
+                    fuelLogs={fuelLogs}
+                    onBack={() => navigate('home')}
+                    onRefreshRates={handleRefreshRates}
+                    onSaveFuelLog={handleSaveFuelLog}
+                    onDeleteFuelLog={handleDeleteFuelLog}
+                  />
                 </div>
               )}
 
@@ -1283,14 +1322,15 @@ export default function App() {
         onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
       />
 
-      {/* Five-Screen First-Visit Introduction (Replayable from Profile & Settings) */}
+      {/* Five-Screen First-Visit Introduction (Always English, Replayable from Profile & Settings) */}
       {showOnboarding && (
         <OnboardingScreens
-          lang={settings.language}
+          lang="en"
           onComplete={handleFinishOnboarding}
           onSkip={handleFinishOnboarding}
         />
       )}
+      <Analytics />
     </div>
   );
 }

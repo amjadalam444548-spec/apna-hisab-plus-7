@@ -4,7 +4,7 @@ import type { RouteId } from '../types';
  * Pure SEO metadata registry and dynamic URL resolver for Apna Hisab Plus.
  * - Never invents a domain name or hardcoded canonical URL.
  * - Uses window.location.origin dynamically at runtime.
- * - Lists ONLY real, implemented routes (Diesel is intentionally omitted).
+ * - Lists ONLY real, implemented routes.
  */
 export interface RouteSeoMeta {
   route: RouteId;
@@ -49,12 +49,12 @@ export const ROUTE_SEO_META: Partial<Record<RouteId, RouteSeoMeta>> = {
     description:
       'Compare live mid-market exchange rates across 12 global currencies directly in your browser without creating an account.',
   },
-  crypto: {
-    route: 'crypto',
-    slug: '/crypto-rates/',
-    title: 'Crypto & USDT Reference Rates – Apna Hisab Plus',
+  diesel: {
+    route: 'diesel',
+    slug: '/diesel-calculator/',
+    title: 'Diesel Price Tracker (HSD) & Calculator – Apna Hisab Plus',
     description:
-      'View cached Bitcoin (BTC), Ethereum (ETH), and Tether (USDT) reference prices in USD and PKR with a 7-day USDT chart.',
+      'Track Pakistan High Speed Diesel (HSD) reference prices cross-checked across third-party OGRA mirrors with official PDF notification links and cost calculator.',
   },
   business: {
     route: 'business',
@@ -120,7 +120,7 @@ const QUERY_TO_ROUTE: Record<string, RouteId> = {
   petrol: 'petrol',
   dollar: 'dollar',
   currency_exchange: 'currency_exchange',
-  crypto: 'crypto',
+  diesel: 'diesel',
   business: 'business',
   home_hisab: 'home_hisab',
   hajj_zakat: 'hajj_zakat',

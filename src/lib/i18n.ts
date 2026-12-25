@@ -214,8 +214,8 @@ export interface Translations {
   remaining: string;
   savedTransactions: string;
   regionSettings: string;
-  toolCrypto: string;
-  toolCryptoSub: string;
+  toolDiesel: string;
+  toolDieselSub: string;
   toolHajjZakat: string;
   toolHajjZakatSub: string;
   toolCurrencyExchange: string;
@@ -417,8 +417,8 @@ const en: Translations = {
   remaining: 'Remaining',
   savedTransactions: 'Saved Transactions',
   regionSettings: 'Country, Language & Currency',
-  toolCrypto: 'Crypto / USDT',
-  toolCryptoSub: 'BTC, ETH, USDT live',
+  toolDiesel: 'Diesel',
+  toolDieselSub: 'HSD · OGRA ref rate',
   toolHajjZakat: 'Hajj wa Zakat',
   toolHajjZakatSub: 'Zakat, Fitrana, Qurbani',
   toolCurrencyExchange: 'Currency Exchange',
@@ -617,8 +617,8 @@ const ur: Translations = {
   remaining: 'بقیہ رقم',
   savedTransactions: 'محفوظ لین دین',
   regionSettings: 'ملک، زبان اور کرنسی',
-  toolCrypto: 'کرپٹو / USDT',
-  toolCryptoSub: 'BTC / ETH / USDT ریٹ',
+  toolDiesel: 'ڈیزل',
+  toolDieselSub: 'HSD · اوگرا ریفرنس ریٹ',
   toolHajjZakat: 'حج و زکوٰۃ',
   toolHajjZakatSub: 'زکوٰۃ، فطرانہ، قربانی',
   toolCurrencyExchange: 'کرنسی ایکسچینج',

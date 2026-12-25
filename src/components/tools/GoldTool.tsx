@@ -27,8 +27,7 @@ import {
   syncGoldHistory30d,
 } from '../../lib/marketHistory';
 import { formatDateDDMMYYYY } from '../../lib/savingsAccounting';
-import { LivePriceHero } from '../market/LivePriceHero';
-import { MonthlyPriceReport } from '../market/MonthlyPriceReport';
+import { MarketToolDashboard } from '../market/MarketToolDashboard';
 
 interface GoldToolProps {
   settings: AppSettings;
@@ -248,317 +247,307 @@ export function GoldTool({
         </button>
       </div>
 
-      {/* 1. Unified Live Price Hero */}
-      <LivePriceHero
+      <MarketToolDashboard
         icon={Coins}
-        label={`24K ${t.toolGold} (${t.liveRateBadge})`}
-        priceText={activeHeroPrice > 0 ? formatMoney(activeHeroPrice, currency) : t.unavailable}
+        lang={settings.language}
+        referenceLabel={`24K ${t.toolGold} (${t.liveRateBadge})`}
+        currentPriceText={activeHeroPrice > 0 ? formatMoney(activeHeroPrice, currency) : t.unavailable}
+        previousPriceText={
+          dailyStats.previous
+            ? formatMoney(dailyStats.previous.price, currency === 'PKR' ? 'PKR' : 'USD')
+            : '—'
+        }
+        previousDateText={dailyStats.previous ? formatDateDDMMYYYY(dailyStats.previous.date) : null}
         unitLabel={`24K · ${currency} / ${getGoldUnitLabel(heroUnit, settings.language)} (${heroUnitGrams.toFixed(2)}g)`}
         rateTypeBadge={isStale ? t.cachedStaleWarning : t.liveRateBadge}
         sourceName={sourceLabel}
+        todayDateText={formatDateDDMMYYYY(getTodayISO())}
         lastUpdatedText={lastUpdatedText}
-        disclaimer={t.goldLocalDisclaimer}
         isStale={isStale}
-        isManual={false}
-        direction={currency === 'PKR' || currency === 'USD' ? dailyStats.direction : 'none'}
-        dailyDiffText={
-          (currency === 'PKR' || currency === 'USD') && dailyStats.dailyDiff !== null
-            ? `${dailyStats.dailyDiff > 0 ? '+' : '-'}${formatMoney(Math.abs(dailyStats.dailyDiff), currency)}`
-            : null
-        }
-        dailyPctText={
-          (currency === 'PKR' || currency === 'USD') && dailyStats.dailyPct !== null
-            ? `${dailyStats.dailyPct > 0 ? '+' : ''}${dailyStats.dailyPct.toFixed(2)}%`
-            : null
-        }
-        previousDateText={dailyStats.previous ? formatDateDDMMYYYY(dailyStats.previous.date) : null}
+        disclaimer={t.goldLocalDisclaimer}
         errorText={rates.error && rates.error.includes('Gold') ? rates.error : null}
-        lang={settings.language}
-      />
-
-      {/* Transparent Formula Strip */}
-      {rates.goldSpotUsdPerOz && (
-        <div className="bg-white border border-[#C4E2D2] rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777777] tabular-nums">
-          <span>
-            Spot XAU/oz: <strong className="text-[#171717]">${rates.goldSpotUsdPerOz.value.toFixed(2)}</strong>
-          </span>
-          {currency !== 'USD' && fxToCurrency > 0 && (
-            <span>
-              USD/{currency}: <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
-            </span>
-          )}
-          <span>
-            1g 24K:{' '}
-            <strong className="text-[#171717]">
-              {rate24kPerGram > 0 ? formatMoney(rate24kPerGram, currency) : '—'}
-            </strong>
-          </span>
-        </div>
-      )}
-
-      {/* Country-Specific Karats & Weight Unit Rates */}
-      <section className="card-surface p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-semibold text-[#777777] mb-1">{t.goldKarat}</p>
-            <div className="flex items-center flex-wrap gap-1 p-1 bg-[#E8F5EC] rounded-xl">
-              {supportedKarats.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setKarat(k)}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
-                    karat === k
-                      ? 'bg-[#087A43] text-white'
-                      : 'text-[#087A43] hover:bg-white/60'
-                  }`}
-                >
-                  {k}K
-                </button>
-              ))}
+        referenceExtra={
+          rates.goldSpotUsdPerOz ? (
+            <div className="border-t border-[#E8F5EC] pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777777] tabular-nums">
+              <span>
+                Spot XAU/oz: <strong className="text-[#171717]">${rates.goldSpotUsdPerOz.value.toFixed(2)}</strong>
+              </span>
+              {currency !== 'USD' && fxToCurrency > 0 && (
+                <span>
+                  USD/{currency}: <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
+                </span>
+              )}
+              <span>
+                1g 24K:{' '}
+                <strong className="text-[#171717]">
+                  {rate24kPerGram > 0 ? formatMoney(rate24kPerGram, currency) : '—'}
+                </strong>
+              </span>
             </div>
-          </div>
+          ) : null
+        }
+        analyticsTitle={currency === 'PKR' ? '24K Gold (PKR / Tola)' : '24K Gold (USD / g Spot Ref.)'}
+        records={historyRecords}
+        historyLoading={historyLoading}
+        historyError={historyError}
+        formatPrice={(p) => formatMoney(p, currency === 'PKR' ? 'PKR' : 'USD')}
+        formatDelta={(d) => formatMoney(Math.abs(d), currency === 'PKR' ? 'PKR' : 'USD')}
+        onSyncHistory={() => void syncHistory()}
+        calculatorSlot={
+          <div className="space-y-4">
+            {/* Country-Specific Karats & Weight Unit Rates */}
+            <section className="card-surface p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-semibold text-[#777777] mb-1">{t.goldKarat}</p>
+                  <div className="flex items-center flex-wrap gap-1 p-1 bg-[#E8F5EC] rounded-xl">
+                    {supportedKarats.map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setKarat(k)}
+                        className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
+                          karat === k
+                            ? 'bg-[#0B7A43] text-white'
+                            : 'text-[#0B7A43] hover:bg-white/60'
+                        }`}
+                      >
+                        {k}K
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-          {isPK && (
-            <div>
-              <p className="text-[11px] font-semibold text-[#777777] mb-1">{t.city}</p>
-              <div className="flex items-center gap-1 p-1 bg-[#E8F5EC] rounded-xl">
-                {(['Karachi', 'Lahore'] as const).map((city) => (
+                {isPK && (
+                  <div>
+                    <p className="text-[11px] font-semibold text-[#777777] mb-1">{t.city}</p>
+                    <div className="flex items-center gap-1 p-1 bg-[#E8F5EC] rounded-xl">
+                      {(['Karachi', 'Lahore'] as const).map((city) => (
+                        <button
+                          key={city}
+                          type="button"
+                          onClick={() => onChangeGoldCity(city)}
+                          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                            settings.goldRateCity === city
+                              ? 'bg-white text-[#0B7A43] shadow-sm'
+                              : 'text-[#777777] hover:text-[#171717]'
+                          }`}
+                        >
+                          {city === 'Karachi' ? (isUr ? 'کراچی' : 'Karachi') : isUr ? 'لاہور' : 'Lahore'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className={`grid gap-2 ${unitCards.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
+                {unitCards.map((card) => (
                   <button
-                    key={city}
+                    key={card.unit}
                     type="button"
-                    onClick={() => onChangeGoldCity(city)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                      settings.goldRateCity === city
-                        ? 'bg-white text-[#087A43] shadow-sm'
-                        : 'text-[#777777] hover:text-[#171717]'
+                    onClick={() => handleSelectUnit(card.unit)}
+                    className={`rounded-xl border p-2.5 text-start min-w-0 transition-colors cursor-pointer ${
+                      selectedUnit === card.unit
+                        ? 'bg-[#E8F5EC] border-[#0B7A43]'
+                        : 'bg-[#FFF8F0] border-[#C4E2D2] hover:border-[#0B7A43]'
                     }`}
                   >
-                    {city === 'Karachi' ? (isUr ? 'کراچی' : 'Karachi') : isUr ? 'لاہور' : 'Lahore'}
+                    <p className="text-[11px] font-semibold text-[#0B7A43] truncate">
+                      {karat}K / {card.label}
+                    </p>
+                    <p className="text-xs sm:text-sm font-bold text-[#171717] tabular-nums mt-0.5 truncate">
+                      {rate24kPerGram > 0 ? formatMoney(card.price, currency) : t.unavailable}
+                    </p>
+                    <p className="text-[10px] text-[#777777] tabular-nums">{card.grams.toFixed(2)} g</p>
                   </button>
                 ))}
               </div>
-            </div>
-          )}
-        </div>
+            </section>
 
-        <div className={`grid gap-2 ${unitCards.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
-          {unitCards.map((card) => (
-            <button
-              key={card.unit}
-              type="button"
-              onClick={() => handleSelectUnit(card.unit)}
-              className={`rounded-xl border p-2.5 text-start min-w-0 transition-colors cursor-pointer ${
-                selectedUnit === card.unit
-                  ? 'bg-[#E8F5EC] border-[#087A43]'
-                  : 'bg-[#FFF8F0] border-[#C4E2D2] hover:border-[#087A43]'
-              }`}
-            >
-              <p className="text-[11px] font-semibold text-[#087A43] truncate">
-                {karat}K / {card.label}
-              </p>
-              <p className="text-xs sm:text-sm font-bold text-[#171717] tabular-nums mt-0.5 truncate">
-                {rate24kPerGram > 0 ? formatMoney(card.price, currency) : t.unavailable}
-              </p>
-              <p className="text-[10px] text-[#777777] tabular-nums">{card.grams.toFixed(2)} g</p>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Calculator Card */}
-      <div className="card-surface p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1 p-1 bg-[#E8F5EC] rounded-xl">
-            <button
-              type="button"
-              onClick={() => setMode('buy')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${
-                mode === 'buy' ? 'bg-white text-[#087A43] shadow-sm' : 'text-[#777777]'
-              }`}
-            >
-              {t.goldBuy}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('sell')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${
-                mode === 'sell' ? 'bg-white text-[#087A43] shadow-sm' : 'text-[#777777]'
-              }`}
-            >
-              {t.goldSell}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-semibold text-[#777777]" htmlFor="gold-unit-select">
-              {t.goldUnitLabel}:
-            </label>
-            <select
-              id="gold-unit-select"
-              value={selectedUnit}
-              onChange={(e) => handleSelectUnit(e.target.value as GoldUnit)}
-              className="min-h-[36px] px-2.5 rounded-xl border border-[#C4E2D2] bg-white text-xs font-bold text-[#087A43]"
-            >
-              {supportedUnits.map((u) => (
-                <option key={u} value={u}>
-                  {getGoldUnitLabel(u, settings.language)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {useTraditionalTmr ? (
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#777777] mb-1">{t.goldTola}</label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                inputMode="decimal"
-                value={tola}
-                onChange={(e) => setTola(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#087A43]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#777777] mb-1">{t.goldMasha}</label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                inputMode="decimal"
-                value={masha}
-                onChange={(e) => setMasha(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#087A43]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#777777] mb-1">{t.goldRatti}</label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                inputMode="decimal"
-                value={ratti}
-                onChange={(e) => setRatti(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#087A43]"
-              />
-            </div>
-          </div>
-        ) : (
-          <div>
-            <label className="block text-xs font-semibold text-[#777777] mb-1">
-              {getGoldUnitLabel(selectedUnit, settings.language)}
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="any"
-              inputMode="decimal"
-              value={quantityInput}
-              onChange={(e) => setQuantityInput(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#087A43]"
-            />
-          </div>
-        )}
-
-        <div className="rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold text-[#087A43]">
-              {t.goldEstimatedValue} · {karat}K · {mode === 'buy' ? t.goldBuy : t.goldSell}
-            </p>
-            <p className="text-xs text-[#777777] tabular-nums mt-0.5">
-              {weightGrams.toFixed(3)} g
-              {supportedUnits.includes('tola') && (
-                <>
-                  {' '}
-                  ({convertedTraditional.tola} {t.goldTola}, {convertedTraditional.masha} {t.goldMasha},{' '}
-                  {convertedTraditional.ratti} {t.goldRatti})
-                </>
-              )}
-            </p>
-          </div>
-          <p className="text-2xl font-bold text-[#087A43] tabular-nums">
-            {rate24kPerGram > 0 ? formatMoney(estimatedValue, currency) : t.unavailable}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={handleSaveCalculation}
-            disabled={estimatedValue <= 0}
-            className="flex-1 min-w-[160px] min-h-[44px] rounded-xl bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-50 text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Save className="w-4 h-4" />
-            <span>{t.goldSaveCalculation}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              onLogGoldTransaction(
-                mode === 'buy' ? 'savings' : 'income',
-                mode === 'buy' ? 'Gold Savings' : 'Gold Sale'
-              )
-            }
-            className="flex-1 min-w-[160px] min-h-[44px] rounded-xl bg-[#087A43] hover:bg-[#086B3C] text-white text-sm font-bold cursor-pointer"
-          >
-            {t.addTransaction}
-          </button>
-        </div>
-      </div>
-
-      {/* 30-day Spot Price Report */}
-      <MonthlyPriceReport
-        title={currency === 'PKR' ? '24K Gold (PKR / Tola)' : '24K Gold (USD / g Spot Ref.)'}
-        records={historyRecords}
-        loading={historyLoading}
-        error={historyError}
-        lang={settings.language}
-        formatPrice={(p) => formatMoney(p, currency === 'PKR' ? 'PKR' : 'USD')}
-        formatDelta={(d) => formatMoney(Math.abs(d), currency === 'PKR' ? 'PKR' : 'USD')}
-        unitLabel={currency === 'PKR' ? `PKR / ${t.goldTola}` : 'USD / g'}
-        onSyncHistory={() => void syncHistory()}
-      />
-
-      {/* Saved Calculation History */}
-      <div className="card-surface p-4 space-y-3">
-        <h2 className="text-sm font-bold text-[#171717]">{t.goldSavedHistory}</h2>
-        {goldHistory.length === 0 ? (
-          <p className="text-xs text-[#777777] py-3">{t.noTransactions}</p>
-        ) : (
-          <div className="divide-y divide-[#E8F5EC]">
-            {goldHistory.map((item) => (
-              <div key={item.id} className="py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#171717]">
-                    {item.karat}K · {item.mode === 'buy' ? t.goldBuy : t.goldSell} · {item.weightLabel}
-                  </p>
-                  <p className="text-xs text-[#777777] mt-0.5 tabular-nums">
-                    {formatDateDDMMYYYY(item.date)} · {item.city} · {item.rateSourceLabel}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-sm font-bold text-[#087A43] tabular-nums">
-                    {formatMoney(item.estimatedValue, item.currency)}
-                  </span>
+            {/* Existing Gold Buy/Sell Calculator Card */}
+            <div className="card-surface p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1 p-1 bg-[#E8F5EC] rounded-xl">
                   <button
                     type="button"
-                    onClick={() => onDeleteGoldHistory(item.id)}
-                    className="min-h-[36px] min-w-[36px] rounded-lg text-[#777777] hover:bg-red-50 hover:text-red-600 flex items-center justify-center cursor-pointer"
-                    aria-label={t.delete}
+                    onClick={() => setMode('buy')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${
+                      mode === 'buy' ? 'bg-white text-[#0B7A43] shadow-sm' : 'text-[#777777]'
+                    }`}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    {t.goldBuy}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('sell')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${
+                      mode === 'sell' ? 'bg-white text-[#0B7A43] shadow-sm' : 'text-[#777777]'
+                    }`}
+                  >
+                    {t.goldSell}
                   </button>
                 </div>
+
+                <div className="flex items-center gap-2">
+                  <label className="text-[11px] font-semibold text-[#777777]" htmlFor="gold-unit-select">
+                    {t.goldUnitLabel}:
+                  </label>
+                  <select
+                    id="gold-unit-select"
+                    value={selectedUnit}
+                    onChange={(e) => handleSelectUnit(e.target.value as GoldUnit)}
+                    className="min-h-[36px] px-2.5 rounded-xl border border-[#C4E2D2] bg-white text-xs font-bold text-[#0B7A43]"
+                  >
+                    {supportedUnits.map((u) => (
+                      <option key={u} value={u}>
+                        {getGoldUnitLabel(u, settings.language)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            ))}
+
+              {useTraditionalTmr ? (
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#777777] mb-1">{t.goldTola}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      inputMode="decimal"
+                      value={tola}
+                      onChange={(e) => setTola(e.target.value)}
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B7A43]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#777777] mb-1">{t.goldMasha}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      inputMode="decimal"
+                      value={masha}
+                      onChange={(e) => setMasha(e.target.value)}
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B7A43]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#777777] mb-1">{t.goldRatti}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      inputMode="decimal"
+                      value={ratti}
+                      onChange={(e) => setRatti(e.target.value)}
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B7A43]"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-semibold text-[#777777] mb-1">
+                    {getGoldUnitLabel(selectedUnit, settings.language)}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputMode="decimal"
+                    value={quantityInput}
+                    onChange={(e) => setQuantityInput(e.target.value)}
+                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B7A43]"
+                  />
+                </div>
+              )}
+
+              <div className="rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold text-[#0B7A43]">
+                    {t.goldEstimatedValue} · {karat}K · {mode === 'buy' ? t.goldBuy : t.goldSell}
+                  </p>
+                  <p className="text-xs text-[#777777] tabular-nums mt-0.5">
+                    {weightGrams.toFixed(3)} g
+                    {supportedUnits.includes('tola') && (
+                      <>
+                        {' '}
+                        ({convertedTraditional.tola} {t.goldTola}, {convertedTraditional.masha} {t.goldMasha},{' '}
+                        {convertedTraditional.ratti} {t.goldRatti})
+                      </>
+                    )}
+                  </p>
+                </div>
+                <p className="text-2xl font-bold text-[#0B7A43] tabular-nums">
+                  {rate24kPerGram > 0 ? formatMoney(estimatedValue, currency) : t.unavailable}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleSaveCalculation}
+                  disabled={estimatedValue <= 0}
+                  className="flex-1 min-w-[160px] min-h-[44px] rounded-xl bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-50 text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{t.goldSaveCalculation}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLogGoldTransaction(
+                      mode === 'buy' ? 'savings' : 'income',
+                      mode === 'buy' ? 'Gold Savings' : 'Gold Sale'
+                    )
+                  }
+                  className="flex-1 min-w-[160px] min-h-[44px] rounded-xl bg-[#0B7A43] hover:bg-[#086B3C] text-white text-sm font-bold cursor-pointer"
+                >
+                  {t.addTransaction}
+                </button>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+        }
+        afterHistorySlot={
+          <div className="card-surface p-4 space-y-3">
+            <h2 className="text-sm font-bold text-[#171717]">{t.goldSavedHistory}</h2>
+            {goldHistory.length === 0 ? (
+              <p className="text-xs text-[#777777] py-3">{t.noTransactions}</p>
+            ) : (
+              <div className="divide-y divide-[#E8F5EC]">
+                {goldHistory.map((item) => (
+                  <div key={item.id} className="py-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#171717]">
+                        {item.karat}K · {item.mode === 'buy' ? t.goldBuy : t.goldSell} · {item.weightLabel}
+                      </p>
+                      <p className="text-xs text-[#777777] mt-0.5 tabular-nums">
+                        {formatDateDDMMYYYY(item.date)} · {item.city} · {item.rateSourceLabel}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-sm font-bold text-[#0B7A43] tabular-nums">
+                        {formatMoney(item.estimatedValue, item.currency)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteGoldHistory(item.id)}
+                        className="min-h-[36px] min-w-[36px] rounded-lg text-[#777777] hover:bg-red-50 hover:text-red-600 flex items-center justify-center cursor-pointer"
+                        aria-label={t.delete}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        }
+      />
     </div>
   );
 }

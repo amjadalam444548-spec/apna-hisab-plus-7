@@ -1,10 +1,10 @@
 import {
-  Bitcoin,
   Briefcase,
   Coins,
   DollarSign,
   Fuel,
   Landmark,
+  Truck,
   type LucideIcon,
 } from 'lucide-react';
 import type { RouteId } from '../types';
@@ -24,7 +24,7 @@ export interface ToolRegistryEntry {
  * 1. GOLD — Sona
  * 2. PETROL — Petrol
  * 3. DOLLAR — Currency (+ Currency Exchange)
- * 4. CRYPTO / USDT — Live Crypto Rates
+ * 4. DIESEL — High Speed Diesel (HSD) Price Tracker
  * 5. HAJJ WA ZAKAT — Islamic Calculators
  * 6. BUSINESS HISAB — Daily Hisab
  */
@@ -57,13 +57,13 @@ export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = [
     subtitleUr: 'کرنسی تبادلہ',
   },
   {
-    id: 'crypto',
+    id: 'diesel',
     row: 2,
-    icon: Bitcoin,
-    titleEn: 'Crypto / USDT',
-    titleUr: 'کرپٹو / USDT',
-    subtitleEn: 'BTC, ETH, USDT live',
-    subtitleUr: 'BTC / ETH / USDT ریٹ',
+    icon: Truck,
+    titleEn: 'Diesel',
+    titleUr: 'ڈیزل',
+    subtitleEn: 'HSD · OGRA ref rate',
+    subtitleUr: 'HSD · اوگرا ریفرنس ریٹ',
   },
   {
     id: 'hajj_zakat',

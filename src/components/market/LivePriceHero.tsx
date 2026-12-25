@@ -22,13 +22,14 @@ interface LivePriceHeroProps {
   dailyPctText?: string | null;
   direction: 'up' | 'down' | 'unchanged' | 'none';
   previousDateText?: string | null;
+  todayDateText?: string;
   errorText?: string | null;
   lang: Language;
 }
 
 /**
- * Unified top live market price card shared across Gold, Petrol, and Dollar.
- * Shows current price, unit, last updated time, source/rate type, and daily movement.
+ * Unified top live market price card shared across Gold, Petrol, Diesel, and Dollar.
+ * Shows today's date, current price, unit, last updated time, source/rate type, and daily movement.
  */
 export function LivePriceHero({
   icon: Icon,
@@ -45,6 +46,7 @@ export function LivePriceHero({
   dailyPctText,
   direction,
   previousDateText,
+  todayDateText,
   errorText,
   lang,
 }: LivePriceHeroProps) {
@@ -72,7 +74,10 @@ export function LivePriceHero({
             <Icon className="w-5 h-5" strokeWidth={2} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#777777]">{label}</p>
+            <p className="text-xs font-semibold text-[#777777]">
+              {label}
+              {todayDateText ? ` · ${todayDateText}` : ''}
+            </p>
             <p className="text-2xl sm:text-3xl font-extrabold text-[#087A43] tabular-nums leading-tight mt-0.5 truncate">
               {priceText}
             </p>

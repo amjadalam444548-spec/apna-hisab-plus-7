@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Copy,
@@ -6,7 +6,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { AppSettings, RatesState } from '../../types';
-import { loadCachedCryptoRates } from '../../lib/crypto';
 import {
   buildSixPublicRateMessages,
   type RateMessageId,
@@ -20,31 +19,25 @@ interface RateSharingPageProps {
 /**
  * Independent Rate Sharing sub-page inside Profile & Settings.
  * Displays six separate public-only WhatsApp message cards (GOLD, PETROL,
- * DOLLAR / CURRENCY, CRYPTO / USDT, HAJJ WA ZAKAT, BUSINESS HISAB),
+ * DOLLAR / CURRENCY, DIESEL (HSD), HAJJ WA ZAKAT, BUSINESS HISAB),
  * each with independent Copy and Share icons.
  * Never includes private savings, goals, transactions, profile, or ledger data.
  */
 export function RateSharingPage({ settings, rates }: RateSharingPageProps) {
   const isUr = settings.language === 'ur';
-  const [cryptoState, setCryptoState] = useState(() => loadCachedCryptoRates());
   const [copiedId, setCopiedId] = useState<RateMessageId | null>(null);
-
-  useEffect(() => {
-    setCryptoState(loadCachedCryptoRates());
-  }, [rates.fxMeta?.fetchedAt]);
 
   const messages = useMemo(
     () =>
       buildSixPublicRateMessages({
         rates,
-        cryptoState,
         settings: {
           language: settings.language,
           country: settings.country,
           currency: settings.currency,
         },
       }),
-    [rates, cryptoState, settings.language, settings.country, settings.currency]
+    [rates, settings.language, settings.country, settings.currency]
   );
 
   const handleCopy = async (id: RateMessageId, text: string) => {

@@ -8,10 +8,9 @@ import {
   Fuel,
   LayoutGrid,
   ShieldCheck,
-  Truck,
+  Sparkles,
 } from 'lucide-react';
 import type { Language } from '../../types';
-import { isRtlLanguage } from '../../lib/i18n';
 import {
   getOnboardingStrings,
   nextOnboardingStep,
@@ -22,46 +21,44 @@ import {
 import { ApnaHisabLogo } from '../ApnaHisabLogo';
 
 interface OnboardingScreensProps {
-  lang: Language;
+  lang?: Language;
   onComplete: () => void;
   onSkip: () => void;
 }
 
 const SLIDE_ICONS: Record<OnboardingSlideId, typeof Coins> = {
+  welcome: Sparkles,
   gold: Coins,
   petrol: Fuel,
-  diesel: Truck,
   hisab: Briefcase,
   all_tools: LayoutGrid,
 };
 
 /**
- * Lightweight five-screen first-visit introduction overlay.
+ * Lightweight five-screen first-visit introduction overlay (English, LTR).
  * Preserves the existing Green (#0B7A43), Orange (#F97316), and Cream (#FFF8F0) palette.
  * Stores no personal information and never blocks access (Skip is always available).
  */
-export function OnboardingScreens({ lang, onComplete, onSkip }: OnboardingScreensProps) {
+export function OnboardingScreens({ lang = 'en', onComplete, onSkip }: OnboardingScreensProps) {
   const [step, setStep] = useState(0);
   const copy = getOnboardingStrings(lang);
-  const isRtl = isRtlLanguage(lang);
   const slide = copy.slides[step];
   const Icon = SLIDE_ICONS[slide.id];
   const isFirst = step === 0;
   const isLast = step === ONBOARDING_TOTAL_STEPS - 1;
-  const isDieselNotice = slide.id === 'diesel';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onSkip();
       else if (e.key === 'ArrowRight') {
-        setStep((s) => (isRtl ? prevOnboardingStep(s) : nextOnboardingStep(s)));
+        setStep((s) => nextOnboardingStep(s));
       } else if (e.key === 'ArrowLeft') {
-        setStep((s) => (isRtl ? nextOnboardingStep(s) : prevOnboardingStep(s)));
+        setStep((s) => prevOnboardingStep(s));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isRtl, onSkip]);
+  }, [onSkip]);
 
   const progressPct = ((step + 1) / ONBOARDING_TOTAL_STEPS) * 100;
 
@@ -70,7 +67,7 @@ export function OnboardingScreens({ lang, onComplete, onSkip }: OnboardingScreen
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
-      dir={isRtl ? 'rtl' : 'ltr'}
+      dir="ltr"
       className="fixed inset-0 z-50 bg-[#FFF8F0] flex flex-col items-center justify-between overflow-y-auto px-4 py-5"
     >
       <div className="w-full max-w-[430px] flex-1 flex flex-col justify-between gap-4">
@@ -114,13 +111,7 @@ export function OnboardingScreens({ lang, onComplete, onSkip }: OnboardingScreen
         {/* Active Slide Card */}
         <div className="card-surface p-5 sm:p-6 space-y-4 my-auto border-[#C4E2D2] bg-white">
           <div className="flex items-start justify-between gap-3">
-            <div
-              className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border ${
-                isDieselNotice
-                  ? 'bg-[#FFF8F0] border-[#F97316]/40 text-[#F97316]'
-                  : 'bg-[#E8F5EC] border-[#C4E2D2] text-[#0B7A43]'
-              }`}
-            >
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border bg-[#E8F5EC] border-[#C4E2D2] text-[#0B7A43]">
               <Icon className="w-7 h-7" strokeWidth={2} />
             </div>
 
@@ -144,11 +135,7 @@ export function OnboardingScreens({ lang, onComplete, onSkip }: OnboardingScreen
           <ul className="space-y-2.5 pt-1">
             {slide.bullets.map((line, idx) => (
               <li key={idx} className="flex items-start gap-2.5 text-sm text-[#171717] leading-relaxed">
-                <CheckCircle2
-                  className={`w-4 h-4 shrink-0 mt-1 ${
-                    isDieselNotice ? 'text-[#F97316]' : 'text-[#0B7A43]'
-                  }`}
-                />
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-1 text-[#0B7A43]" />
                 <span>{line}</span>
               </li>
             ))}

@@ -2,8 +2,8 @@
  * Public-only formatted WhatsApp rate messages for Apna Hisab Plus.
  *
  * PRIVACY GUARANTEE:
- * These formatters intentionally accept ONLY public market-rate state,
- * cached CoinGecko quotes, and language/country display preferences.
+ * These formatters intentionally accept ONLY public market-rate state
+ * and language/country display preferences.
  * They NEVER accept or read transactions, savings, goals, balances,
  * personal Zakat entries, private profile fields, private business records,
  * or full LocalStorage backups.
@@ -16,7 +16,6 @@ import {
 } from './accounting';
 import { getCountryConfig } from './countries';
 import { formatRelativeTime, getUsdToCurrencyRate } from './rates';
-import type { CryptoRatesState } from './crypto';
 import {
   GOLD_NISAB_GRAMS,
   INITIAL_HAJJ_UMRAH_REFS,
@@ -27,7 +26,7 @@ export type RateMessageId =
   | 'gold'
   | 'petrol'
   | 'dollar'
-  | 'crypto'
+  | 'diesel'
   | 'hajj_zakat'
   | 'business_hisab';
 
@@ -59,10 +58,9 @@ function formatTimestamp(ts: number | undefined, lang: AppSettings['language']):
 
 export function buildSixPublicRateMessages(params: {
   rates: RatesState;
-  cryptoState: CryptoRatesState;
   settings: Pick<AppSettings, 'language' | 'country' | 'currency'>;
 }): PublicRateMessage[] {
-  const { rates, cryptoState, settings } = params;
+  const { rates, settings } = params;
   const lang = settings.language;
   const isUr = lang === 'ur';
   const countryCfg = getCountryConfig(settings.country);
@@ -193,47 +191,50 @@ export function buildSixPublicRateMessages(params: {
     ].join('\n');
   }
 
-  // 4. CRYPTO / USDT
-  const cryptoQuotes = cryptoState.quotes;
-  const cryptoAvailable = Boolean(cryptoQuotes);
-  const cryptoStale = Boolean(cryptoState.isStale);
-  let cryptoBody: string;
-  if (cryptoAvailable && cryptoQuotes) {
-    const statusLabel = cryptoStale
+  // 4. DIESEL (High Speed Diesel — HSD)
+  const dieselEntry = countryCfg.hasLiveFuelApi ? rates.dieselPkr : null;
+  const dieselMeta = countryCfg.hasLiveFuelApi ? rates.dieselCheck ?? null : null;
+  const dieselAvailable = Boolean(dieselEntry && dieselEntry.value > 0);
+  const dieselStale = Boolean(dieselEntry?.isStale || dieselMeta?.discrepancy);
+  let dieselBody: string;
+  if (dieselAvailable && dieselEntry) {
+    const statusLabel = dieselMeta?.discrepancy
       ? isUr
-        ? 'محفوظ / کیش ریٹ'
-        : 'Cached Rate (Live update unavailable)'
-      : isUr
-        ? 'لائیو CoinGecko ریٹس'
-        : 'Live CoinGecko Rates';
-    const formatCoinLine = (sym: 'BTC' | 'ETH' | 'USDT') => {
-      const q = cryptoQuotes[sym];
-      if (!q) return `${sym}: Unavailable`;
-      const usdStr = q.priceUsd >= 100 ? q.priceUsd.toLocaleString('en-US', { maximumFractionDigits: 2 }) : q.priceUsd.toFixed(4);
-      const pkrStr = q.pricePkr.toLocaleString('en-PK', { maximumFractionDigits: 2 });
-      const chg = Number.isFinite(q.change24hPkr) ? ` (${q.change24hPkr >= 0 ? '+' : ''}${q.change24hPkr.toFixed(2)}% 24h)` : '';
-      return `${sym}: $${usdStr} | PKR ${pkrStr}${chg}`;
-    };
-    cryptoBody = [
+        ? 'آخری تصدیق شدہ ریکارڈ (تصدیق درکار)'
+        : 'Last Verified Record (Cross-Check Flagged)'
+      : dieselStale
+        ? isUr
+          ? 'محفوظ / کیش ریٹ'
+          : 'Cached Rate (Last Verified)'
+        : isUr
+          ? 'اوگرا حوالہ (2 ذرائع سے تصدیق شدہ)'
+          : 'OGRA Reference (Cross-Checked Mirrors)';
+    dieselBody = [
       'APNA HISAB PLUS',
-      isUr ? 'کرپٹو / USDT موجودہ ریٹس' : 'Crypto / USDT Current Rates',
+      isUr ? 'پاکستان ڈیزل (HSD) کی قیمت' : 'Pakistan High Speed Diesel (HSD) Price',
       `Status: ${statusLabel}`,
-      formatCoinLine('BTC'),
-      formatCoinLine('ETH'),
-      formatCoinLine('USDT'),
-      `Source: ${cryptoState.sourceName}`,
-      `Updated: ${formatTimestamp(cryptoState.fetchedAt, lang)}`,
+      `Category: High Speed Diesel (HSD)`,
+      `Price: PKR ${dieselEntry.value.toFixed(2)} / Litre`,
+      `Effective Date: ${dieselEntry.sourceUpdatedAt ?? 'Unavailable'}`,
+      `OGRA Notification ID: ${dieselMeta?.ograDownloadId ? `#${dieselMeta.ograDownloadId}` : 'Unavailable'}`,
+      ...(dieselMeta?.ograPdfUrl ? [`Official PDF: ${dieselMeta.ograPdfUrl}`] : []),
+      `Source: ${dieselEntry.sourceName}`,
+      `Last Verified: ${formatTimestamp(dieselMeta?.lastVerifiedAt ?? dieselEntry.fetchedAt, lang)}`,
       isUr
-        ? 'نوٹ: USDT/PKR مارکیٹ ایگریگیٹ ریفرنس ہے، مقامی P2P ریٹ مختلف ہو سکتا ہے۔'
-        : 'Note: USDT/PKR is a global market-aggregate reference, not a local P2P quote.',
+        ? 'نوٹ: یہ ڈیٹا تھرڈ پارٹی مررز (OilPrices.pk اور GitHub) سے لیا گیا ہے، براہِ راست سرکاری API نہیں۔ اصل OGRA PDF سے تصدیق کریں۔'
+        : 'Note: Parsed via third-party mirrors (NOT a direct government API). Verify against the official OGRA PDF.',
     ].join('\n');
   } else {
-    cryptoBody = [
+    dieselBody = [
       'APNA HISAB PLUS',
-      isUr ? 'کرپٹو / USDT ریٹس' : 'Crypto / USDT Rates',
-      isUr ? 'موجودہ کرپٹو ریٹس دستیاب نہیں ہیں۔' : 'Current crypto rates are unavailable.',
-      `Source: ${cryptoState.sourceName}`,
-      `Updated: ${formatTimestamp(cryptoState.fetchedAt, lang)}`,
+      isUr ? 'ڈیزل (HSD) قیمت' : 'High Speed Diesel (HSD) Price',
+      countryCfg.hasLiveFuelApi
+        ? isUr
+          ? 'ڈیزل کا موجودہ ریٹ دستیاب نہیں ہے۔'
+          : 'Current verified diesel rate is unavailable.'
+        : isUr
+          ? `${countryCfg.nameEn} کے لیے مفت سرکاری ڈیزل API دستیاب نہیں ہے۔`
+          : `No free official fuel API is available for ${countryCfg.nameEn}.`,
     ].join('\n');
   }
 
@@ -308,13 +309,13 @@ export function buildSixPublicRateMessages(params: {
       message: dollarBody,
     },
     {
-      id: 'crypto',
-      titleEn: 'CRYPTO / USDT',
-      titleUr: 'کرپٹو / USDT',
-      subtitleEn: 'BTC, ETH & USDT live/cached',
-      subtitleUr: 'BTC، ETH اور USDT ریٹس',
-      status: cryptoAvailable ? (cryptoStale ? 'cached' : 'live') : 'unavailable',
-      message: cryptoBody,
+      id: 'diesel',
+      titleEn: 'DIESEL (HSD)',
+      titleUr: 'ڈیزل (HSD)',
+      subtitleEn: 'OGRA mirror ref & PDF link',
+      subtitleUr: 'اوگرا مرر ریفرنس و PDF لنک',
+      status: dieselAvailable ? (dieselStale ? 'cached' : 'live') : 'unavailable',
+      message: dieselBody,
     },
     {
       id: 'hajj_zakat',

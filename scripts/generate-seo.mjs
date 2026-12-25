@@ -5,8 +5,6 @@
  * so search engines can index original explanatory content for every implemented tool
  * WITHOUT requiring JS execution or server rewrite rules.
  *
- * Intentionally OMITS Diesel Calculator (not yet implemented in this project).
- *
  * Optional sitemap generation (ONLY when a real verified production domain is supplied):
  *   SITE_URL=https://your-verified-domain node scripts/generate-seo.mjs
  */
@@ -55,11 +53,11 @@ const PAGES = [
         body: 'Calculate mileage-based trip costs, compare historical Pakistan petrol price notifications, and log vehicle refills with date, units, odometer, and notes.',
       },
       {
-        h2: 'Diesel Rate Notice',
-        body: 'A dedicated Diesel Calculator and live diesel price feed are not currently included in this release. To track diesel expenses, enter your local per-litre diesel price manually inside the calculator.',
+        h2: 'Looking for Diesel Prices?',
+        body: 'Open the dedicated Diesel Price Tracker (High Speed Diesel — HSD) to check cross-checked third-party OGRA mirror records, official notification PDFs, and diesel fuel cost estimates.',
       },
     ],
-    related: ['gold-calculator', 'personal-hisab', 'business-hisab', 'savings-goals'],
+    related: ['diesel-calculator', 'gold-calculator', 'personal-hisab', 'business-hisab'],
   },
   {
     slug: 'currency-converter',
@@ -77,10 +75,10 @@ const PAGES = [
       },
       {
         h2: 'Share Current Rates on WhatsApp',
-        body: 'Use Profile → Share Current Rates on WhatsApp to send clean, public-only currency, gold, petrol, and crypto rate summaries without sharing any private financial records.',
+        body: 'Use Profile → Share Current Rates on WhatsApp to send clean, public-only currency, gold, petrol, and diesel rate summaries without sharing any private financial records.',
       },
     ],
-    related: ['crypto-rates', 'gold-calculator', 'business-hisab', 'zakat-calculator'],
+    related: ['diesel-calculator', 'gold-calculator', 'business-hisab', 'zakat-calculator'],
   },
   {
     slug: 'business-hisab',
@@ -146,25 +144,25 @@ const PAGES = [
     related: ['gold-calculator', 'savings-goals', 'currency-converter', 'my-maps'],
   },
   {
-    slug: 'crypto-rates',
-    toolQuery: 'crypto',
-    title: 'Crypto & USDT Reference Rates – Apna Hisab Plus',
+    slug: 'diesel-calculator',
+    toolQuery: 'diesel',
+    title: 'Diesel Price Tracker (HSD) & Calculator – Apna Hisab Plus',
     description:
-      'View live Bitcoin (BTC), Ethereum (ETH), and Tether (USDT) reference prices in USD and PKR with a 7-day USDT chart cached locally.',
-    heading: 'Crypto & USDT Reference Rates (BTC, ETH, USDT)',
+      'Track Pakistan High Speed Diesel (HSD) reference prices in PKR per litre with OGRA notification IDs, PDF links, historical analytics, and cost calculator.',
+    heading: 'Diesel Price Tracker (HSD) & Cost Calculator',
     intro:
-      'Check informational reference prices for Bitcoin, Ethereum, and Tether (USDT) in both USD and PKR along with 24-hour movement and a 7-day USDT/PKR trend chart powered by the CoinGecko public API.',
+      'Monitor Pakistan High Speed Diesel (HSD) reference rates in PKR per litre parsed through third-party mirrors (OilPrices.pk cross-checked with the quantanow GitHub dataset) with direct links to official OGRA notification PDFs.',
     sections: [
       {
-        h2: 'Rate-Limit Friendly Caching',
-        body: 'Quotes are cached locally inside your browser with a 15-minute refresh throttle so repeat visits remain fast and avoid unnecessary external requests.',
+        h2: 'Third-Party Mirror Verification & Transparency',
+        body: 'Data is retrieved every 24 hours from third-party mirrors and is NOT a direct government API. Rates are cross-checked before updating, discrepancies are flagged instead of silently accepted, and each notification links to its original OGRA PDF.',
       },
       {
-        h2: 'Privacy Notice',
-        body: 'No wallet connections, private keys, or financial ledger records are requested or transmitted.',
+        h2: 'Analytics & Diesel Cost Calculator',
+        body: 'Review historical price movements and daily changes above the litres/amount calculator, and optionally save diesel fill-ups locally inside your browser.',
       },
     ],
-    related: ['currency-converter', 'gold-calculator', 'savings-goals', 'business-hisab'],
+    related: ['petrol-calculator', 'gold-calculator', 'currency-converter', 'business-hisab'],
   },
   {
     slug: 'savings-goals',

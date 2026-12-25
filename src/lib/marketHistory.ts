@@ -3,6 +3,29 @@ import { getTodayISO, TOLA_TO_GRAMS, TROY_OUNCE_TO_GRAMS } from './accounting';
 import { dbApi } from './db';
 
 export type RangePreset = '7d' | '15d' | '30d' | 'custom';
+export type MarketPeriod = 'daily' | 'weekly' | 'monthly' | 'yearly';
+export type TrendDirection = 'up' | 'down' | 'stable' | 'none';
+
+export interface PeriodComparison {
+  period: MarketPeriod;
+  labelEn: string;
+  labelUr: string;
+  available: boolean;
+  diff: number | null;
+  pct: number | null;
+  direction: TrendDirection;
+  fromDate: string | null;
+  toDate: string | null;
+  recordCount: number;
+}
+
+export interface DailyReportRow {
+  rec: PriceHistoryRecord;
+  prevPrice: number | null;
+  diff: number | null;
+  pct: number | null;
+  direction: 'up' | 'down' | 'stable';
+}
 
 export interface PriceReportStats {
   count: number;
@@ -124,6 +147,111 @@ export function filterRecordsByRange(
   const days = preset === '7d' ? 7 : preset === '15d' ? 15 : 30;
   const startIso = addDaysISO(todayIso, -(days - 1));
   return sorted.filter((r) => r.date >= startIso && r.date <= todayIso);
+}
+
+/**
+ * Filter real stored market records for Daily / Weekly / Monthly / Yearly dashboard tabs.
+ * Never fabricates or interpolates missing dates.
+ */
+export function filterRecordsByMarketPeriod(
+  records: PriceHistoryRecord[],
+  period: MarketPeriod,
+  todayIso: string = getTodayISO()
+): PriceHistoryRecord[] {
+  const sorted = [...records]
+    .filter((r) => Number.isFinite(r.price) && r.price > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (period === 'daily') {
+    return sorted.slice(-2);
+  }
+  const days = period === 'weekly' ? 7 : period === 'monthly' ? 30 : 365;
+  const startIso = addDaysISO(todayIso, -(days - 1));
+  return sorted.filter((r) => r.date >= startIso && r.date <= todayIso);
+}
+
+function toTrendDirection(diff: number): 'up' | 'down' | 'stable' {
+  if (Math.abs(diff) < 0.0001) return 'stable';
+  return diff > 0 ? 'up' : 'down';
+}
+
+/**
+ * Compute real Daily, Weekly, Monthly, and Yearly comparison snapshots
+ * strictly from stored historical records.
+ */
+export function computePeriodComparisons(
+  records: PriceHistoryRecord[],
+  todayIso: string = getTodayISO()
+): Record<MarketPeriod, PeriodComparison> {
+  const meta: { period: MarketPeriod; labelEn: string; labelUr: string }[] = [
+    { period: 'daily', labelEn: 'Daily', labelUr: 'روزانہ' },
+    { period: 'weekly', labelEn: 'Weekly', labelUr: 'ہفتہ وار' },
+    { period: 'monthly', labelEn: 'Monthly', labelUr: 'ماہانہ' },
+    { period: 'yearly', labelEn: 'Yearly', labelUr: 'سالانہ' },
+  ];
+
+  const out = {} as Record<MarketPeriod, PeriodComparison>;
+  for (const item of meta) {
+    const subset = filterRecordsByMarketPeriod(records, item.period, todayIso);
+    if (subset.length < 2) {
+      out[item.period] = {
+        ...item,
+        available: false,
+        diff: null,
+        pct: null,
+        direction: 'none',
+        fromDate: subset[0]?.date ?? null,
+        toDate: subset[subset.length - 1]?.date ?? null,
+        recordCount: subset.length,
+      };
+      continue;
+    }
+    const first = subset[0];
+    const last = subset[subset.length - 1];
+    const diff = last.price - first.price;
+    const pct = first.price > 0 ? (diff / first.price) * 100 : null;
+    out[item.period] = {
+      ...item,
+      available: true,
+      diff,
+      pct,
+      direction: toTrendDirection(diff),
+      fromDate: first.date,
+      toDate: last.date,
+      recordCount: subset.length,
+    };
+  }
+  return out;
+}
+
+/**
+ * Build chronological Daily Report rows (newest first), computing each row's difference,
+ * percentage change, and UP / DOWN / STABLE status strictly against the preceding real record.
+ */
+export function buildDailyReportRows(
+  allRecords: PriceHistoryRecord[],
+  visibleRecords: PriceHistoryRecord[]
+): DailyReportRow[] {
+  const fullSorted = [...allRecords]
+    .filter((r) => Number.isFinite(r.price) && r.price > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const prevByDate = new Map<string, number | null>();
+  for (let i = 0; i < fullSorted.length; i++) {
+    prevByDate.set(fullSorted[i].date, i > 0 ? fullSorted[i - 1].price : null);
+  }
+
+  return [...visibleRecords]
+    .filter((r) => Number.isFinite(r.price) && r.price > 0)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((rec) => {
+      const prevPrice = prevByDate.get(rec.date) ?? null;
+      if (prevPrice === null) {
+        return { rec, prevPrice: null, diff: null, pct: null, direction: 'stable' as const };
+      }
+      const diff = rec.price - prevPrice;
+      const pct = prevPrice > 0 ? (diff / prevPrice) * 100 : null;
+      return { rec, prevPrice, diff, pct, direction: toTrendDirection(diff) };
+    });
 }
 
 async function fetchJsonWithTimeout(url: string, timeoutMs = 7000): Promise<unknown> {
@@ -283,6 +411,7 @@ interface OgraRow {
   pricePkr?: number;
   unit?: string;
   source?: string;
+  downloadId?: string | number;
 }
 
 /**
@@ -382,6 +511,168 @@ export async function syncPakistanPetrolHistory(
   }
 
   const updated = await dbApi.getPriceHistory('petrol_pkr');
+  return { records: updated, error: updated.length === 0 ? fetchError : null };
+}
+
+function buildDieselRecordsFromRows(
+  rows: OgraRow[],
+  sourceLabel: string
+): Map<string, PriceHistoryRecord> {
+  const byDate = new Map<string, PriceHistoryRecord>();
+  for (const row of rows) {
+    const product = String(row?.product ?? '').toLowerCase();
+    const unit = String(row?.unit ?? '').toLowerCase();
+    if (
+      product.includes('lpg') ||
+      product.includes('petroleum gas') ||
+      product.includes('kerosene') ||
+      product.includes('petrol') ||
+      product.includes('motor spirit') ||
+      product.includes('light diesel') ||
+      product.includes('ldo')
+    ) {
+      continue;
+    }
+    if (unit && unit !== 'litre' && unit !== 'liter') continue;
+    if (!product.includes('high speed diesel') && !/\bdiesel\b/.test(product)) continue;
+
+    const date = String(row?.effectiveDate ?? '').slice(0, 10);
+    const price = Number(row?.pricePkr);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(price) || price <= 0) continue;
+
+    const rawId = row?.downloadId !== undefined && row?.downloadId !== null ? String(row.downloadId).trim() : '';
+    const notificationId = /^[A-Za-z0-9_-]{1,24}$/.test(rawId) ? rawId : undefined;
+    const sourceUrl = notificationId
+      ? `https://www.ogra.org.pk/download/${encodeURIComponent(notificationId)}`
+      : undefined;
+
+    byDate.set(date, {
+      id: `diesel_pkr:${date}`,
+      asset: 'diesel_pkr',
+      date,
+      price: Number(price.toFixed(2)),
+      sourceName: sourceLabel,
+      sourceUrl,
+      notificationId,
+      fetchedAt: Date.now(),
+      isLive: true,
+    });
+  }
+  return byDate;
+}
+
+/**
+ * Sync real official Pakistan High Speed Diesel (HSD) price history from OilPrices.pk
+ * cross-checked against the quantanow GitHub mirror.
+ * Deduplicates strictly by `effectiveDate`, retains OGRA `downloadId` links,
+ * preserves historical records, and never invents missing dates.
+ */
+export async function syncPakistanDieselHistory(liveDiesel?: {
+  value: number;
+  effectiveDate?: string;
+  sourceName: string;
+  notificationId?: string;
+  sourceUrl?: string;
+}): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
+  const year = new Date().getFullYear();
+
+  const [primaryRes, mirrorRes] = await Promise.allSettled([
+    fetchJsonWithTimeout(`https://oilprices.pk/api/price-history?product=Diesel&year=${year}&limit=500`),
+    fetchJsonWithTimeout(
+      'https://raw.githubusercontent.com/quantanow/pakistan-fuel-prices/main/data/prices.json',
+      10000
+    ),
+  ]);
+
+  let primaryRows: OgraRow[] =
+    primaryRes.status === 'fulfilled' && Array.isArray(primaryRes.value)
+      ? (primaryRes.value as OgraRow[])
+      : [];
+
+  // Fallback to unfiltered latest history if current-year filter returns empty
+  if (primaryRows.length === 0) {
+    try {
+      const broader = await fetchJsonWithTimeout('https://oilprices.pk/api/price-history?product=Diesel&limit=500');
+      if (Array.isArray(broader)) primaryRows = broader as OgraRow[];
+    } catch {
+      // Keep empty primaryRows
+    }
+  }
+
+  const mirrorRows: OgraRow[] =
+    mirrorRes.status === 'fulfilled' && Array.isArray(mirrorRes.value)
+      ? (mirrorRes.value as OgraRow[])
+      : [];
+
+  const primaryMap = buildDieselRecordsFromRows(primaryRows, 'OilPrices.pk (Parsed OGRA PDF)');
+  const mirrorMap = buildDieselRecordsFromRows(mirrorRows, 'quantanow GitHub Mirror (Parsed OGRA PDF)');
+
+  const byDate = new Map<string, PriceHistoryRecord>();
+
+  // Preserve previously cached records first (never silently lose history)
+  const existing = await dbApi.getPriceHistory('diesel_pkr');
+  for (const rec of existing) {
+    byDate.set(rec.date, rec);
+  }
+
+  const allDates = new Set<string>([...primaryMap.keys(), ...mirrorMap.keys()]);
+  let fetchError: string | null = null;
+  if (allDates.size === 0 && existing.length === 0) {
+    fetchError = 'Could not retrieve Pakistan diesel history from either mirror. No rates were invented.';
+  }
+
+  for (const date of allDates) {
+    const p = primaryMap.get(date);
+    const m = mirrorMap.get(date);
+    if (p && m) {
+      if (Math.abs(p.price - m.price) <= 0.01) {
+        const notificationId = p.notificationId || m.notificationId;
+        byDate.set(date, {
+          ...p,
+          sourceName: 'OilPrices.pk + GitHub Mirror (Parsed OGRA PDF)',
+          notificationId,
+          sourceUrl: notificationId
+            ? `https://www.ogra.org.pk/download/${encodeURIComponent(notificationId)}`
+            : p.sourceUrl ?? m.sourceUrl,
+        });
+      }
+      // If both sources disagree for a date, do not overwrite an existing verified entry silently
+    } else if (!byDate.has(date)) {
+      const only = p ?? m;
+      if (only) byDate.set(date, only);
+    }
+  }
+
+  if (liveDiesel && Number.isFinite(liveDiesel.value) && liveDiesel.value > 0) {
+    const eff =
+      liveDiesel.effectiveDate && /^\d{4}-\d{2}-\d{2}$/.test(liveDiesel.effectiveDate)
+        ? liveDiesel.effectiveDate
+        : '';
+    if (eff) {
+      byDate.set(eff, {
+        id: `diesel_pkr:${eff}`,
+        asset: 'diesel_pkr',
+        date: eff,
+        price: Number(liveDiesel.value.toFixed(2)),
+        sourceName: liveDiesel.sourceName,
+        notificationId: liveDiesel.notificationId,
+        sourceUrl: liveDiesel.sourceUrl,
+        fetchedAt: Date.now(),
+        isLive: true,
+      });
+    }
+  }
+
+  // Keep up to 120 real official notification records (deduplicated strictly by effectiveDate)
+  const toSave = Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-120);
+
+  if (toSave.length > 0) {
+    await dbApi.savePriceHistoryBatch(toSave);
+  }
+
+  const updated = await dbApi.getPriceHistory('diesel_pkr');
   return { records: updated, error: updated.length === 0 ? fetchError : null };
 }
 

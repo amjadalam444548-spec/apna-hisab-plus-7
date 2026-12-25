@@ -27,7 +27,7 @@ export type RouteId =
   | 'petrol'
   | 'dollar'
   | 'currency_exchange'
-  | 'crypto'
+  | 'diesel'
   | 'hajj_zakat'
   | 'hajj'
   | 'education'
@@ -234,7 +234,12 @@ export interface RateEntry<T = number> {
   disclaimer?: string;
 }
 
-export type PriceAssetKey = 'gold_pkr_tola' | 'gold_usd_gram' | 'petrol_pkr' | 'usd_pkr';
+export type PriceAssetKey =
+  | 'gold_pkr_tola'
+  | 'gold_usd_gram'
+  | 'petrol_pkr'
+  | 'diesel_pkr'
+  | 'usd_pkr';
 
 export interface PriceHistoryRecord {
   id: string; // `${asset}:${date}` prevents duplicate daily entries
@@ -242,8 +247,22 @@ export interface PriceHistoryRecord {
   date: string; // YYYY-MM-DD
   price: number;
   sourceName: string;
+  sourceUrl?: string;
+  notificationId?: string;
   fetchedAt: number;
   isLive: boolean;
+}
+
+export interface DieselCheckMeta {
+  lastVerifiedAt: number;
+  lastAttemptAt: number;
+  lastAttemptFailed?: boolean;
+  discrepancy: string | null;
+  ograDownloadId?: string;
+  ograPdfUrl?: string;
+  mirrorMatched?: boolean;
+  primarySummary?: string;
+  mirrorSummary?: string;
 }
 
 export interface RatesState {
@@ -252,6 +271,8 @@ export interface RatesState {
   fxMeta: RateEntry<number> | null;
   goldSpotUsdPerOz: RateEntry<number> | null;
   petrolPkr: RateEntry<number> | null;
+  dieselPkr: RateEntry<number> | null;
+  dieselCheck?: DieselCheckMeta | null;
   manualGold24kPerTolaPkr: RateEntry<number> | null;
   manualGold24kPerGramUsd: RateEntry<number> | null;
   manualPetrolByCity: Record<string, RateEntry<number>>;
