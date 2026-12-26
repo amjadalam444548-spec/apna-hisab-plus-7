@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Calendar,
   CheckCircle2,
   Edit3,
   PiggyBank,
@@ -26,6 +25,7 @@ import {
   getGoalEntries,
   parseDDMMYYYYToISO,
 } from '../../lib/savingsAccounting';
+import { DateInputDMY } from './DateInputDMY';
 
 interface SavingsGoalManagerProps {
   goal: SavingsGoal;
@@ -39,70 +39,6 @@ interface SavingsGoalManagerProps {
 }
 
 type HistoryFilter = 'all' | 'deposit' | 'withdrawal';
-
-/**
- * Reusable DD/MM/YYYY text input paired with a native calendar picker icon.
- * Users can either type DD/MM/YYYY directly or tap the calendar button.
- */
-function DateInputDMY({
-  id,
-  valueDMY,
-  onChangeDMY,
-  ariaLabel,
-}: {
-  id: string;
-  valueDMY: string;
-  onChangeDMY: (val: string) => void;
-  ariaLabel: string;
-}) {
-  const isoVal = parseDDMMYYYYToISO(valueDMY) ?? '';
-  const pickerRef = useRef<HTMLInputElement>(null);
-
-  return (
-    <div className="relative flex items-center">
-      <input
-        id={id}
-        type="text"
-        inputMode="numeric"
-        placeholder="DD/MM/YYYY"
-        value={valueDMY}
-        onChange={(e) => onChangeDMY(e.target.value)}
-        aria-label={ariaLabel}
-        className="w-full min-h-[44px] ps-3 pe-11 rounded-xl border border-[#C4E2D2] bg-white text-sm font-semibold tabular-nums text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#087A43]"
-      />
-      <button
-        type="button"
-        onClick={() => {
-          const el = pickerRef.current;
-          if (!el) return;
-          if (typeof el.showPicker === 'function') {
-            el.showPicker();
-          } else {
-            el.focus();
-            el.click();
-          }
-        }}
-        className="absolute end-1.5 min-h-[34px] min-w-[34px] rounded-lg text-[#087A43] hover:bg-[#E8F5EC] flex items-center justify-center cursor-pointer"
-        aria-label="Open calendar"
-      >
-        <Calendar className="w-4 h-4" />
-      </button>
-      <input
-        ref={pickerRef}
-        type="date"
-        value={isoVal}
-        onChange={(e) => {
-          if (e.target.value) {
-            onChangeDMY(formatDateDDMMYYYY(e.target.value));
-          }
-        }}
-        tabIndex={-1}
-        aria-hidden="true"
-        className="sr-only pointer-events-none"
-      />
-    </div>
-  );
-}
 
 /**
  * Complete reusable savings management interface used for Saving Money,
@@ -143,9 +79,6 @@ export function SavingsGoalManager({
   const [baselineInput, setBaselineInput] = useState(
     goal.currency === currency && goal.initialSaved > 0 ? String(goal.initialSaved) : ''
   );
-  const [monthlyTargetInput, setMonthlyTargetInput] = useState(
-    goal.currency === currency && (goal.monthlyTarget ?? 0) > 0 ? String(goal.monthlyTarget) : ''
-  );
   const [targetError, setTargetError] = useState('');
   const [targetSavedMsg, setTargetSavedMsg] = useState('');
 
@@ -166,9 +99,6 @@ export function SavingsGoalManager({
     setBaselineInput(
       goal.currency === currency && goal.initialSaved > 0 ? String(goal.initialSaved) : ''
     );
-    setMonthlyTargetInput(
-      goal.currency === currency && (goal.monthlyTarget ?? 0) > 0 ? String(goal.monthlyTarget) : ''
-    );
     setFormError('');
     setFormSuccess('');
     setTargetError('');
@@ -183,7 +113,6 @@ export function SavingsGoalManager({
     goal.targetAmount,
     goal.targetDate,
     goal.initialSaved,
-    goal.monthlyTarget,
     currency,
   ]);
 
@@ -290,17 +219,6 @@ export function SavingsGoalManager({
       return;
     }
 
-    const parsedMonthlyTarget =
-      monthlyTargetInput.trim() === '' ? 0 : Number(monthlyTargetInput);
-    if (!Number.isFinite(parsedMonthlyTarget) || parsedMonthlyTarget < 0) {
-      setTargetError(
-        isUr
-          ? 'براہ کرم درست ماہانہ بچت ہدف درج کریں۔'
-          : 'Please enter a valid monthly savings target.'
-      );
-      return;
-    }
-
     // Prevent reducing baseline below already withdrawn net if entries exist
     const rawNet = parsedBaseline + summary.totalDeposits - summary.totalWithdrawals;
     if (rawNet < -1e-9) {
@@ -315,7 +233,6 @@ export function SavingsGoalManager({
     await onSaveGoal({
       ...goal,
       targetAmount: Math.round(parsedTarget * 100) / 100,
-      monthlyTarget: Math.round(parsedMonthlyTarget * 100) / 100,
       targetDate: isoTargetDate,
       initialSaved: Math.round(parsedBaseline * 100) / 100,
       currency,
@@ -492,12 +409,6 @@ export function SavingsGoalManager({
             <p className="text-sm sm:text-base font-bold text-[#171717] tabular-nums mt-0.5 truncate">
               {formatMoney(summary.targetAmount, currency, hideBalances)}
             </p>
-            {goal.currency === currency && (goal.monthlyTarget ?? 0) > 0 && (
-              <p className="text-[10px] text-[#087A43] font-semibold tabular-nums mt-0.5 truncate">
-                {isUr ? 'ماہانہ ہدف:' : 'Monthly:'}{' '}
-                {formatMoney(goal.monthlyTarget ?? 0, currency, hideBalances)}
-              </p>
-            )}
           </div>
           <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-3 min-w-0">
             <p className="text-[11px] font-medium text-[#777777]">
@@ -626,6 +537,9 @@ export function SavingsGoalManager({
                   if (formError) setFormError('');
                 }}
                 ariaLabel={isUr ? 'تاریخ' : 'Date'}
+                invalidMessage={
+                  isUr ? 'درست تاریخ درج کریں (DD/MM/YYYY)' : 'Enter a valid date (DD/MM/YYYY)'
+                }
               />
             </div>
           </div>
@@ -690,13 +604,13 @@ export function SavingsGoalManager({
         </div>
 
         <form onSubmit={handleSaveTarget} className="space-y-3" noValidate>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label
                 htmlFor={`tgt-amt-${goal.id}`}
                 className="block text-xs font-semibold text-[#777777] mb-1"
               >
-                {isUr ? `ہدف رقم (${currency})` : `Target Amount (${currency})`}
+                {isUr ? `کل ہدف رقم (${currency})` : `Total Target Amount (${currency})`}
               </label>
               <input
                 id={`tgt-amt-${goal.id}`}
@@ -708,29 +622,6 @@ export function SavingsGoalManager({
                 value={targetInput}
                 onChange={(e) => {
                   setTargetInput(e.target.value);
-                  if (targetError) setTargetError('');
-                }}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] bg-white text-sm font-bold tabular-nums text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#087A43]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor={`tgt-monthly-${goal.id}`}
-                className="block text-xs font-semibold text-[#777777] mb-1"
-              >
-                {isUr ? `ماہانہ بچت ہدف (${currency})` : `Monthly Target (${currency})`}
-              </label>
-              <input
-                id={`tgt-monthly-${goal.id}`}
-                type="number"
-                min="0"
-                step="any"
-                inputMode="decimal"
-                placeholder="0"
-                value={monthlyTargetInput}
-                onChange={(e) => {
-                  setMonthlyTargetInput(e.target.value);
                   if (targetError) setTargetError('');
                 }}
                 className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] bg-white text-sm font-bold tabular-nums text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#087A43]"
@@ -752,6 +643,9 @@ export function SavingsGoalManager({
                   if (targetError) setTargetError('');
                 }}
                 ariaLabel={isUr ? 'ہدف تاریخ' : 'Target Date'}
+                invalidMessage={
+                  isUr ? 'درست ہدف تاریخ درج کریں (DD/MM/YYYY)' : 'Enter a valid date (DD/MM/YYYY)'
+                }
               />
             </div>
 
@@ -973,6 +867,9 @@ export function SavingsGoalManager({
                   valueDMY={editDateDMY}
                   onChangeDMY={setEditDateDMY}
                   ariaLabel={isUr ? 'تاریخ' : 'Date'}
+                  invalidMessage={
+                    isUr ? 'درست تاریخ درج کریں (DD/MM/YYYY)' : 'Enter a valid date (DD/MM/YYYY)'
+                  }
                 />
               </div>
 
