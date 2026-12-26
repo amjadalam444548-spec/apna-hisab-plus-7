@@ -352,3 +352,47 @@ export function computeCombinedTotalSaved(
   const safeGoals = Number.isFinite(sixGoalsTotalSaved) && sixGoalsTotalSaved > 0 ? sixGoalsTotalSaved : 0;
   return safeGoals + computePositiveBusinessProfit(businessNetProfit);
 }
+
+/**
+ * Independent maximum permitted balance/amount per individual tool (One Billion PKR).
+ */
+export const MAX_TOOL_BALANCE_PKR = 1_000_000_000;
+
+/**
+ * Returns true if the given amount or projected tool balance exceeds the per-tool limit.
+ */
+export function exceedsToolBalanceLimit(
+  value: number,
+  limit: number = MAX_TOOL_BALANCE_PKR
+): boolean {
+  return !Number.isFinite(value) || value > limit + 1e-9;
+}
+
+/**
+ * Sums the independently available, non-negative saved balances across ALL existing
+ * and newly added Goals tools (including Hajj, Umrah, custom, and any future Goal),
+ * deduplicating by goal ID and excluding specified IDs (e.g. 'business_goal' so the
+ * Business balance is never double-counted with Cash in Hand).
+ */
+export function computeAllGoalsTotalSaved(
+  goals: SavingsGoal[],
+  allEntries: SavingsEntry[],
+  currency: Currency,
+  excludeIds: string[] = ['business_goal']
+): number {
+  const excluded = new Set(excludeIds);
+  const seen = new Set<string>();
+  const uniqueEntries = deduplicateSavingsEntries(allEntries);
+  let total = 0;
+
+  for (const g of goals) {
+    if (!g || !g.id || excluded.has(g.id) || seen.has(g.id)) continue;
+    seen.add(g.id);
+    const sum = computeSavingsGoalSummary(g, uniqueEntries, currency);
+    if (Number.isFinite(sum.totalSaved) && sum.totalSaved > 0) {
+      total += sum.totalSaved;
+    }
+  }
+
+  return total;
+}

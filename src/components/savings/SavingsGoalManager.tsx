@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
   CheckCircle2,
@@ -19,10 +20,12 @@ import type {
 import { formatMoney, generateId, getTodayISO } from '../../lib/accounting';
 import {
   computeSavingsGoalSummary,
+  exceedsToolBalanceLimit,
   formatDateDDMMYYYY,
   formatTimeDisplay,
   getCurrentTimeHHMM,
   getGoalEntries,
+  MAX_TOOL_BALANCE_PKR,
   parseDDMMYYYYToISO,
 } from '../../lib/savingsAccounting';
 import { DateInputDMY } from './DateInputDMY';
@@ -89,6 +92,7 @@ export function SavingsGoalManager({
   const [editDateDMY, setEditDateDMY] = useState('');
   const [editNote, setEditNote] = useState('');
   const [editError, setEditError] = useState('');
+  const [limitPopupOpen, setLimitPopupOpen] = useState(false);
 
   // Sync target form when switching goals or currency
   useEffect(() => {
@@ -154,6 +158,16 @@ export function SavingsGoalManager({
       return;
     }
 
+    const roundedAmt = Math.round(amt * 100) / 100;
+    if (
+      actionTab === 'deposit' &&
+      (exceedsToolBalanceLimit(roundedAmt, MAX_TOOL_BALANCE_PKR) ||
+        exceedsToolBalanceLimit(summary.totalSaved + roundedAmt, MAX_TOOL_BALANCE_PKR))
+    ) {
+      setLimitPopupOpen(true);
+      return;
+    }
+
     submittingRef.current = true;
     setIsSubmitting(true);
     try {
@@ -161,7 +175,7 @@ export function SavingsGoalManager({
         id: generateId(actionTab === 'deposit' ? 'sav_dep' : 'sav_wdr'),
         goalId: goal.id,
         type: actionTab,
-        amount: Math.round(amt * 100) / 100,
+        amount: roundedAmt,
         date: isoDate,
         time: getCurrentTimeHHMM(),
         note: noteInput.trim() || undefined,
@@ -230,6 +244,16 @@ export function SavingsGoalManager({
       return;
     }
 
+    // Independent PKR 1,000,000,000 per-tool limit check before saving
+    if (
+      exceedsToolBalanceLimit(parsedTarget, MAX_TOOL_BALANCE_PKR) ||
+      exceedsToolBalanceLimit(parsedBaseline, MAX_TOOL_BALANCE_PKR) ||
+      exceedsToolBalanceLimit(rawNet, MAX_TOOL_BALANCE_PKR)
+    ) {
+      setLimitPopupOpen(true);
+      return;
+    }
+
     await onSaveGoal({
       ...goal,
       targetAmount: Math.round(parsedTarget * 100) / 100,
@@ -286,6 +310,14 @@ export function SavingsGoalManager({
           ? 'اس تبدیلی سے بچت بیلنس منفی ہو جائے گا۔'
           : 'This change would make available savings negative.'
       );
+      return;
+    }
+
+    if (
+      exceedsToolBalanceLimit(amt, MAX_TOOL_BALANCE_PKR) ||
+      exceedsToolBalanceLimit(newTotal, MAX_TOOL_BALANCE_PKR)
+    ) {
+      setLimitPopupOpen(true);
       return;
     }
 
@@ -911,6 +943,43 @@ export function SavingsGoalManager({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Maximum Limit Reached Warning Popup (PKR 1,000,000,000 per individual tool) */}
+      {limitPopupOpen && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="tool-limit-title"
+          aria-describedby="tool-limit-desc"
+        >
+          <div className="bg-white border border-red-200 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl text-center">
+            <div className="w-12 h-12 mx-auto rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-[#DC2626]">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 id="tool-limit-title" className="text-base font-bold text-[#171717]">
+                {isUr ? 'زیادہ سے زیادہ حد مکمل ہو گئی' : 'Maximum Limit Reached'}
+              </h3>
+              <p className="text-xs font-bold text-[#087A43]">
+                {isUr ? goal.titleUr : goal.titleEn}
+              </p>
+              <p id="tool-limit-desc" className="text-xs text-[#4B5563] leading-relaxed">
+                {isUr
+                  ? 'یہ ٹول PKR 1,000,000,000 کی زیادہ سے زیادہ حد تک پہنچ چکا ہے۔ اس ٹول میں مزید رقم محفوظ نہیں کی جا سکتی۔'
+                  : 'This tool has reached its maximum limit of PKR 1,000,000,000. No additional amount can be saved in this tool.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLimitPopupOpen(false)}
+              className="w-full min-h-[44px] rounded-xl bg-[#087A43] hover:bg-[#086B3C] text-white text-sm font-bold cursor-pointer transition-colors"
+            >
+              {isUr ? 'ٹھیک ہے' : 'OK'}
+            </button>
           </div>
         </div>
       )}

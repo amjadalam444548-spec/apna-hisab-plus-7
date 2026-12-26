@@ -1178,6 +1178,9 @@ export default function App() {
                     businessProfile={businessProfile}
                     onNavigate={navigate}
                     onOpenGoal={handleOpenGoal}
+                    onToggleHideBalances={() =>
+                      updateSettings({ hideBalances: !settings.hideBalances })
+                    }
                   />
                 </div>
               )}

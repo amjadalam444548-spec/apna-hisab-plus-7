@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Eye,
-  EyeOff,
   Home,
   Info,
   Mail,
@@ -55,7 +53,22 @@ interface BalanceHeroCardProps {
 }
 
 /**
- * Pure presentation layer for the green top header & Available Balance section.
+ * Format a Date object using the device's local date and time as:
+ *   "DD-MM-YYYY | HH:MM AM/PM"  (e.g. "27-12-2026 | 04:09 AM")
+ */
+export function formatLocalDateTime(date: Date): string {
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  const hours24 = date.getHours();
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = String(hours24 % 12 || 12).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${day}-${month}-${year} | ${hours12}:${minutes} ${period}`;
+}
+
+/**
+ * Pure presentation layer for the green top header & live Date/Time bar.
  * Contains no accounting calculations or API fetching logic.
  */
 export function BalanceHeroCard({
@@ -69,13 +82,6 @@ export function BalanceHeroCard({
   aboutLabel,
   privacyLabel,
   contactLabel,
-  balanceLabel,
-  balanceValue,
-  totalSavedLabel,
-  totalSavedValue,
-  hideBalances,
-  hideBalanceLabel,
-  showBalanceLabel,
   homeLabel,
   refreshLabel,
   loadingLabel,
@@ -83,13 +89,20 @@ export function BalanceHeroCard({
   rateCards,
   noticeText,
   onToggleLanguage,
-  onToggleHideBalances,
   onGoHome,
   onRefreshRates,
   onOpenProfileSection,
 }: BalanceHeroCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [now, setNow] = useState<Date>(() => new Date());
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -117,17 +130,6 @@ export function BalanceHeroCard({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          {totalSavedValue && (
-            <div className="px-2 py-1 rounded-lg bg-white/15 border border-white/20 text-end leading-tight max-w-[106px]">
-              <p className="text-[8.5px] font-medium text-[#E8F5F0] truncate">
-                {totalSavedLabel || 'Total'}
-              </p>
-              <p className="text-[10.5px] font-extrabold text-white tabular-nums truncate">
-                {totalSavedValue}
-              </p>
-            </div>
-          )}
-
           <button
             type="button"
             onClick={onRefreshRates}
@@ -227,26 +229,16 @@ export function BalanceHeroCard({
         </div>
       </div>
 
-      {/* Balance row: Available Balance (left) + prominent orange Home button (right) */}
+      {/* Date & Time row: Live device local Date & Time (left) + prominent orange Home button (right) */}
       <div className="mt-3 flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-semibold text-[#E8F5F0] leading-none">
-            {balanceLabel}
-          </p>
-          <div className="flex items-center gap-1.5 mt-1 min-w-0">
-            <p className="text-xl font-extrabold tracking-tight text-white tabular-nums leading-tight truncate">
-              {balanceValue}
-            </p>
-            <button
-              type="button"
-              onClick={onToggleHideBalances}
-              className="w-7 h-7 rounded-lg bg-white/15 border border-white/20 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
-              aria-label={hideBalances ? showBalanceLabel : hideBalanceLabel}
-              title={hideBalances ? showBalanceLabel : hideBalanceLabel}
-            >
-              {hideBalances ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-            </button>
-          </div>
+          <time
+            dateTime={now.toISOString()}
+            dir="ltr"
+            className="inline-block text-[13.5px] sm:text-base font-extrabold tracking-tight text-white tabular-nums leading-tight whitespace-nowrap"
+          >
+            {formatLocalDateTime(now)}
+          </time>
         </div>
 
         <button
