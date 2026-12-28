@@ -160,16 +160,16 @@ export function DailyRashanTool({
   const [copiedShare, setCopiedShare] = useState(false);
   const cityRef = useRef<HTMLDivElement>(null);
 
-  // Fetch complete daily/weekly/monthly rates from daily-rate-1.netlify.app via server-side proxy
+  // Fetch rates for the currently selected city from /api/rates?city=<City>
   useEffect(() => {
     let active = true;
-    fetchDailyRateSourceSnapshot().then((snapshot) => {
+    fetchDailyRateSourceSnapshot(selectedCity).then((snapshot) => {
       if (active) setSourceSnapshot(snapshot);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [selectedCity]);
 
   // Live clock updating every second using user's device local date & time
   useEffect(() => {
@@ -214,12 +214,12 @@ export function DailyRashanTool({
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const snapshot = await fetchDailyRateSourceSnapshot();
+      const snapshot = await fetchDailyRateSourceSnapshot(selectedCity);
       setSourceSnapshot(snapshot);
       setRefreshNotice(
         snapshot.status === 'connected'
-          ? `Live rates updated from daily-rate-1.netlify.app for ${selectedCity}.`
-          : snapshot.message ?? `Showing Not Available for ${selectedCity} until daily-rate-1.netlify.app responds.`
+          ? `Live rates updated for ${snapshot.city}${snapshot.date ? ` (${snapshot.date})` : ''}.`
+          : snapshot.message ?? `Failed to load rates for ${selectedCity}.`
       );
     } finally {
       setRefreshing(false);

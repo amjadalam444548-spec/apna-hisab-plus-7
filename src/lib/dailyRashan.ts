@@ -17,6 +17,8 @@ export type RashanCategoryId = 'sabzi' | 'phal' | 'gas_bijli' | 'rashan';
 
 export interface RashanItem {
   id: string;
+  /** Exact canonical slug matched against `items[].slug` from /api/rates */
+  slug: string;
   category: RashanCategoryId;
   nameEn: string;
   nameUr: string;
@@ -52,10 +54,11 @@ export interface RashanRateRecord {
 
 /**
  * Connected owner Rate System source URL.
- * All three endpoints (/api/daily, /api/weekly, /api/monthly) on daily-rate-1.netlify.app
- * are fetched strictly server-side by `/api/rates` (`RATE_API_KEY`) and NEVER embedded in client code.
+ * Server-side Netlify function `/api/rates` fetches:
+ *   https://daily-rate-1.netlify.app/api/rates?city=<City>&key=<RATE_API_KEY>
+ * and returns `{ city, date, items: [{ slug, name, price, unit }] }`.
  */
-export const RASHAN_RATE_SOURCE_URL = 'https://daily-rate-1.netlify.app';
+export const RASHAN_RATE_SOURCE_URL = 'https://daily-rate-1.netlify.app/api/rates';
 export const RASHAN_RATE_PROXY_ENDPOINT = '/api/rates';
 
 export const RASHAN_FAVORITES_STORAGE_KEY = 'apna_hisab_daily_rashan_favorites_v1';
@@ -67,73 +70,73 @@ export const RASHAN_CITY_STORAGE_KEY = 'apna_hisab_daily_rashan_city_v1';
  */
 const RAW_RASHAN_ITEMS: RashanItem[] = [
   // Sabzi (Exact 18 unique items matching the Sabzi ke Rates design)
-  { id: 'sabzi_aloo', category: 'sabzi', nameEn: 'Aloo', nameUr: 'آلو', unit: 'kg' },
-  { id: 'sabzi_pyaz', category: 'sabzi', nameEn: 'Pyaz', nameUr: 'پیاز', unit: 'kg' },
-  { id: 'sabzi_tamatar', category: 'sabzi', nameEn: 'Tamatar', nameUr: 'ٹماٹر', unit: 'kg' },
-  { id: 'sabzi_adrak', category: 'sabzi', nameEn: 'Adrak', nameUr: 'ادرک', unit: 'kg' },
-  { id: 'sabzi_lehsan', category: 'sabzi', nameEn: 'Lehsun', nameUr: 'لہسن', unit: 'kg' },
-  { id: 'sabzi_hari_mirch', category: 'sabzi', nameEn: 'Hari Mirch', nameUr: 'ہری مرچ', unit: 'kg' },
-  { id: 'sabzi_phool_gobhi', category: 'sabzi', nameEn: 'Phool Gobhi', nameUr: 'پھول گوبھی', unit: 'kg' },
-  { id: 'sabzi_band_gobhi', category: 'sabzi', nameEn: 'Band Gobhi', nameUr: 'بند گوبھی', unit: 'kg' },
-  { id: 'sabzi_palak', category: 'sabzi', nameEn: 'Palak', nameUr: 'پالک', unit: 'kg' },
-  { id: 'sabzi_baingan', category: 'sabzi', nameEn: 'Baingan', nameUr: 'بینگن', unit: 'kg' },
-  { id: 'sabzi_kheera', category: 'sabzi', nameEn: 'Kheera', nameUr: 'کھیرا', unit: 'kg' },
-  { id: 'sabzi_gajar', category: 'sabzi', nameEn: 'Gajar', nameUr: 'گاجر', unit: 'kg' },
-  { id: 'sabzi_matar', category: 'sabzi', nameEn: 'Matar', nameUr: 'مٹر', unit: 'kg' },
-  { id: 'sabzi_bhindi', category: 'sabzi', nameEn: 'Bhindi', nameUr: 'بھنڈی', unit: 'kg' },
-  { id: 'sabzi_shimla_mirch', category: 'sabzi', nameEn: 'Shimla Mirch', nameUr: 'شملہ مرچ', unit: 'kg' },
-  { id: 'sabzi_mooli', category: 'sabzi', nameEn: 'Mooli', nameUr: 'مولی', unit: 'kg' },
-  { id: 'sabzi_lauki', category: 'sabzi', nameEn: 'Lauki', nameUr: 'لوکی', unit: 'kg' },
-  { id: 'sabzi_lemon', category: 'sabzi', nameEn: 'Lemon', nameUr: 'لیموں', unit: 'kg' },
+  { id: 'sabzi_aloo', slug: 'aloo', category: 'sabzi', nameEn: 'Aloo', nameUr: 'آلو', unit: 'kg' },
+  { id: 'sabzi_pyaz', slug: 'pyaz', category: 'sabzi', nameEn: 'Pyaz', nameUr: 'پیاز', unit: 'kg' },
+  { id: 'sabzi_tamatar', slug: 'tamatar', category: 'sabzi', nameEn: 'Tamatar', nameUr: 'ٹماٹر', unit: 'kg' },
+  { id: 'sabzi_adrak', slug: 'adrak', category: 'sabzi', nameEn: 'Adrak', nameUr: 'ادرک', unit: 'kg' },
+  { id: 'sabzi_lehsan', slug: 'lehsan', category: 'sabzi', nameEn: 'Lehsun', nameUr: 'لہسن', unit: 'kg' },
+  { id: 'sabzi_hari_mirch', slug: 'hari-mirch', category: 'sabzi', nameEn: 'Hari Mirch', nameUr: 'ہری مرچ', unit: 'kg' },
+  { id: 'sabzi_phool_gobhi', slug: 'phool-gobhi', category: 'sabzi', nameEn: 'Phool Gobhi', nameUr: 'پھول گوبھی', unit: 'kg' },
+  { id: 'sabzi_band_gobhi', slug: 'band-gobhi', category: 'sabzi', nameEn: 'Band Gobhi', nameUr: 'بند گوبھی', unit: 'kg' },
+  { id: 'sabzi_palak', slug: 'palak', category: 'sabzi', nameEn: 'Palak', nameUr: 'پالک', unit: 'kg' },
+  { id: 'sabzi_baingan', slug: 'baingan', category: 'sabzi', nameEn: 'Baingan', nameUr: 'بینگن', unit: 'kg' },
+  { id: 'sabzi_kheera', slug: 'kheera', category: 'sabzi', nameEn: 'Kheera', nameUr: 'کھیرا', unit: 'kg' },
+  { id: 'sabzi_gajar', slug: 'gajar', category: 'sabzi', nameEn: 'Gajar', nameUr: 'گاجر', unit: 'kg' },
+  { id: 'sabzi_matar', slug: 'matar', category: 'sabzi', nameEn: 'Matar', nameUr: 'مٹر', unit: 'kg' },
+  { id: 'sabzi_bhindi', slug: 'bhindi', category: 'sabzi', nameEn: 'Bhindi', nameUr: 'بھنڈی', unit: 'kg' },
+  { id: 'sabzi_shimla_mirch', slug: 'shimla-mirch', category: 'sabzi', nameEn: 'Shimla Mirch', nameUr: 'شملہ مرچ', unit: 'kg' },
+  { id: 'sabzi_mooli', slug: 'mooli', category: 'sabzi', nameEn: 'Mooli', nameUr: 'مولی', unit: 'kg' },
+  { id: 'sabzi_lauki', slug: 'lauki', category: 'sabzi', nameEn: 'Lauki', nameUr: 'لوکی', unit: 'kg' },
+  { id: 'sabzi_lemon', slug: 'lemon', category: 'sabzi', nameEn: 'Lemon', nameUr: 'لیموں', unit: 'kg' },
 
   // Phal (Exact 14 unique items matching the Phal ke Rates design)
-  { id: 'phal_seb', category: 'phal', nameEn: 'Seb', nameUr: 'سیب', unit: 'kg' },
-  { id: 'phal_kela', category: 'phal', nameEn: 'Kela', nameUr: 'کیلا', unit: 'kg' },
-  { id: 'phal_amrood', category: 'phal', nameEn: 'Amrood', nameUr: 'امرود', unit: 'kg' },
-  { id: 'phal_anaar', category: 'phal', nameEn: 'Anaar', nameUr: 'انار', unit: 'kg' },
-  { id: 'phal_angoor', category: 'phal', nameEn: 'Angoor', nameUr: 'انگور', unit: 'kg' },
-  { id: 'phal_papita', category: 'phal', nameEn: 'Papita', nameUr: 'پپیتا', unit: 'kg' },
-  { id: 'phal_cheeku', category: 'phal', nameEn: 'Cheeku', nameUr: 'چیکو', unit: 'kg' },
-  { id: 'phal_kharbooza', category: 'phal', nameEn: 'Kharbooza', nameUr: 'خربوزہ', unit: 'kg' },
-  { id: 'phal_tarbooz', category: 'phal', nameEn: 'Tarbooz', nameUr: 'تربوز', unit: 'kg' },
-  { id: 'phal_aam', category: 'phal', nameEn: 'Aam', nameUr: 'آم', unit: 'kg' },
-  { id: 'phal_malta', category: 'phal', nameEn: 'Malta', nameUr: 'مالٹا', unit: 'kg' },
-  { id: 'phal_kinnow', category: 'phal', nameEn: 'Kinnow', nameUr: 'کینو', unit: 'kg' },
-  { id: 'phal_nashpati', category: 'phal', nameEn: 'Nashpati', nameUr: 'ناشپاتی', unit: 'kg' },
-  { id: 'phal_khajoor', category: 'phal', nameEn: 'Khajoor', nameUr: 'کھجور', unit: 'kg' },
+  { id: 'phal_seb', slug: 'seb', category: 'phal', nameEn: 'Seb', nameUr: 'سیب', unit: 'kg' },
+  { id: 'phal_kela', slug: 'kela', category: 'phal', nameEn: 'Kela', nameUr: 'کیلا', unit: 'kg' },
+  { id: 'phal_amrood', slug: 'amrood', category: 'phal', nameEn: 'Amrood', nameUr: 'امرود', unit: 'kg' },
+  { id: 'phal_anaar', slug: 'anaar', category: 'phal', nameEn: 'Anaar', nameUr: 'انار', unit: 'kg' },
+  { id: 'phal_angoor', slug: 'angoor', category: 'phal', nameEn: 'Angoor', nameUr: 'انگور', unit: 'kg' },
+  { id: 'phal_papita', slug: 'papita', category: 'phal', nameEn: 'Papita', nameUr: 'پپیتا', unit: 'kg' },
+  { id: 'phal_cheeku', slug: 'cheeku', category: 'phal', nameEn: 'Cheeku', nameUr: 'چیکو', unit: 'kg' },
+  { id: 'phal_kharbooza', slug: 'kharbooza', category: 'phal', nameEn: 'Kharbooza', nameUr: 'خربوزہ', unit: 'kg' },
+  { id: 'phal_tarbooz', slug: 'tarbooz', category: 'phal', nameEn: 'Tarbooz', nameUr: 'تربوز', unit: 'kg' },
+  { id: 'phal_aam', slug: 'aam', category: 'phal', nameEn: 'Aam', nameUr: 'آم', unit: 'kg' },
+  { id: 'phal_malta', slug: 'malta', category: 'phal', nameEn: 'Malta', nameUr: 'مالٹا', unit: 'kg' },
+  { id: 'phal_kinnow', slug: 'kinnow', category: 'phal', nameEn: 'Kinnow', nameUr: 'کینو', unit: 'kg' },
+  { id: 'phal_nashpati', slug: 'nashpati', category: 'phal', nameEn: 'Nashpati', nameUr: 'ناشپاتی', unit: 'kg' },
+  { id: 'phal_khajoor', slug: 'khajoor', category: 'phal', nameEn: 'Khajoor', nameUr: 'کھجور', unit: 'kg' },
 
   // Gas Bijli (Exact 9 unique items matching the Gas Bijli ke Rates design)
-  { id: 'util_petrol', category: 'gas_bijli', nameEn: 'Petrol', nameUr: 'پیٹرول', unit: 'litre' },
-  { id: 'util_diesel', category: 'gas_bijli', nameEn: 'Diesel', nameUr: 'ڈیزل', unit: 'litre' },
-  { id: 'util_hi_octane', category: 'gas_bijli', nameEn: 'Hi-Octane', nameUr: 'ہائی آکٹین', unit: 'litre' },
-  { id: 'util_lpg_kg', category: 'gas_bijli', nameEn: 'LPG per kg', nameUr: 'ایل پی جی فی کلو', unit: 'kg' },
-  { id: 'util_lpg_cylinder', category: 'gas_bijli', nameEn: 'LPG Cylinder', nameUr: 'ایل پی جی سلنڈر', unit: '11.8 kg' },
-  { id: 'util_cng', category: 'gas_bijli', nameEn: 'CNG', nameUr: 'سی این جی', unit: 'kg' },
-  { id: 'util_mitti_ka_tel', category: 'gas_bijli', nameEn: 'Mitti Ka Tel', nameUr: 'مٹی کا تیل', unit: 'litre' },
-  { id: 'util_bijli_unit', category: 'gas_bijli', nameEn: 'Bijli Unit', nameUr: 'بجلی یونٹ', unit: 'unit' },
-  { id: 'util_sui_gas_unit', category: 'gas_bijli', nameEn: 'Sui Gas Unit', nameUr: 'سوئی گیس یونٹ', unit: 'unit' },
+  { id: 'util_petrol', slug: 'petrol', category: 'gas_bijli', nameEn: 'Petrol', nameUr: 'پیٹرول', unit: 'litre' },
+  { id: 'util_diesel', slug: 'diesel', category: 'gas_bijli', nameEn: 'Diesel', nameUr: 'ڈیزل', unit: 'litre' },
+  { id: 'util_hi_octane', slug: 'hi-octane', category: 'gas_bijli', nameEn: 'Hi-Octane', nameUr: 'ہائی آکٹین', unit: 'litre' },
+  { id: 'util_lpg_kg', slug: 'lpg-per-kg', category: 'gas_bijli', nameEn: 'LPG per kg', nameUr: 'ایل پی جی فی کلو', unit: 'kg' },
+  { id: 'util_lpg_cylinder', slug: 'lpg-cylinder', category: 'gas_bijli', nameEn: 'LPG Cylinder', nameUr: 'ایل پی جی سلنڈر', unit: '11.8 kg' },
+  { id: 'util_cng', slug: 'cng', category: 'gas_bijli', nameEn: 'CNG', nameUr: 'سی این جی', unit: 'kg' },
+  { id: 'util_mitti_ka_tel', slug: 'mitti-ka-tel', category: 'gas_bijli', nameEn: 'Mitti Ka Tel', nameUr: 'مٹی کا تیل', unit: 'litre' },
+  { id: 'util_bijli_unit', slug: 'bijli-unit', category: 'gas_bijli', nameEn: 'Bijli Unit', nameUr: 'بجلی یونٹ', unit: 'unit' },
+  { id: 'util_sui_gas_unit', slug: 'sui-gas-unit', category: 'gas_bijli', nameEn: 'Sui Gas Unit', nameUr: 'سوئی گیس یونٹ', unit: 'unit' },
 
   // Rashan (Exact 20 unique items matching the Rashan ke Rates design)
-  { id: 'rashan_atta', category: 'rashan', nameEn: 'Atta', nameUr: 'آٹا', unit: '10 kg' },
-  { id: 'rashan_cheeni', category: 'rashan', nameEn: 'Cheeni', nameUr: 'چینی', unit: 'kg' },
-  { id: 'rashan_ghee', category: 'rashan', nameEn: 'Ghee', nameUr: 'گھی', unit: 'kg' },
-  { id: 'rashan_cooking_oil', category: 'rashan', nameEn: 'Cooking Oil', nameUr: 'کوکنگ آئل', unit: 'litre' },
-  { id: 'rashan_basmati_chawal', category: 'rashan', nameEn: 'Basmati Chawal', nameUr: 'باسمتی چاول', unit: 'kg' },
-  { id: 'rashan_aam_chawal', category: 'rashan', nameEn: 'Aam Chawal', nameUr: 'عام چاول', unit: 'kg' },
-  { id: 'rashan_daal_masoor', category: 'rashan', nameEn: 'Daal Masoor', nameUr: 'دال مسور', unit: 'kg' },
-  { id: 'rashan_daal_moong', category: 'rashan', nameEn: 'Daal Moong', nameUr: 'دال مونگ', unit: 'kg' },
-  { id: 'rashan_daal_mash', category: 'rashan', nameEn: 'Daal Mash', nameUr: 'دال ماش', unit: 'kg' },
-  { id: 'rashan_daal_chana', category: 'rashan', nameEn: 'Daal Chana', nameUr: 'دال چنا', unit: 'kg' },
-  { id: 'rashan_besan', category: 'rashan', nameEn: 'Besan', nameUr: 'بیسن', unit: 'kg' },
-  { id: 'rashan_doodh', category: 'rashan', nameEn: 'Doodh', nameUr: 'دودھ', unit: 'litre' },
-  { id: 'rashan_dahi', category: 'rashan', nameEn: 'Dahi', nameUr: 'دہی', unit: 'kg' },
-  { id: 'rashan_anda', category: 'rashan', nameEn: 'Anda', nameUr: 'انڈے', unit: 'dozen' },
-  { id: 'rashan_chicken', category: 'rashan', nameEn: 'Chicken', nameUr: 'مرغی', unit: 'kg' },
-  { id: 'rashan_bara_gosht', category: 'rashan', nameEn: 'Bara Gosht', nameUr: 'بڑا گوشت', unit: 'kg' },
-  { id: 'rashan_chhota_gosht', category: 'rashan', nameEn: 'Chhota Gosht', nameUr: 'چھوٹا گوشت', unit: 'kg' },
-  { id: 'rashan_chai_patti', category: 'rashan', nameEn: 'Chai Patti', nameUr: 'چائے پتی', unit: 'kg' },
-  { id: 'rashan_namak', category: 'rashan', nameEn: 'Namak', nameUr: 'نمک', unit: 'kg' },
-  { id: 'rashan_gur', category: 'rashan', nameEn: 'Gur', nameUr: 'گڑ', unit: 'kg' },
+  { id: 'rashan_atta', slug: 'atta', category: 'rashan', nameEn: 'Atta', nameUr: 'آٹا', unit: '10 kg' },
+  { id: 'rashan_cheeni', slug: 'cheeni', category: 'rashan', nameEn: 'Cheeni', nameUr: 'چینی', unit: 'kg' },
+  { id: 'rashan_ghee', slug: 'ghee', category: 'rashan', nameEn: 'Ghee', nameUr: 'گھی', unit: 'kg' },
+  { id: 'rashan_cooking_oil', slug: 'cooking-oil', category: 'rashan', nameEn: 'Cooking Oil', nameUr: 'کوکنگ آئل', unit: 'litre' },
+  { id: 'rashan_basmati_chawal', slug: 'basmati-chawal', category: 'rashan', nameEn: 'Basmati Chawal', nameUr: 'باسمتی چاول', unit: 'kg' },
+  { id: 'rashan_aam_chawal', slug: 'aam-chawal', category: 'rashan', nameEn: 'Aam Chawal', nameUr: 'عام چاول', unit: 'kg' },
+  { id: 'rashan_daal_masoor', slug: 'daal-masoor', category: 'rashan', nameEn: 'Daal Masoor', nameUr: 'دال مسور', unit: 'kg' },
+  { id: 'rashan_daal_moong', slug: 'daal-moong', category: 'rashan', nameEn: 'Daal Moong', nameUr: 'دال مونگ', unit: 'kg' },
+  { id: 'rashan_daal_mash', slug: 'daal-mash', category: 'rashan', nameEn: 'Daal Mash', nameUr: 'دال ماش', unit: 'kg' },
+  { id: 'rashan_daal_chana', slug: 'daal-chana', category: 'rashan', nameEn: 'Daal Chana', nameUr: 'دال چنا', unit: 'kg' },
+  { id: 'rashan_besan', slug: 'besan', category: 'rashan', nameEn: 'Besan', nameUr: 'بیسن', unit: 'kg' },
+  { id: 'rashan_doodh', slug: 'doodh', category: 'rashan', nameEn: 'Doodh', nameUr: 'دودھ', unit: 'litre' },
+  { id: 'rashan_dahi', slug: 'dahi', category: 'rashan', nameEn: 'Dahi', nameUr: 'دہی', unit: 'kg' },
+  { id: 'rashan_anda', slug: 'anda', category: 'rashan', nameEn: 'Anda', nameUr: 'انڈے', unit: 'dozen' },
+  { id: 'rashan_chicken', slug: 'chicken', category: 'rashan', nameEn: 'Chicken', nameUr: 'مرغی', unit: 'kg' },
+  { id: 'rashan_bara_gosht', slug: 'bara-gosht', category: 'rashan', nameEn: 'Bara Gosht', nameUr: 'بڑا گوشت', unit: 'kg' },
+  { id: 'rashan_chhota_gosht', slug: 'chhota-gosht', category: 'rashan', nameEn: 'Chhota Gosht', nameUr: 'چھوٹا گوشت', unit: 'kg' },
+  { id: 'rashan_chai_patti', slug: 'chai-patti', category: 'rashan', nameEn: 'Chai Patti', nameUr: 'چائے پتی', unit: 'kg' },
+  { id: 'rashan_namak', slug: 'namak', category: 'rashan', nameEn: 'Namak', nameUr: 'نمک', unit: 'kg' },
+  { id: 'rashan_gur', slug: 'gur', category: 'rashan', nameEn: 'Gur', nameUr: 'گڑ', unit: 'kg' },
 ];
 
 /**
@@ -320,10 +323,26 @@ export type DailyRateSourceStatus = 'connected' | 'auth_required' | 'unavailable
 
 export interface DailyRateSourceSnapshot {
   status: DailyRateSourceStatus;
+  httpStatus?: number;
+  city: RashanCity;
+  date: string | null;
   items: RashanItem[];
   ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>>;
   message: string | null;
   sourceUrl: string;
+}
+
+export interface SlugRateApiItem {
+  slug: string;
+  name?: string;
+  price: number;
+  unit?: string;
+}
+
+export interface SlugRateApiResponse {
+  city?: string;
+  date?: string | null;
+  items: SlugRateApiItem[];
 }
 
 function createEmptyRatesByCity(): Record<RashanCity, Record<string, RashanRateRecord>> {
@@ -339,282 +358,100 @@ function createEmptyRatesByCity(): Record<RashanCity, Record<string, RashanRateR
   };
 }
 
-function normalizeLookupKey(raw: string): string {
-  return raw.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
+const SLUG_TO_ITEM_ID: Record<string, string> = Object.fromEntries(
+  RASHAN_ITEMS.map((item) => [item.slug.toLowerCase(), item.id])
+);
 
-const KNOWN_ITEM_ALIAS_MAP: Record<string, string> = (() => {
-  const map: Record<string, string> = {};
-  for (const item of RASHAN_ITEMS) {
-    const idKey = normalizeLookupKey(item.id);
-    const enKey = normalizeLookupKey(item.nameEn);
-    const urKey = item.nameUr.trim().toLowerCase();
-    if (idKey) map[idKey] = item.id;
-    if (enKey) map[enKey] = item.id;
-    if (urKey) map[urKey] = item.id;
-  }
-  // Common English/Urdu aliases returned by Pakistani market-rate APIs
-  const extraAliases: Record<string, string> = {
-    potato: 'sabzi_aloo',
-    potatoes: 'sabzi_aloo',
-    onion: 'sabzi_pyaz',
-    onions: 'sabzi_pyaz',
-    tomato: 'sabzi_tamatar',
-    tomatoes: 'sabzi_tamatar',
-    ginger: 'sabzi_adrak',
-    garlic: 'sabzi_lehsan',
-    'green chilli': 'sabzi_hari_mirch',
-    'green chili': 'sabzi_hari_mirch',
-    cauliflower: 'sabzi_phool_gobhi',
-    cabbage: 'sabzi_band_gobhi',
-    spinach: 'sabzi_palak',
-    eggplant: 'sabzi_baingan',
-    brinjal: 'sabzi_baingan',
-    cucumber: 'sabzi_kheera',
-    carrot: 'sabzi_gajar',
-    peas: 'sabzi_matar',
-    okra: 'sabzi_bhindi',
-    ladyfinger: 'sabzi_bhindi',
-    capsicum: 'sabzi_shimla_mirch',
-    radish: 'sabzi_mooli',
-    'bottle gourd': 'sabzi_lauki',
-    lemon: 'sabzi_lemon',
-    apple: 'phal_seb',
-    banana: 'phal_kela',
-    guava: 'phal_amrood',
-    pomegranate: 'phal_anaar',
-    grapes: 'phal_angoor',
-    papaya: 'phal_papita',
-    melon: 'phal_kharbooza',
-    watermelon: 'phal_tarbooz',
-    mango: 'phal_aam',
-    orange: 'phal_malta',
-    pear: 'phal_nashpati',
-    dates: 'phal_khajoor',
-    petrol: 'util_petrol',
-    'motor spirit': 'util_petrol',
-    diesel: 'util_diesel',
-    hsd: 'util_diesel',
-    'high speed diesel': 'util_diesel',
-    'hi octane': 'util_hi_octane',
-    electricity: 'util_bijli_unit',
-    'electricity unit': 'util_bijli_unit',
-    bijli: 'util_bijli_unit',
-    'sui gas': 'util_sui_gas_unit',
-    'natural gas': 'util_sui_gas_unit',
-    kerosene: 'util_mitti_ka_tel',
-    lpg: 'util_lpg_kg',
-    'wheat flour': 'rashan_atta',
-    flour: 'rashan_atta',
-    sugar: 'rashan_cheeni',
-    'cooking oil': 'rashan_cooking_oil',
-    oil: 'rashan_cooking_oil',
-    milk: 'rashan_doodh',
-    'fresh milk': 'rashan_doodh',
-    yogurt: 'rashan_dahi',
-    eggs: 'rashan_anda',
-    egg: 'rashan_anda',
-    beef: 'rashan_bara_gosht',
-    mutton: 'rashan_chhota_gosht',
-    tea: 'rashan_chai_patti',
-    salt: 'rashan_namak',
-    jaggery: 'rashan_gur',
-  };
-  for (const [k, v] of Object.entries(extraAliases)) {
-    map[normalizeLookupKey(k)] = v;
-  }
-  return map;
-})();
-
-function inferCategory(name: string, rawCategory?: string): RashanCategoryId {
-  const hay = normalizeLookupKey(`${rawCategory ?? ''} ${name}`);
-  if (/(sabzi|vegetable|veg|aloo|pyaz|tamatar|mirch|gobhi|palak|kheera|gajar|matar|bhindi)/.test(hay)) {
-    return 'sabzi';
-  }
-  if (/(phal|fruit|seb|kela|aam|anaar|angoor|amrood|tarbooz|malta|kinnow|khajoor)/.test(hay)) {
-    return 'phal';
-  }
-  if (/(fuel|petrol|diesel|hsd|octane|lpg|cng|gas|bijli|electric|utility|kerosene|mitti)/.test(hay)) {
-    return 'gas_bijli';
-  }
-  return 'rashan';
-}
-
-function matchCityList(rawCity: unknown): RashanCity[] {
-  if (typeof rawCity !== 'string' || !rawCity.trim()) return [...RASHAN_CITIES];
-  const needle = normalizeLookupKey(rawCity);
-  if (needle === 'all' || needle === 'pakistan' || needle === 'national') {
-    return [...RASHAN_CITIES];
-  }
-  const exact = RASHAN_CITIES.find((c) => normalizeLookupKey(c) === needle);
-  return exact ? [exact] : [];
-}
-
-function extractEntries(payload: unknown): Record<string, unknown>[] {
-  if (!payload || typeof payload !== 'object') return [];
-  if (Array.isArray(payload)) {
-    return payload.filter((v): v is Record<string, unknown> => Boolean(v && typeof v === 'object'));
-  }
-  const obj = payload as Record<string, unknown>;
-  const candidates = [obj.items, obj.rates, obj.data, obj.records, obj.entries, obj.results];
-  for (const c of candidates) {
-    if (Array.isArray(c)) {
-      return c.filter((v): v is Record<string, unknown> => Boolean(v && typeof v === 'object'));
-    }
-    if (c && typeof c === 'object') {
-      const nested = extractEntries(c);
-      if (nested.length > 0) return nested;
-    }
-  }
-  return [];
-}
+const EXCLUDED_SLUGS = new Set([
+  'gold',
+  'sona',
+  'xau',
+  'silver',
+  'chandi',
+  'dollar',
+  'usd',
+  'usd-pkr',
+  'usd-to-pkr',
+  'euro',
+  'eur',
+  'gbp',
+  'sar',
+  'aed',
+  'inr',
+  'currency',
+  'forex',
+  'fx',
+]);
 
 /**
- * Normalizes raw daily/weekly/monthly JSON payloads returned by `daily-rate-1.netlify.app`
- * without losing any item or fabricating any missing rate or date.
+ * Matches the `/api/rates` response `{ city, date, items: [{ slug, name, price, unit }] }`
+ * strictly by `item.slug` ONLY (never by name or daily/weekly/monthly keys).
+ * Updates each matched item's displayed `unit` when provided by the API.
  */
-export function normalizeDailyRatePayload(raw: {
-  daily?: unknown;
-  weekly?: unknown;
-  monthly?: unknown;
-}): { items: RashanItem[]; ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> } {
+export function normalizeSlugRatesPayload(
+  payload: unknown,
+  requestedCity: RashanCity
+): { city: RashanCity; date: string | null; items: RashanItem[]; ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> } {
+  const obj = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
+  const rawCity = typeof obj.city === 'string' ? obj.city.trim() : '';
+  const matchedCity =
+    RASHAN_CITIES.find((c) => c.toLowerCase() === rawCity.toLowerCase()) ?? requestedCity;
+  const date = extractEffectiveIsoDate(typeof obj.date === 'string' ? obj.date : undefined);
+  const rawItems = Array.isArray(obj.items) ? obj.items : [];
+
   const itemsById = new Map<string, RashanItem>(RASHAN_ITEMS.map((i) => [i.id, i]));
   const ratesByCity = createEmptyRatesByCity();
 
-  const buckets: { cadence: RashanCadence; payload: unknown }[] = [
-    { cadence: 'daily', payload: raw.daily },
-    { cadence: 'weekly', payload: raw.weekly },
-    { cadence: 'monthly', payload: raw.monthly },
-  ];
+  for (const entry of rawItems) {
+    if (!entry || typeof entry !== 'object') continue;
+    const rec = entry as Record<string, unknown>;
+    const rawSlug = typeof rec.slug === 'string' ? rec.slug.trim().toLowerCase() : '';
+    if (!rawSlug || EXCLUDED_SLUGS.has(rawSlug)) continue;
 
-  for (const bucket of buckets) {
-    const entries = extractEntries(bucket.payload);
-    const parentObj =
-      bucket.payload && typeof bucket.payload === 'object' && !Array.isArray(bucket.payload)
-        ? (bucket.payload as Record<string, unknown>)
-        : {};
-    const parentDate = extractEffectiveIsoDate(
-      typeof parentObj.effectiveDate === 'string'
-        ? parentObj.effectiveDate
-        : typeof parentObj.updatedAt === 'string'
-          ? parentObj.updatedAt
-          : typeof parentObj.date === 'string'
-            ? parentObj.date
-            : undefined
-    );
+    // Strict source rule: match each item to the page by its slug ONLY
+    const itemId = SLUG_TO_ITEM_ID[rawSlug];
+    if (!itemId) continue;
 
-    for (const entry of entries) {
-      const rawName = String(
-        entry.nameEn ?? entry.name ?? entry.item ?? entry.commodity ?? entry.label ?? entry.title ?? ''
-      ).trim();
-      if (!rawName) continue;
+    const rawPrice = rec.price;
+    const numericPrice = typeof rawPrice === 'number' ? rawPrice : Number(rawPrice);
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) continue;
 
-      const rawCategory = typeof entry.category === 'string' ? entry.category : undefined;
-      // Strict source rule: NEVER pull Gold or Dollar / FX rates from daily-rate-1.netlify.app
-      // (Gold comes strictly from Intl. Spot; Dollar comes strictly from Mid-Market FX).
-      const excludedCheck = normalizeLookupKey(`${rawCategory ?? ''} ${rawName}`);
-      if (/\b(gold|sona|xau|silver|chandi|dollar|usd|euro|eur|gbp|sar|aed|inr|currency|forex|fx)\b/.test(excludedCheck)) {
-        continue;
-      }
-
-      const rawId = typeof entry.id === 'string' ? entry.id : typeof entry.itemId === 'string' ? entry.itemId : '';
-      const idLookup = normalizeLookupKey(rawId);
-      const nameLookup = normalizeLookupKey(rawName);
-      const urLookup = rawName.trim().toLowerCase();
-      const mappedId =
-        (idLookup ? KNOWN_ITEM_ALIAS_MAP[idLookup] : undefined) ??
-        (nameLookup ? KNOWN_ITEM_ALIAS_MAP[nameLookup] : undefined) ??
-        (urLookup ? KNOWN_ITEM_ALIAS_MAP[urLookup] : undefined);
-
-      const itemId =
-        mappedId ??
-        `src_${bucket.cadence}_${normalizeLookupKey(rawName).replace(/\s+/g, '_')}`;
-
-      const unit = String(entry.unit ?? entry.per ?? 'unit').trim() || 'unit';
-      if (!itemsById.has(itemId)) {
-        itemsById.set(itemId, {
-          id: itemId,
-          category: inferCategory(rawName, typeof entry.category === 'string' ? entry.category : undefined),
-          nameEn: rawName,
-          nameUr: typeof entry.nameUr === 'string' && entry.nameUr.trim() ? entry.nameUr.trim() : rawName,
-          unit,
-        });
-      }
-
-      const rawPrice = entry.price ?? entry.rate ?? entry.value ?? entry.amount;
-      const numericPrice = typeof rawPrice === 'number' ? rawPrice : Number(rawPrice);
-      const validPrice = Number.isFinite(numericPrice) && numericPrice > 0 ? Math.round(numericPrice * 100) / 100 : null;
-      const rawPrev = entry.previousPrice ?? entry.prevRate ?? entry.previous;
-      const numericPrev = typeof rawPrev === 'number' ? rawPrev : Number(rawPrev);
-      const validPrev = Number.isFinite(numericPrev) && numericPrev > 0 ? Math.round(numericPrev * 100) / 100 : null;
-
-      const rawDate =
-        typeof entry.effectiveDate === 'string'
-          ? entry.effectiveDate
-          : typeof entry.effective_date === 'string'
-            ? entry.effective_date
-            : typeof entry.rateDate === 'string'
-              ? entry.rateDate
-              : typeof entry.rate_date === 'string'
-                ? entry.rate_date
-                : typeof entry.date === 'string'
-                  ? entry.date
-                  : typeof entry.updatedAt === 'string'
-                    ? entry.updatedAt
-                    : typeof entry.sourceUpdatedAt === 'string'
-                      ? entry.sourceUpdatedAt
-                      : undefined;
-      const effectiveDate = extractEffectiveIsoDate(rawDate) ?? parentDate;
-
-      if (validPrice === null) continue;
-      const cities = matchCityList(entry.city ?? parentObj.city);
-      for (const city of cities) {
-        ratesByCity[city][itemId] = {
-          itemId,
-          city,
-          price: validPrice,
-          previousPrice: validPrev,
-          currency: 'PKR',
-          date: effectiveDate,
-          cadence: bucket.cadence,
-          sourceUrl: RASHAN_RATE_SOURCE_URL,
-        };
-      }
+    const apiUnit = typeof rec.unit === 'string' && rec.unit.trim() ? rec.unit.trim() : null;
+    const existing = itemsById.get(itemId);
+    if (existing && apiUnit && apiUnit !== existing.unit) {
+      itemsById.set(itemId, { ...existing, unit: apiUnit });
     }
+
+    ratesByCity[matchedCity][itemId] = {
+      itemId,
+      city: matchedCity,
+      price: Math.round(numericPrice * 100) / 100,
+      currency: 'PKR',
+      date,
+      sourceUrl: RASHAN_RATE_SOURCE_URL,
+    };
   }
 
   return {
-    items: deduplicateRashanItems(Array.from(itemsById.values())),
+    city: matchedCity,
+    date,
+    items: Array.from(itemsById.values()),
     ratesByCity,
   };
 }
 
 /**
- * Merges two city-indexed rate maps, giving precedence to `primary` over `fallback`.
+ * Fetches live city rates from `/api/rates?city=<City>` (no API key in frontend code).
+ * Logs and surfaces the real HTTP status and error message on any failure or 401.
  */
-export function mergeRatesByCity(
-  primary: Record<RashanCity, Record<string, RashanRateRecord>>,
-  fallback: Record<RashanCity, Record<string, RashanRateRecord>>
-): Record<RashanCity, Record<string, RashanRateRecord>> {
-  const merged = createEmptyRatesByCity();
-  for (const city of RASHAN_CITIES) {
-    merged[city] = {
-      ...(fallback[city] ?? {}),
-      ...(primary[city] ?? {}),
-    };
-  }
-  return merged;
-}
-
-/**
- * Fetches live daily, weekly, and monthly rates from `daily-rate-1.netlify.app` through
- * the server-side proxy (`/api/rates`) so API keys never touch the browser.
- * Never fabricates rates if the proxy returns 401/503 or is unreachable.
- */
-export async function fetchDailyRateSourceSnapshot(): Promise<DailyRateSourceSnapshot> {
+export async function fetchDailyRateSourceSnapshot(
+  city: RashanCity
+): Promise<DailyRateSourceSnapshot> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return {
       status: 'unavailable',
+      city,
+      date: null,
       items: RASHAN_ITEMS,
       ratesByCity: createEmptyRatesByCity(),
       message: null,
@@ -622,67 +459,106 @@ export async function fetchDailyRateSourceSnapshot(): Promise<DailyRateSourceSna
     };
   }
 
+  const endpoint = `${RASHAN_RATE_PROXY_ENDPOINT}?city=${encodeURIComponent(city)}`;
+
   try {
-    const res = await fetch(RASHAN_RATE_PROXY_ENDPOINT, {
+    const res = await fetch(endpoint, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
 
     const contentType = res.headers.get('content-type') || '';
+    const rawText = await res.text();
+
     if (!contentType.includes('application/json')) {
+      const msg = `GET ${endpoint} returned HTTP ${res.status} (${contentType || 'non-JSON'}). Verify Netlify function /api/rates and RATE_API_KEY.`;
+      console.error('[DailyRashan]', msg);
       return {
-        status: 'auth_required',
+        status: 'unavailable',
+        httpStatus: res.status,
+        city,
+        date: null,
         items: RASHAN_ITEMS,
         ratesByCity: createEmptyRatesByCity(),
-        message: 'Set RATE_API_KEY in Netlify environment variables to load rates from /api/rates.',
+        message: msg,
         sourceUrl: RASHAN_RATE_SOURCE_URL,
       };
     }
 
-    const body = (await res.json()) as Record<string, unknown>;
-    if (res.status === 401 || res.status === 503 || body.error === 'api_key_missing' || body.error === 'unauthorized') {
+    let body: Record<string, unknown> = {};
+    try {
+      body = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      const msg = `GET ${endpoint} returned invalid JSON (HTTP ${res.status}).`;
+      console.error('[DailyRashan]', msg);
       return {
-        status: 'auth_required',
+        status: 'unavailable',
+        httpStatus: res.status,
+        city,
+        date: null,
         items: RASHAN_ITEMS,
         ratesByCity: createEmptyRatesByCity(),
-        message:
-          typeof body.message === 'string'
-            ? body.message
-            : 'Set RATE_API_KEY in Netlify environment variables to load rates from /api/rates.',
+        message: msg,
         sourceUrl: RASHAN_RATE_SOURCE_URL,
       };
     }
 
     if (!res.ok || body.ok === false) {
+      const detail =
+        typeof body.message === 'string' && body.message.trim()
+          ? body.message.trim()
+          : `HTTP ${res.status}: ${String(body.error || res.statusText || 'Request failed')}`;
+      console.error(`[DailyRashan] Failed to load rates for ${city} | status=${res.status} | ${detail}`);
       return {
-        status: 'unavailable',
+        status: res.status === 401 || res.status === 503 ? 'auth_required' : 'unavailable',
+        httpStatus: res.status,
+        city,
+        date: null,
         items: RASHAN_ITEMS,
         ratesByCity: createEmptyRatesByCity(),
-        message: 'Could not reach daily-rate-1.netlify.app right now.',
+        message: detail,
         sourceUrl: RASHAN_RATE_SOURCE_URL,
       };
     }
 
-    const normalized = normalizeDailyRatePayload({
-      daily: body.daily,
-      weekly: body.weekly,
-      monthly: body.monthly,
-    });
+    if (!Array.isArray(body.items)) {
+      const msg = `GET ${endpoint} returned HTTP ${res.status} without an "items" array.`;
+      console.error('[DailyRashan]', msg);
+      return {
+        status: 'unavailable',
+        httpStatus: res.status,
+        city,
+        date: null,
+        items: RASHAN_ITEMS,
+        ratesByCity: createEmptyRatesByCity(),
+        message: msg,
+        sourceUrl: RASHAN_RATE_SOURCE_URL,
+      };
+    }
 
+    const normalized = normalizeSlugRatesPayload(body, city);
     return {
       status: 'connected',
+      httpStatus: res.status,
+      city: normalized.city,
+      date: normalized.date,
       items: normalized.items,
       ratesByCity: normalized.ratesByCity,
       message: null,
       sourceUrl: RASHAN_RATE_SOURCE_URL,
     };
-  } catch {
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const msg = `Network error loading rates for ${city}: ${errMsg}`;
+    console.error('[DailyRashan]', msg);
     return {
       status: 'unavailable',
+      city,
+      date: null,
       items: RASHAN_ITEMS,
       ratesByCity: createEmptyRatesByCity(),
-      message: 'Offline or unable to reach daily-rate-1.netlify.app right now.',
+      message: msg,
       sourceUrl: RASHAN_RATE_SOURCE_URL,
     };
   }
