@@ -128,33 +128,35 @@ export function HomeView({
     : t.unavailable;
 
   const valueByTool: Record<string, string> = {
+    daily_rashan: settings.language === 'ur' ? 'کھولیں' : 'Open',
     gold: goldPriceText,
     petrol: petrolPriceText,
     dollar: dollarPriceText,
     diesel: dieselCardText,
     hajj_zakat: settings.language === 'ur' ? '5 اسلامی کیلکولیٹر' : '5 Calculators',
-    business: formatMoney(summary.cashInHand, currency, settings.hideBalances),
   };
 
   const titleByTool: Record<string, string> = {
+    daily_rashan: settings.language === 'ur' ? 'روزانہ راشن' : 'Daily Rashan',
     gold: t.toolGold,
     petrol: t.toolPetrol,
     dollar: t.toolDollar,
     diesel: t.toolDiesel,
     hajj_zakat: t.toolHajjZakat,
-    business: settings.language === 'ur' ? 'کاروبار حساب' : 'Business Hisab',
   };
 
   const subByTool: Record<string, string> = {
+    daily_rashan: settings.language === 'ur' ? 'روزمرہ راشن' : 'Daily essentials',
     gold: countryCfg.goldKarats.map((k) => `${k}K`).join(' / '),
     petrol: t.toolPetrolSub,
     dollar: `USD / ${dollarTarget} · ${settings.language === 'ur' ? 'تبادلہ' : 'Exchange'}`,
     diesel: t.toolDieselSub,
     hajj_zakat: t.toolHajjZakatSub,
-    business: settings.language === 'ur' ? 'روزانہ حساب و نفع نقصان' : 'Daily Hisab & P&L',
   };
 
-  const toolCards: ToolCardItem[] = MAIN_TOOLS_REGISTRY.map((entry) => ({
+  const toolCards: ToolCardItem[] = MAIN_TOOLS_REGISTRY.filter(
+    (entry) => !entry.pakistanOnly || settings.country === 'PK'
+  ).map((entry) => ({
     id: entry.id,
     title: titleByTool[entry.id] ?? entry.titleEn,
     subtitle: subByTool[entry.id] ?? entry.subtitleEn,

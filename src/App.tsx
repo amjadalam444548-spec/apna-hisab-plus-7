@@ -81,7 +81,11 @@ import { ApnaHisabLogo } from './components/ApnaHisabLogo';
 import { FooterDisclaimer } from './components/FooterDisclaimer';
 import { OnboardingScreens } from './components/onboarding/OnboardingScreens';
 import { hasCompletedOnboarding, markOnboardingCompleted } from './lib/onboarding';
-import { applyRouteSeoMetadata, resolveInitialRouteFromUrl } from './lib/seoRoutes';
+import {
+  applyRouteSeoMetadata,
+  getRoutePath,
+  resolveRouteLocationFromUrl,
+} from './lib/seoRoutes';
 import { HomeView } from './components/HomeView';
 import { HomeHisabView } from './components/home/HomeHisabView';
 import { GoldTool } from './components/tools/GoldTool';
@@ -92,6 +96,7 @@ import { HajjTool } from './components/tools/HajjTool';
 import { HajjZakatTool } from './components/tools/HajjZakatTool';
 import { CurrencyExchangeTool } from './components/tools/CurrencyExchangeTool';
 import { DieselTool } from './components/tools/DieselTool';
+import { DailyRashanTool } from './components/tools/DailyRashanTool';
 import { EducationTool } from './components/tools/EducationTool';
 import { GoalDetailView } from './components/goals/GoalDetailView';
 import { MyMapsView } from './components/maps/MyMapsView';
@@ -113,12 +118,14 @@ interface ModalConfig {
 
 export default function App() {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
-  const [initialUrlRoute] = useState<RouteId | null>(() => resolveInitialRouteFromUrl());
-  const [route, setRoute] = useState<RouteId>(() => initialUrlRoute ?? 'home');
+  const [initialUrlLocation] = useState(() => resolveRouteLocationFromUrl());
+  const [route, setRoute] = useState<RouteId>(() => initialUrlLocation?.route ?? 'home');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(
-    () => !initialUrlRoute && !hasCompletedOnboarding()
+    () => !initialUrlLocation && !hasCompletedOnboarding()
   );
-  const [activeGoalId, setActiveGoalId] = useState<string>('saving_money');
+  const [activeGoalId, setActiveGoalId] = useState<string>(
+    () => initialUrlLocation?.goalId ?? 'saving_money'
+  );
   const [profileSubPage, setProfileSubPage] = useState<ProfileSubPage>('main');
   const [loadingDb, setLoadingDb] = useState(true);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -172,8 +179,35 @@ export default function App() {
 
   // Keep per-route SEO title, meta description, OpenGraph, and dynamic canonical synced
   useEffect(() => {
-    applyRouteSeoMetadata(route);
-  }, [route]);
+    applyRouteSeoMetadata(route, route === 'goal_detail' ? activeGoalId : undefined);
+  }, [route, activeGoalId]);
+
+  // Upgrade legacy `/?tool=...` links to clean standalone URLs on first load
+  useEffect(() => {
+    if (initialUrlLocation?.isLegacyQuery) {
+      const targetPath = getRoutePath(initialUrlLocation.route, initialUrlLocation.goalId);
+      if (window.location.pathname !== targetPath || window.location.search) {
+        window.history.replaceState({}, '', targetPath);
+      }
+    }
+  }, [initialUrlLocation]);
+
+  // Keep React route synced when user presses browser Back/Forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      const matched = resolveRouteLocationFromUrl();
+      if (!matched) {
+        setRoute('home');
+        return;
+      }
+      if (matched.goalId) {
+        setActiveGoalId(matched.goalId);
+      }
+      setRoute(matched.route);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const handleFinishOnboarding = useCallback(() => {
     markOnboardingCompleted();
@@ -427,22 +461,44 @@ export default function App() {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const syncBrowserUrl = useCallback((nextRoute: RouteId, goalId?: string, replace = false) => {
+    if (typeof window === 'undefined') return;
+    const targetPath = getRoutePath(nextRoute, goalId);
+    if (window.location.pathname === targetPath && !window.location.search) return;
+    if (replace) {
+      window.history.replaceState({}, '', targetPath);
+    } else {
+      window.history.pushState({}, '', targetPath);
+    }
+  }, []);
+
   const handleOpenProfileSection = useCallback((section: ProfileSubPage) => {
     setProfileSubPage(section);
     setRoute('profile');
+    syncBrowserUrl('profile');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [syncBrowserUrl]);
 
   const navigate = useCallback((next: RouteId) => {
-    setRoute(next);
+    const resolved: RouteId = next === 'daily_rashan' && settings.country !== 'PK' ? 'home' : next;
+    setRoute(resolved);
+    syncBrowserUrl(resolved);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [settings.country, syncBrowserUrl]);
+
+  useEffect(() => {
+    if (route === 'daily_rashan' && settings.country !== 'PK') {
+      setRoute('home');
+      syncBrowserUrl('home', undefined, true);
+    }
+  }, [route, settings.country, syncBrowserUrl]);
 
   const handleOpenGoal = useCallback((goalId: string) => {
     setActiveGoalId(goalId);
     setRoute('goal_detail');
+    syncBrowserUrl('goal_detail', goalId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [syncBrowserUrl]);
 
   // Transaction CRUD
   const openAddTx = useCallback(
@@ -997,6 +1053,21 @@ export default function App() {
                   onBack={() => navigate('home')}
                   onSaveTx={handleSaveTx}
                   onDeleteTx={requestDeleteTx}
+                />
+              )}
+
+              {route === 'daily_rashan' && settings.country === 'PK' && (
+                <DailyRashanTool
+                  settings={settings}
+                  rates={rates}
+                  onBack={() => navigate('home')}
+                  onToggleLanguage={() =>
+                    updateSettings({
+                      language: settings.language === 'ur' ? 'en' : 'ur',
+                      manualLanguageSelected: true,
+                    })
+                  }
+                  onOpenProfileSection={handleOpenProfileSection}
                 />
               )}
 

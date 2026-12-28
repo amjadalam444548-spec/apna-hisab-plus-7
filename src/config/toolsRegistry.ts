@@ -1,9 +1,9 @@
 import {
-  Briefcase,
   Coins,
   DollarSign,
   Fuel,
   Landmark,
+  ShoppingBasket,
   Truck,
   type LucideIcon,
 } from 'lucide-react';
@@ -17,18 +17,29 @@ export interface ToolRegistryEntry {
   titleUr: string;
   subtitleEn: string;
   subtitleUr: string;
+  pakistanOnly?: boolean;
 }
 
 /**
- * Declarative registry for the six homepage tools:
- * 1. GOLD — Sona
- * 2. PETROL — Petrol
- * 3. DOLLAR — Currency (+ Currency Exchange)
- * 4. DIESEL — High Speed Diesel (HSD) Price Tracker
- * 5. HAJJ WA ZAKAT — Islamic Calculators
- * 6. BUSINESS HISAB — Daily Hisab
+ * Declarative registry for the homepage tools:
+ * 1. DAILY RASHAN — Pakistan only (replaces Business on the Home page)
+ * 2. GOLD — Sona
+ * 3. PETROL — Petrol
+ * 4. DOLLAR — Currency (+ Currency Exchange)
+ * 5. DIESEL — High Speed Diesel (HSD) Price Tracker
+ * 6. HAJJ WA ZAKAT — Islamic Calculators
  */
 export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = [
+  {
+    id: 'daily_rashan',
+    row: 1,
+    icon: ShoppingBasket,
+    titleEn: 'Daily Rashan',
+    titleUr: 'روزانہ راشن',
+    subtitleEn: 'Daily essentials',
+    subtitleUr: 'روزمرہ راشن',
+    pakistanOnly: true,
+  },
   {
     id: 'gold',
     row: 1,
@@ -49,7 +60,7 @@ export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = [
   },
   {
     id: 'dollar',
-    row: 1,
+    row: 2,
     icon: DollarSign,
     titleEn: 'Dollar',
     titleUr: 'ڈالر',
@@ -73,14 +84,5 @@ export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = [
     titleUr: 'حج و زکوٰۃ',
     subtitleEn: 'Zakat, Fitrana, Qurbani',
     subtitleUr: 'زکوٰۃ، فطرانہ، قربانی',
-  },
-  {
-    id: 'business',
-    row: 2,
-    icon: Briefcase,
-    titleEn: 'Business Hisab',
-    titleUr: 'کاروبار حساب',
-    subtitleEn: 'Daily Hisab & P&L',
-    subtitleUr: 'روزانہ حساب و نفع نقصان',
   },
 ];

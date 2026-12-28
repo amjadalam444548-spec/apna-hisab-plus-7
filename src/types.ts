@@ -34,7 +34,8 @@ export type RouteId =
   | 'savings'
   | 'home_hisab'
   | 'goal_detail'
-  | 'my_maps';
+  | 'my_maps'
+  | 'daily_rashan';
 
 export type HomeHisabPeriod = 'all' | 'daily' | 'weekly' | 'monthly';
 
