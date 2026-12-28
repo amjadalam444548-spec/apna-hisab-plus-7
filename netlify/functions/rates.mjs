@@ -109,9 +109,8 @@ export async function handler(event) {
       };
     }
 
-    let data;
     try {
-      data = JSON.parse(rawBody);
+      JSON.parse(rawBody);
     } catch (parseErr) {
       const parseMsg = redactSecret(parseErr instanceof Error ? parseErr.message : String(parseErr), apiKey);
       console.error(`[api/rates] Invalid JSON from upstream | city=${city} | status=${res.status} | error=${parseMsg}`);
@@ -128,15 +127,10 @@ export async function handler(event) {
       };
     }
 
-    const items = Array.isArray(data?.items) ? data.items : [];
     return {
       statusCode: 200,
       headers: JSON_HEADERS,
-      body: JSON.stringify({
-        city: typeof data?.city === 'string' && data.city.trim() ? data.city.trim() : city,
-        date: typeof data?.date === 'string' ? data.date : null,
-        items,
-      }),
+      body: rawBody,
     };
   } catch (err) {
     const errMsg = redactSecret(err instanceof Error ? err.message : String(err), apiKey);
