@@ -23,7 +23,7 @@ import type {
   Transaction,
   TransactionType,
   UserProfile,
-} from './types';
+} from './core/types/types';
 import {
   dbApi,
   DEFAULT_BUSINESS_PROFILE,
@@ -35,26 +35,26 @@ import {
   loadAllData,
   loadSettings,
   saveSettings,
-} from './lib/db';
+} from './services/storage/db';
 import {
   computeLedgerSummary,
   generateId,
   getTodayISO,
   TOLA_TO_GRAMS,
   TROY_OUNCE_TO_GRAMS,
-} from './lib/accounting';
-import { computeBusinessSummary } from './lib/businessAccounting';
+} from './services/calculations/accounting';
+import { computeBusinessSummary } from './services/calculations/businessAccounting';
 import {
   computeCombinedTotalSaved,
   computeSixGoalsTotalSaved,
   computeTotalSavingsEntriesNet,
-} from './lib/savingsAccounting';
-import { getTranslations, isRtlLanguage, LANGUAGE_OPTIONS } from './lib/i18n';
+} from './services/calculations/savingsAccounting';
+import { getTranslations, isRtlLanguage, LANGUAGE_OPTIONS } from './core/config/i18n';
 import {
   detectBrowserLanguage,
   detectCountryByIp,
   getCountryConfig,
-} from './lib/countries';
+} from './core/config/countries';
 import {
   isDifferentCalendarDay,
   loadInitialRatesState,
@@ -62,39 +62,39 @@ import {
   SCHEDULED_REFRESH_INTERVAL_MS,
   shouldAutoRefreshRates,
   shouldCheckDieselRate,
-} from './lib/rates';
-import { ApnaHisabLogo } from './components/ApnaHisabLogo';
-import { FooterDisclaimer } from './components/FooterDisclaimer';
-import { OnboardingScreens } from './components/onboarding/OnboardingScreens';
-import { hasCompletedOnboarding, markOnboardingCompleted } from './lib/onboarding';
+} from './services/rates/rates';
+import { ApnaHisabLogo } from './core/components/ApnaHisabLogo';
+import { FooterDisclaimer } from './core/components/FooterDisclaimer';
+import { OnboardingScreens } from './core/components/onboarding/OnboardingScreens';
+import { hasCompletedOnboarding, markOnboardingCompleted } from './core/config/onboarding';
 import {
   applyRouteSeoMetadata,
   getRoutePath,
   resolveRouteLocationFromUrl,
-} from './lib/seoRoutes';
-import { HomeView } from './components/HomeView';
-import { HomeHisabView } from './components/home/HomeHisabView';
-import { GoldTool } from './components/tools/GoldTool';
-import { PetrolTool } from './components/tools/PetrolTool';
-import { DollarTool } from './components/tools/DollarTool';
-import { BusinessTool } from './components/tools/BusinessTool';
-import { HajjTool } from './components/tools/HajjTool';
-import { HajjZakatTool } from './components/tools/HajjZakatTool';
-import { CurrencyExchangeTool } from './components/tools/CurrencyExchangeTool';
-import { DieselTool } from './components/tools/DieselTool';
-import { DailyRashanTool } from './components/tools/DailyRashanTool';
-import { EducationTool } from './components/tools/EducationTool';
-import { GoalDetailView } from './components/goals/GoalDetailView';
-import { MyMapsView } from './components/maps/MyMapsView';
-import { SavingMoneyView } from './components/savings/SavingMoneyView';
-import { HistoryView } from './components/HistoryView';
-import { GoalsMapView } from './components/GoalsMapView';
-import { InsightsView } from './components/InsightsView';
-import { ProfileView, type BackupFeedback } from './components/ProfileView';
-import { FileFolderMenu } from './components/nav/FileFolderMenu';
-import { FolderDirectoryView } from './components/nav/FolderDirectoryView';
-import { TransactionModal } from './components/TransactionModal';
-import { ConfirmDialog } from './components/ConfirmDialog';
+} from './core/config/seoRoutes';
+import { HomeView } from './features/dashboard/HomeView';
+import { HomeHisabView } from './features/money-management/home/HomeHisabView';
+import { GoldTool } from './features/rates/tools/GoldTool';
+import { PetrolTool } from './features/rates/tools/PetrolTool';
+import { DollarTool } from './features/rates/tools/DollarTool';
+import { BusinessTool } from './features/money-management/business/BusinessTool';
+import { HajjTool } from './features/hajj/HajjTool';
+import { HajjZakatTool } from './features/hajj/HajjZakatTool';
+import { CurrencyExchangeTool } from './features/rates/tools/CurrencyExchangeTool';
+import { DieselTool } from './features/rates/tools/DieselTool';
+import { DailyRashanTool } from './features/rates/tools/DailyRashanTool';
+import { EducationTool } from './features/money-management/savings/EducationTool';
+import { GoalDetailView } from './features/money-management/goals/GoalDetailView';
+import { MyMapsView } from './features/money-management/maps/MyMapsView';
+import { SavingMoneyView } from './features/money-management/savings/SavingMoneyView';
+import { HistoryView } from './features/reports/HistoryView';
+import { GoalsMapView } from './features/money-management/goals/GoalsMapView';
+import { InsightsView } from './features/reports/InsightsView';
+import { ProfileView, type BackupFeedback } from './features/account/ProfileView';
+import { FileFolderMenu } from './core/components/nav/FileFolderMenu';
+import { FolderDirectoryView } from './core/components/nav/FolderDirectoryView';
+import { TransactionModal } from './core/components/TransactionModal';
+import { ConfirmDialog } from './core/components/ConfirmDialog';
 
 interface ModalConfig {
   open: boolean;
