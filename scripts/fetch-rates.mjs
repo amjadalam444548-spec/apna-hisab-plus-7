@@ -846,6 +846,159 @@ function parseAmisCommodityPage(html, sourceUrl, factor = 0.01, minRaw = 200) {
   return { date: pageDate, cityPrices };
 }
 
+// Target Punjab cities whose AMIS city-wise sheet (searchType=1) may lag behind
+// the homepage/searchType=0 default "today" table.
+const AMIS_TARGET_CITY_IDS = {
+  Faisalabad: '2',
+  Rawalpindi: '6',
+  Multan: '7',
+};
+
+const AMIS_SABZI_SLUGS = new Set([
+  'aloo', 'pyaz', 'tamatar', 'adrak', 'lehsan', 'hari-mirch',
+  'phool-gobhi', 'band-gobhi', 'palak', 'baingan', 'kheera', 'gajar',
+  'matar', 'bhindi', 'shimla-mirch', 'mooli', 'lauki', 'lemon',
+]);
+const AMIS_PHAL_SLUGS = new Set([
+  'seb', 'kela', 'amrood', 'anaar', 'angoor', 'papita', 'cheeku',
+  'kharbooza', 'tarbooz', 'aam', 'malta', 'kinnow', 'nashpati', 'khajoor',
+]);
+
+function isoToAmisUsDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return m ? `${m[2]}/${m[3]}/${m[1]}` : null;
+}
+
+function parseAmisCityPage(html, sourceUrl) {
+  const datedMatch = /Dated:\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/i.exec(html);
+  const pageDate = (datedMatch && parseDateToISO(datedMatch[1])) || getTodayPKT();
+  const bestBySlug = {};
+
+  for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => cleanHtmlText(c[1]));
+    if (cells.length < 5) continue;
+    const mName = /^\d+\s+(.+)$/.exec(cells[0]);
+    if (!mName) continue;
+    const cropName = mName[1].trim();
+
+    // Find matching rule + exact pattern priority index so preferred varieties win
+    let matchedRule = null;
+    let priorityIdx = Infinity;
+    for (const rule of AMIS_COMMODITY_RULES) {
+      const idx = rule.patterns.findIndex((re) => re.test(cropName));
+      if (idx !== -1) {
+        matchedRule = rule;
+        priorityIdx = idx;
+        break;
+      }
+    }
+    if (!matchedRule) continue;
+
+    const factor = matchedRule.factor ?? 0.01;
+    const minRaw = matchedRule.minRaw ?? 200;
+    const min = toPosNum(cells[2]);
+    const max = toPosNum(cells[3]);
+    const fqp = toPosNum(cells[4]);
+    const rawVal = fqp ?? (min && max ? (min + max) / 2 : min ?? max);
+    if (rawVal === null || rawVal < minRaw) continue;
+
+    const prev = bestBySlug[matchedRule.slug];
+    if (!prev || priorityIdx < prev.priorityIdx) {
+      bestBySlug[matchedRule.slug] = {
+        priorityIdx,
+        price: Math.round(rawVal * factor * 100) / 100,
+        date: pageDate,
+        sourceUrl,
+      };
+    }
+  }
+
+  const items = {};
+  for (const [slug, v] of Object.entries(bestBySlug)) {
+    items[slug] = { price: v.price, date: v.date, sourceUrl: v.sourceUrl };
+  }
+  return { date: pageDate, items };
+}
+
+async function fetchAmisCitySheetsForTargets(byCity) {
+  const cityStatus = {};
+
+  for (const [city, cityId] of Object.entries(AMIS_TARGET_CITY_IDS)) {
+    const url = `http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=${cityId}`;
+    try {
+      const todayHtml = (
+        await fetchBuffer(url, {
+          maxBytes: MAX_HTML_BYTES,
+          accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          referer: 'http://www.amis.pk/BrowsePrices.aspx?searchType=1',
+          timeoutMs: AMIS_TIMEOUT_MS,
+        })
+      ).toString('utf8');
+
+      let parsed = parseAmisCityPage(todayHtml, url);
+      let todayPublished = Object.keys(parsed.items).length > 0;
+
+      // If AMIS has not published today's sheet for this city yet, step back up to 3 days
+      // via fast ASP.NET date POST (RatesNotAvailable.aspx can take >60s to respond).
+      if (!todayPublished) {
+        const form = new URLSearchParams();
+        for (const hm of todayHtml.matchAll(/<input[^>]*type=["']hidden["'][^>]*name=["']([^"']+)["'][^>]*value=["']([^"']*)["']/gi)) {
+          form.set(hm[1], hm[2]);
+        }
+        const baseDate = new Date(`${parsed.date}T12:00:00Z`);
+        for (let daysBack = 1; daysBack <= 3; daysBack++) {
+          const d = new Date(baseDate.getTime() - daysBack * 86400_000);
+          const candidateIso = d.toISOString().slice(0, 10);
+          const usDate = isoToAmisUsDate(candidateIso);
+          if (!usDate) continue;
+          const postForm = new URLSearchParams(form);
+          postForm.set('ctl00$cphPage$DateTextBox', usDate);
+          postForm.set('ctl00$cphPage$ReminderButton', 'Show prices');
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              ...buildBrowserHeaders(url, 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'),
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: postForm.toString(),
+            signal: AbortSignal.timeout(AMIS_TIMEOUT_MS),
+          });
+          if (res.ok) {
+            const postHtml = await res.text();
+            const postParsed = parseAmisCityPage(postHtml, url);
+            if (Object.keys(postParsed.items).length > 0) {
+              parsed = postParsed;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!byCity[city]) byCity[city] = {};
+      for (const [slug, hit] of Object.entries(parsed.items)) {
+        if (!byCity[city][slug]) {
+          byCity[city][slug] = hit;
+        }
+      }
+
+      const sabziLive = Object.keys(parsed.items).filter((s) => AMIS_SABZI_SLUGS.has(s)).length;
+      const phalLive = Object.keys(parsed.items).filter((s) => AMIS_PHAL_SLUGS.has(s)).length;
+      cityStatus[city] = {
+        url,
+        date: parsed.date,
+        todayPublished,
+        sabzi: sabziLive,
+        phal: phalLive,
+        total: Object.keys(parsed.items).length,
+      };
+    } catch (err) {
+      cityStatus[city] = { url, error: err.message, sabzi: 0, phal: 0, total: 0 };
+    }
+  }
+
+  return cityStatus;
+}
+
 async function runWithConcurrency(items, concurrency, fn) {
   const results = [];
   let idx = 0;
@@ -947,6 +1100,10 @@ async function fetchPunjabAmisRates() {
   populatedCommodities = populatedSlugs;
   const targets = varietiesBySlug;
 
+  // Supplement Faisalabad, Rawalpindi, and Multan via official AMIS city-wise sheets
+  // (searchType=1). Does not touch Lahore, Karachi, or any other city.
+  const targetCityStatus = await fetchAmisCitySheetsForTargets(byCity);
+
   const itemCount = Object.values(byCity).reduce((acc, m) => acc + Object.keys(m).length, 0);
   return {
     homeUrl,
@@ -955,6 +1112,7 @@ async function fetchPunjabAmisRates() {
     fetchedCommodities,
     populatedCommodities,
     totalCityEntries: itemCount,
+    targetCityStatus,
     byCity,
   };
 }
@@ -1301,6 +1459,104 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
 }
 
 /* -------------------------------------------------------------------------- */
+/*  4b. Official KP Agriculture Extension Market Rates — Peshawar Only          */
+/*      Source: https://zarat.kp.gov.pk/districts/view_district/1             */
+/* -------------------------------------------------------------------------- */
+
+const ZARAT_PESHAWAR_RULES = [
+  // Sabzi (18)
+  { slug: 'aloo', patterns: [/^potato\s*\(red\)$/i, /^potato\s*\(white\)$/i, /^potato(?:es)?$/i] },
+  { slug: 'pyaz', patterns: [/^onion$/i] },
+  { slug: 'tamatar', patterns: [/^tomato$/i] },
+  { slug: 'adrak', patterns: [/^ginger/i] },
+  { slug: 'lehsan', patterns: [/^garlic/i] },
+  { slug: 'hari-mirch', patterns: [/^chilli(?:es)?$/i, /^green\s*chilli/i] },
+  { slug: 'phool-gobhi', patterns: [/^cauliflower$/i] },
+  { slug: 'band-gobhi', patterns: [/^cabbage$/i] },
+  { slug: 'palak', patterns: [/^spinach$/i] },
+  { slug: 'baingan', patterns: [/^brinjal$/i] },
+  { slug: 'kheera', patterns: [/^cucumber$/i] },
+  { slug: 'gajar', patterns: [/^carrot$/i] },
+  { slug: 'matar', patterns: [/^peas?$/i] },
+  { slug: 'bhindi', patterns: [/^lady\s*finger/i, /^okra$/i] },
+  { slug: 'shimla-mirch', patterns: [/^capsicum$/i] },
+  { slug: 'mooli', patterns: [/^radd?ish$/i] },
+  { slug: 'lauki', patterns: [/^bottle\s*gourd$/i] },
+  { slug: 'lemon', patterns: [/^lemon$/i] },
+  // Phal (kg fruits only; dozen fruits never guessed from kg)
+  { slug: 'seb', patterns: [/^apple/i] },
+  { slug: 'amrood', patterns: [/^guava$/i] },
+  { slug: 'anaar', patterns: [/^pomegranate/i] },
+  { slug: 'angoor', patterns: [/^grapes/i] },
+  { slug: 'papita', patterns: [/^papaya/i] },
+  { slug: 'cheeku', patterns: [/^ch[ei]+k[ou]+$/i] },
+  { slug: 'kharbooza', patterns: [/^melon$/i, /^musk\s*melon$/i] },
+  { slug: 'tarbooz', patterns: [/^watermelon$/i] },
+  { slug: 'aam', patterns: [/^mango/i] },
+  { slug: 'nashpati', patterns: [/^pear$/i] },
+  { slug: 'khajoor', patterns: [/^dates/i] },
+];
+
+async function fetchPeshawarZaratRates() {
+  const url = 'https://zarat.kp.gov.pk/districts/view_district/1';
+  const html = (
+    await fetchBuffer(url, {
+      maxBytes: MAX_HTML_BYTES,
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      referer: 'https://zarat.kp.gov.pk/',
+    })
+  ).toString('utf8');
+
+  const sectionIdx = html.indexOf('District Market Rates');
+  if (sectionIdx === -1) {
+    throw new Error('District Market Rates table not found');
+  }
+  const sectionHtml = html.slice(sectionIdx, sectionIdx + 8000);
+  const dateMatch = /(\d{1,2}-\d{1,2}-\d{4})/.exec(sectionHtml);
+  const listDate = dateMatch ? parseDateToISO(dateMatch[1]) : null;
+  if (!listDate) {
+    throw new Error('Missing date in Peshawar District Market Rates table');
+  }
+
+  // Enforce 3-day freshness window so stale tables never overwrite newer rates
+  const ageMs = Date.parse(`${getTodayPKT()}T12:00:00Z`) - Date.parse(`${listDate}T12:00:00Z`);
+  if (ageMs > 3 * 86400_000) {
+    return { url, date: listDate, stale: true, bySlug: {} };
+  }
+
+  const bestBySlug = {};
+  for (const m of sectionHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => cleanHtmlText(c[1]));
+    if (cells.length < 4) continue;
+    const itemName = cells[1].trim();
+    const retailNum = toPosNum(cells[2].replace(/Rs\.?/i, '')) ?? toPosNum(cells[3].replace(/Rs\.?/i, ''));
+    if (retailNum === null) continue;
+
+    for (const rule of ZARAT_PESHAWAR_RULES) {
+      const pIdx = rule.patterns.findIndex((re) => re.test(itemName));
+      if (pIdx !== -1) {
+        const prev = bestBySlug[rule.slug];
+        if (!prev || pIdx < prev.priorityIdx) {
+          bestBySlug[rule.slug] = {
+            priorityIdx: pIdx,
+            price: retailNum,
+            date: listDate,
+            sourceUrl: url,
+          };
+        }
+        break;
+      }
+    }
+  }
+
+  const bySlug = {};
+  for (const [slug, v] of Object.entries(bestBySlug)) {
+    bySlug[slug] = { price: v.price, date: v.date, sourceUrl: v.sourceUrl };
+  }
+  return { url, date: listDate, stale: false, bySlug };
+}
+
+/* -------------------------------------------------------------------------- */
 /*  5. Official Hajj Cost & Dates from mora.gov.pk (checked once per week)    */
 /* -------------------------------------------------------------------------- */
 
@@ -1368,13 +1624,14 @@ async function main() {
 
   const report = {};
 
-  const [ograRes, psoRes, pbsRes, amisRes, ckRes, fescoRes] = await Promise.allSettled([
+  const [ograRes, psoRes, pbsRes, amisRes, ckRes, fescoRes, zaratRes] = await Promise.allSettled([
     fetchOgraFuelAndLpg(),
     fetchPsoFuelPrices(),
     fetchPbsSpiXlsx(),
     fetchPunjabAmisRates(),
     fetchCommissionerKarachiLists(data.cities?.Karachi?.sabzi, data.cities?.Karachi?.phal),
     fetchDiscoBijliTariff(),
+    fetchPeshawarZaratRates(),
   ]);
 
   // Report source outcomes
@@ -1397,8 +1654,17 @@ async function main() {
     : `FAILED (${pbsRes.reason?.message || 'unknown error'})`;
 
   const amisData = amisRes.status === 'fulfilled' ? amisRes.value : null;
+  const amisTargetSummary = amisData?.targetCityStatus
+    ? Object.entries(amisData.targetCityStatus)
+        .map(([c, s]) =>
+          s.error
+            ? `${c}:err`
+            : `${c}:${s.sabzi}S/${s.phal}P@${s.date}${s.todayPublished ? '(today)' : '(latest)'}`
+        )
+        .join(', ')
+    : '';
   report.AMIS_Punjab = amisData
-    ? `OK (date ${amisData.date}, ${amisData.populatedCommodities}/${amisData.targetCount} extra commodities with live city rates, ${amisData.totalCityEntries} total city entries)`
+    ? `OK (date ${amisData.date}, ${amisData.populatedCommodities}/${amisData.targetCount} extra commodities with live city rates, ${amisData.totalCityEntries} total city entries${amisTargetSummary ? ` | ${amisTargetSummary}` : ''})`
     : `FAILED (${amisRes.reason?.message || 'unknown error'})`;
 
   const ckData = ckRes.status === 'fulfilled' ? ckRes.value : null;
@@ -1434,6 +1700,13 @@ async function main() {
   report.DISCO_FESCO_Bijli = fescoData
     ? `OK (Rs ${fescoData.price}/kWh — ${fescoData.slab})`
     : `FAILED (${fescoRes.reason?.message || 'unknown error'})`;
+
+  const zaratData = zaratRes.status === 'fulfilled' ? zaratRes.value : null;
+  report.KP_Zarat_Peshawar = zaratData
+    ? zaratData.stale
+      ? `STALE (date ${zaratData.date} > 3 days; skipped)`
+      : `OK (date ${zaratData.date}, ${Object.keys(zaratData.bySlug).length} items)`
+    : `FAILED (${zaratRes.reason?.message || 'unknown error'})`;
 
   // Merge Gas & Bijli (OGRA primary for petrol/diesel; PSO for hi-octane & mitti-ka-tel + petrol/diesel backup; PBS for LPG/CNG/Sui Gas + petrol/diesel backup; FESCO for Bijli)
   const fuelUpdates = {};
@@ -1488,13 +1761,20 @@ async function main() {
     const pbsCity = pbsData?.byCity?.[city] || {};
     const amisCity = amisData?.byCity?.[city] || {};
     const ckCity = city === 'Karachi' && ckData?.bySlug ? ckData.bySlug : {};
+    const zaratCity = city === 'Peshawar' && zaratData?.bySlug ? zaratData.bySlug : {};
 
     for (const section of ['sabzi', 'phal', 'rashan']) {
       const bucket = data.cities[city][section];
       if (!bucket) continue;
       for (const [slug, prevEntry] of Object.entries(bucket)) {
         const ckHit = (section === 'sabzi' || section === 'phal') ? ckCity[slug] : null;
-        const hit = ckHit || pbsCity[slug] || amisCity[slug];
+        const zaratHit = (section === 'sabzi' || section === 'phal') ? zaratCity[slug] : null;
+        const pbsHit = pbsCity[slug];
+        const fresherZaratOrPbs =
+          zaratHit && (!pbsHit || (zaratHit.date && pbsHit.date && zaratHit.date >= pbsHit.date))
+            ? zaratHit
+            : pbsHit;
+        const hit = ckHit || fresherZaratOrPbs || amisCity[slug];
         const nextUnit = DOZEN_UNIT_SLUGS.has(slug) ? 'dozen' : prevEntry?.unit ?? 'kg';
         const unitChanged = prevEntry?.unit && prevEntry.unit !== nextUnit;
         const baseEntry = unitChanged
@@ -1516,7 +1796,7 @@ async function main() {
             hit.date,
             hit.sourceUrl,
             getCategoryRuleKey(slug),
-            ckHit ? 'daily' : pbsCity[slug] ? 'weekly' : 'daily'
+            ckHit || hit === zaratHit ? 'daily' : pbsHit ? 'weekly' : 'daily'
           );
         } else if (OUT_OF_SEASON_PHAL_SLUGS.has(slug) && !(typeof baseEntry.rate === 'number' && baseEntry.rate > 0)) {
           bucket[slug] = { ...baseEntry, outOfSeason: true };
