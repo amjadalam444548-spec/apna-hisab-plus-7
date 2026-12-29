@@ -29,9 +29,15 @@ jobs:
           node-version: '20'
 
       - name: Install OCR dependencies
-        run: npm install --no-audit --no-fund --no-package-lock tesseract.js jpeg-js pngjs
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/ck-ocr-deps
+          printf '{}\n' > /tmp/ck-ocr-deps/package.json
+          npm --prefix /tmp/ck-ocr-deps install --no-audit --no-fund --no-save --legacy-peer-deps tesseract.js jpeg-js pngjs
 
       - name: Fetch official government & market rates
+        env:
+          OCR_DEPS_DIR: /tmp/ck-ocr-deps
         run: node scripts/fetch-rates.mjs
 
       - name: Commit and push updated public/rates.json

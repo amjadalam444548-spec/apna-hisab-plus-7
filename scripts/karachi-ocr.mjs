@@ -8,9 +8,50 @@
  * Column extracted: Bachat Bazaar (بچت بازار بھاؤ), Grade 1 (درجہ اول) where grades exist.
  */
 
-import jpeg from 'jpeg-js';
-import { PNG } from 'pngjs';
-import { createWorker, PSM } from 'tesseract.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+let cachedOcrDeps = null;
+
+/**
+ * Load pure-JS OCR dependencies lazily from an isolated directory (OCR_DEPS_DIR,
+ * e.g. /tmp/ck-ocr-deps in GitHub Actions) or fall back to local node_modules.
+ * Throws a clear error if unavailable so fetch-rates.mjs skips OCR without failing.
+ */
+function loadOcrDeps() {
+  if (cachedOcrDeps) return cachedOcrDeps;
+  const resolvers = [];
+  const extDir = process.env.OCR_DEPS_DIR;
+  if (extDir) {
+    const pkgPath = path.join(extDir, 'package.json');
+    resolvers.push(
+      createRequire(fs.existsSync(pkgPath) ? pkgPath : path.join(extDir, 'index.js'))
+    );
+  }
+  resolvers.push(createRequire(import.meta.url));
+
+  let lastErr = null;
+  for (const req of resolvers) {
+    try {
+      const jpegMod = req('jpeg-js');
+      const pngMod = req('pngjs');
+      const tessMod = req('tesseract.js');
+      cachedOcrDeps = {
+        jpeg: jpegMod.default || jpegMod,
+        PNG: pngMod.PNG,
+        createWorker: tessMod.createWorker,
+        PSM: tessMod.PSM,
+      };
+      return cachedOcrDeps;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw new Error(
+    `OCR packages unavailable (tesseract.js, jpeg-js, pngjs): ${lastErr?.message || 'not installed'}`
+  );
+}
 
 /**
  * Exact template row mapping (0-based data row index below header row)
@@ -196,7 +237,7 @@ export function detectTableGrid(img) {
  * thresholding, upscale 3× with bilinear interpolation, and add clean white padding
  * for optimal single-line digit recognition in Tesseract.
  */
-function renderCellPng(img, x0, y0, x1, y1, threshold = 140, scale = 3) {
+function renderCellPng(PNG, img, x0, y0, x1, y1, threshold = 140, scale = 3) {
   const { width: w, height: h, data } = img;
   // Shrink slightly inward to avoid printed black cell borders
   const padX = Math.max(2, Math.round((x1 - x0) * 0.06));
@@ -290,11 +331,11 @@ export function passesKarachiOcrSafetyCheck(candidate, prevRate) {
  * Read a single cell using Tesseract with a clean primary threshold and, if ambiguous
  * or blank, a darker threshold fallback (helpful when faint watermarks or stamps overlap).
  */
-async function readCellNumber(worker, img, x0, y0, x1, y1) {
+async function readCellNumber(worker, PNG, img, x0, y0, x1, y1) {
   const thresholds = [135, 100, 165];
   let best = null;
   for (const th of thresholds) {
-    const pngBuf = renderCellPng(img, x0, y0, x1, y1, th, 3);
+    const pngBuf = renderCellPng(PNG, img, x0, y0, x1, y1, th, 3);
     if (!pngBuf) continue;
     const { data } = await worker.recognize(pngBuf);
     const val = parseDigits(data?.text);
@@ -324,6 +365,7 @@ async function readCellNumber(worker, img, x0, y0, x1, y1) {
  * }>}
  */
 export async function ocrKarachiSheet(jpegBuffer, kind, prevRatesBySlug = {}) {
+  const { jpeg, PNG, createWorker, PSM } = loadOcrDeps();
   const img = jpeg.decode(jpegBuffer, { useTArray: true });
   const { vLines, rowBands } = detectTableGrid(img);
 
@@ -358,7 +400,7 @@ export async function ocrKarachiSheet(jpegBuffer, kind, prevRatesBySlug = {}) {
       const x1 = pos.side === 'left' ? vLines[2] : vLines[6];
 
       const prevRate = prevRatesBySlug[slug] ?? null;
-      const hit = await readCellNumber(worker, img, x0, band.y0, x1, band.y1);
+      const hit = await readCellNumber(worker, PNG, img, x0, band.y0, x1, band.y1);
       const candidate = hit ? hit.value : null;
       const safety = passesKarachiOcrSafetyCheck(candidate, prevRate);
 
@@ -367,7 +409,7 @@ export async function ocrKarachiSheet(jpegBuffer, kind, prevRatesBySlug = {}) {
         if (hit.conf < 70) {
           const mx0 = pos.side === 'left' ? vLines[2] : vLines[6];
           const mx1 = pos.side === 'left' ? vLines[3] : vLines[7];
-          const mandiHit = await readCellNumber(worker, img, mx0, band.y0, mx1, band.y1);
+          const mandiHit = await readCellNumber(worker, PNG, img, mx0, band.y0, mx1, band.y1);
           if (mandiHit && mandiHit.value > 0) {
             const expectedBazaar = Math.floor(mandiHit.value * 1.15);
             if (Math.abs(candidate - expectedBazaar) > 2) {
