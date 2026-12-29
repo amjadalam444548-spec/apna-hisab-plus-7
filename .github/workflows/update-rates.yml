@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install OCR dependencies
+        run: npm install --no-audit --no-fund --no-package-lock tesseract.js jpeg-js pngjs
+
       - name: Fetch official government & market rates
         run: node scripts/fetch-rates.mjs
 

@@ -23,6 +23,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { ocrKarachiSheet } from './karachi-ocr.mjs';
 
 const RATES_JSON_PATH = path.resolve(process.cwd(), 'public', 'rates.json');
 const FETCH_TIMEOUT_MS = 15000;
@@ -1160,7 +1161,8 @@ function parseCkRowDate(text) {
   return null;
 }
 
-async function fetchCommissionerKarachiLists() {
+async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiPhal = {}) {
+  const forceOcr = process.argv.includes('--force-ck-ocr');
   let liveVeg = null;
   let liveFruit = null;
   let liveFetchError = null;
@@ -1196,26 +1198,103 @@ async function fetchCommissionerKarachiLists() {
     liveFetchError = err.message;
   }
 
-  const vegUrl = CK_VERIFIED_SNAPSHOT.vegUrl;
-  const fruitUrl = CK_VERIFIED_SNAPSHOT.fruitUrl;
+  const prevSabziRates = Object.fromEntries(
+    Object.entries(prevKarachiSabzi).map(([k, v]) => [k, v?.rate ?? null])
+  );
+  const prevPhalRates = Object.fromEntries(
+    Object.entries(prevKarachiPhal).map(([k, v]) => [k, v?.rate ?? null])
+  );
+  const prevVegDate = Object.values(prevKarachiSabzi)
+    .map((v) => v?.date)
+    .filter(Boolean)
+    .sort()
+    .pop() || CK_VERIFIED_SNAPSHOT.date;
+  const prevFruitDate = Object.values(prevKarachiPhal)
+    .map((v) => v?.date)
+    .filter(Boolean)
+    .sort()
+    .pop() || CK_VERIFIED_SNAPSHOT.date;
+
   const bySlug = {};
-  for (const [slug, price] of Object.entries(CK_VERIFIED_SNAPSHOT.sabzi)) {
-    bySlug[slug] = { price, date: CK_VERIFIED_SNAPSHOT.date, sourceUrl: vegUrl };
-  }
-  for (const [slug, price] of Object.entries(CK_VERIFIED_SNAPSHOT.phal)) {
-    bySlug[slug] = { price, date: CK_VERIFIED_SNAPSHOT.date, sourceUrl: fruitUrl };
+  const ocrReport = { veg: null, fruit: null };
+  const isJpg = (url) => /\.jpe?g(?:\?|$)/i.test(url || '');
+
+  // Run OCR automatically when a newer official JPG sheet is published (or --force-ck-ocr)
+  const shouldOcrVeg = Boolean(liveVeg && isJpg(liveVeg.url) && (forceOcr || liveVeg.date > prevVegDate));
+  const shouldOcrFruit = Boolean(liveFruit && isJpg(liveFruit.url) && (forceOcr || liveFruit.date > prevFruitDate));
+
+  if (shouldOcrVeg) {
+    try {
+      const vegBuf = await fetchBuffer(liveVeg.url, {
+        maxBytes: 8 * 1024 * 1024,
+        accept: 'image/jpeg,image/*,*/*;q=0.8',
+        referer: CK_PRICE_LIST_URL,
+      });
+      const res = await ocrKarachiSheet(vegBuf, 'veg', prevSabziRates);
+      for (const [slug, item] of Object.entries(res.accepted)) {
+        bySlug[slug] = { price: item.price, date: liveVeg.date, sourceUrl: liveVeg.url };
+      }
+      ocrReport.veg = {
+        date: liveVeg.date,
+        accepted: Object.keys(res.accepted).length,
+        rejected: res.rejected,
+      };
+    } catch (err) {
+      ocrReport.veg = { error: err.message };
+    }
   }
 
-  const newerVeg = liveVeg && liveVeg.date > CK_VERIFIED_SNAPSHOT.date ? liveVeg : null;
-  const newerFruit = liveFruit && liveFruit.date > CK_VERIFIED_SNAPSHOT.date ? liveFruit : null;
+  if (shouldOcrFruit) {
+    try {
+      const fruitBuf = await fetchBuffer(liveFruit.url, {
+        maxBytes: 8 * 1024 * 1024,
+        accept: 'image/jpeg,image/*,*/*;q=0.8',
+        referer: CK_PRICE_LIST_URL,
+      });
+      const res = await ocrKarachiSheet(fruitBuf, 'fruit', prevPhalRates);
+      for (const [slug, item] of Object.entries(res.accepted)) {
+        bySlug[slug] = { price: item.price, date: liveFruit.date, sourceUrl: liveFruit.url };
+      }
+      ocrReport.fruit = {
+        date: liveFruit.date,
+        accepted: Object.keys(res.accepted).length,
+        rejected: res.rejected,
+      };
+    } catch (err) {
+      ocrReport.fruit = { error: err.message };
+    }
+  }
+
+  // Fallback verified snapshot ONLY for initial bootstrap or when an item has no saved rate yet
+  if (!shouldOcrVeg) {
+    for (const [slug, price] of Object.entries(CK_VERIFIED_SNAPSHOT.sabzi)) {
+      if (!(typeof prevSabziRates[slug] === 'number' && prevSabziRates[slug] > 0)) {
+        bySlug[slug] = {
+          price,
+          date: CK_VERIFIED_SNAPSHOT.date,
+          sourceUrl: CK_VERIFIED_SNAPSHOT.vegUrl,
+        };
+      }
+    }
+  }
+  if (!shouldOcrFruit) {
+    for (const [slug, price] of Object.entries(CK_VERIFIED_SNAPSHOT.phal)) {
+      if (!(typeof prevPhalRates[slug] === 'number' && prevPhalRates[slug] > 0)) {
+        bySlug[slug] = {
+          price,
+          date: CK_VERIFIED_SNAPSHOT.date,
+          sourceUrl: CK_VERIFIED_SNAPSHOT.fruitUrl,
+        };
+      }
+    }
+  }
 
   return {
     portalUrl: CK_PRICE_LIST_URL,
     date: CK_VERIFIED_SNAPSHOT.date,
     liveVeg,
     liveFruit,
-    newerVeg,
-    newerFruit,
+    ocrReport,
     liveFetchError,
     bySlug,
   };
@@ -1294,7 +1373,7 @@ async function main() {
     fetchPsoFuelPrices(),
     fetchPbsSpiXlsx(),
     fetchPunjabAmisRates(),
-    fetchCommissionerKarachiLists(),
+    fetchCommissionerKarachiLists(data.cities?.Karachi?.sabzi, data.cities?.Karachi?.phal),
     fetchDiscoBijliTariff(),
   ]);
 
@@ -1324,12 +1403,29 @@ async function main() {
 
   const ckData = ckRes.status === 'fulfilled' ? ckRes.value : null;
   if (ckData) {
-    const liveNote = ckData.liveFetchError
-      ? `live portal unreachable (${ckData.liveFetchError}); using verified ${ckData.date} snapshot`
-      : ckData.newerVeg || ckData.newerFruit
-        ? `newer scanned sheet detected (veg: ${ckData.liveVeg?.date || 'n/a'}, fruit: ${ckData.liveFruit?.date || 'n/a'}); preserved verified ${ckData.date} rates pending OCR`
-        : `live portal verified (veg: ${ckData.liveVeg?.date || ckData.date}, fruit: ${ckData.liveFruit?.date || ckData.date})`;
-    report.Commissioner_Karachi = `OK (date ${ckData.date}, Bazaar Grade-1, ${liveNote})`;
+    const parts = [];
+    if (ckData.liveFetchError) {
+      parts.push(`live portal unreachable (${ckData.liveFetchError}); preserved verified rates`);
+    } else {
+      parts.push(`portal veg: ${ckData.liveVeg?.date || 'n/a'}, fruit: ${ckData.liveFruit?.date || 'n/a'}`);
+    }
+    if (ckData.ocrReport?.veg) {
+      const v = ckData.ocrReport.veg;
+      parts.push(
+        v.error
+          ? `veg OCR FAILED (${v.error})`
+          : `veg OCR ${v.accepted}/18 accepted${v.rejected.length ? ` (rejected: ${v.rejected.map((r) => r.slug).join(', ')})` : ''}`
+      );
+    }
+    if (ckData.ocrReport?.fruit) {
+      const f = ckData.ocrReport.fruit;
+      parts.push(
+        f.error
+          ? `fruit OCR FAILED (${f.error})`
+          : `fruit OCR ${f.accepted}/14 accepted${f.rejected.length ? ` (rejected: ${f.rejected.map((r) => r.slug).join(', ')})` : ''}`
+      );
+    }
+    report.Commissioner_Karachi = `OK (Bazaar Grade-1, ${parts.join(' | ')})`;
   } else {
     report.Commissioner_Karachi = `FAILED (${ckRes.reason?.message || 'unknown error'})`;
   }

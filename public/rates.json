@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T02:04:06.102Z",
+  "updatedAt": "2026-12-29T02:26:05.524Z",
   "updatedDatePKT": "2026-12-29",
   "nearestCityMap": {
     "Gujranwala": "Lahore",
@@ -1746,14 +1746,14 @@
           "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
-          "rate": null,
+          "rate": 363,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/"
         },
         "lehsan": {
           "rate": 506.72,
@@ -1766,84 +1766,84 @@
           "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
-          "rate": null,
+          "rate": 118.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/"
         },
         "phool-gobhi": {
-          "rate": null,
+          "rate": 61.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=34"
         },
         "band-gobhi": {
-          "rate": null,
+          "rate": 70.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=64"
         },
         "palak": {
-          "rate": null,
+          "rate": 34,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=27"
         },
         "baingan": {
-          "rate": null,
+          "rate": 61.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=28"
         },
         "kheera": {
-          "rate": null,
+          "rate": 70.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=74"
         },
         "gajar": {
-          "rate": null,
+          "rate": 57,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=38"
         },
         "matar": {
-          "rate": null,
+          "rate": 150,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=35"
         },
         "bhindi": {
           "rate": null,
@@ -1856,56 +1856,56 @@
           "sourceUrl": null
         },
         "shimla-mirch": {
-          "rate": null,
+          "rate": 159.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=85"
         },
         "mooli": {
-          "rate": null,
+          "rate": 25,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=37"
         },
         "lauki": {
-          "rate": null,
+          "rate": 122.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=102"
         },
         "lemon": {
-          "rate": null,
+          "rate": 52.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=87"
         }
       },
       "phal": {
         "seb": {
-          "rate": null,
+          "rate": 229.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=41"
         },
         "kela": {
           "rate": 193.21,
@@ -1918,44 +1918,44 @@
           "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
-          "rate": null,
+          "rate": 166,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=43"
         },
         "anaar": {
-          "rate": null,
+          "rate": 848,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=46"
         },
         "angoor": {
-          "rate": null,
+          "rate": 248,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=96"
         },
         "papita": {
-          "rate": null,
+          "rate": 248,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
-          "outOfSeason": true,
-          "sourceUrl": null
+          "outOfSeason": false,
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=124"
         },
         "cheeku": {
           "rate": null,
@@ -1998,44 +1998,44 @@
           "sourceUrl": null
         },
         "malta": {
-          "rate": null,
+          "rate": 111.36,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=44"
         },
         "kinnow": {
-          "rate": null,
+          "rate": 265.92,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=45"
         },
         "nashpati": {
-          "rate": null,
+          "rate": 357,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=98"
         },
         "khajoor": {
-          "rate": null,
+          "rate": 295.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=81"
         }
       },
       "rashan": {
@@ -2140,14 +2140,14 @@
           "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
-          "rate": null,
+          "rate": 230,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "weekly",
+          "date": "2026-12-29",
+          "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=99"
         },
         "doodh": {
           "rate": 244.34,
