@@ -1,22 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import {
-  BarChart3,
-  Briefcase,
-  CircleDollarSign,
-  Coins,
-  Compass,
-  DollarSign,
-  Fuel,
-  GraduationCap,
-  History,
-  Home,
-  Landmark,
-  PiggyBank,
-  Plus,
-  Truck,
-  User,
-} from 'lucide-react';
+import { Menu } from 'lucide-react';
 import type {
   AppSettings,
   BusinessEntry,
@@ -104,7 +88,9 @@ import { SavingMoneyView } from './components/savings/SavingMoneyView';
 import { HistoryView } from './components/HistoryView';
 import { GoalsMapView } from './components/GoalsMapView';
 import { InsightsView } from './components/InsightsView';
-import { ProfileView, type BackupFeedback } from './components/ProfileView';
+import type { BackupFeedback } from './components/ProfileView';
+import { FileFolderMenu } from './components/nav/FileFolderMenu';
+import { FolderDirectoryView } from './components/nav/FolderDirectoryView';
 import { TransactionModal } from './components/TransactionModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 
@@ -127,6 +113,8 @@ export default function App() {
     () => initialUrlLocation?.goalId ?? 'saving_money'
   );
   const [profileSubPage, setProfileSubPage] = useState<ProfileSubPage>('main');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [focusProfileToken, setFocusProfileToken] = useState(0);
   const [loadingDb, setLoadingDb] = useState(true);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [goals, setGoals] = useState<SavingsGoal[]>(DEFAULT_GOALS);
@@ -322,30 +310,22 @@ export default function App() {
       });
     }
 
-    if (updated.goldSpotUsdPerOz && !updated.goldSpotUsdPerOz.isManual && !updated.goldSpotUsdPerOz.isStale && updated.goldSpotUsdPerOz.value > 0) {
-      const usdPerGram = updated.goldSpotUsdPerOz.value / TROY_OUNCE_TO_GRAMS;
+    if (
+      updated.goldSarafa24kPkrPerTola &&
+      !updated.goldSarafa24kPkrPerTola.isManual &&
+      !updated.goldSarafa24kPkrPerTola.isStale &&
+      updated.goldSarafa24kPkrPerTola.value > 0
+    ) {
+      const goldDate = updated.goldSarafa24kPkrPerTola.sourceUpdatedAt?.slice(0, 10) || today;
       snapshots.push({
-        id: `gold_usd_gram:${today}`,
-        asset: 'gold_usd_gram',
-        date: today,
-        price: Number(usdPerGram.toFixed(4)),
-        sourceName: updated.goldSpotUsdPerOz.sourceName,
-        fetchedAt: updated.goldSpotUsdPerOz.fetchedAt || now,
+        id: `gold_pkr_tola:${goldDate}`,
+        asset: 'gold_pkr_tola',
+        date: goldDate,
+        price: Number(updated.goldSarafa24kPkrPerTola.value.toFixed(2)),
+        sourceName: updated.goldSarafa24kPkrPerTola.sourceName,
+        fetchedAt: updated.goldSarafa24kPkrPerTola.fetchedAt || now,
         isLive: true,
       });
-
-      if (updated.usdToPkr && !updated.usdToPkr.isManual && !updated.usdToPkr.isStale && updated.usdToPkr.value > 0) {
-        const pkrPerTola = usdPerGram * updated.usdToPkr.value * TOLA_TO_GRAMS;
-        snapshots.push({
-          id: `gold_pkr_tola:${today}`,
-          asset: 'gold_pkr_tola',
-          date: today,
-          price: Number(pkrPerTola.toFixed(2)),
-          sourceName: `${updated.goldSpotUsdPerOz.sourceName} × FX`,
-          fetchedAt: Math.max(updated.goldSpotUsdPerOz.fetchedAt || now, updated.usdToPkr.fetchedAt || now),
-          isLive: true,
-        });
-      }
     }
 
     if (updated.petrolPkr && !updated.petrolPkr.isManual && !updated.petrolPkr.isStale && updated.petrolPkr.value > 0) {
@@ -366,7 +346,6 @@ export default function App() {
       !updated.dieselPkr.isManual &&
       !updated.dieselPkr.isStale &&
       updated.dieselPkr.value > 0 &&
-      updated.dieselCheck?.mirrorMatched &&
       updated.dieselPkr.sourceUpdatedAt &&
       /^\d{4}-\d{2}-\d{2}$/.test(updated.dieselPkr.sourceUpdatedAt.slice(0, 10))
     ) {
@@ -404,7 +383,7 @@ export default function App() {
       const cached = loadInitialRatesState();
       const anyNewDay =
         isDifferentCalendarDay(cached.usdToPkr?.fetchedAt ?? 0) ||
-        isDifferentCalendarDay(cached.goldSpotUsdPerOz?.fetchedAt ?? 0) ||
+        isDifferentCalendarDay(cached.goldSarafa24kPkrPerTola?.fetchedAt ?? 0) ||
         isDifferentCalendarDay(cached.petrolPkr?.fetchedAt ?? 0) ||
         shouldCheckDieselRate(cached.dieselCheck, Boolean(cached.dieselPkr));
       if (anyNewDay || shouldAutoRefreshRates()) {
@@ -472,12 +451,10 @@ export default function App() {
     }
   }, []);
 
-  const handleOpenProfileSection = useCallback((section: ProfileSubPage) => {
-    setProfileSubPage(section);
-    setRoute('profile');
-    syncBrowserUrl('profile');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [syncBrowserUrl]);
+  const openMenu = useCallback(() => {
+    setProfileSubPage('main');
+    setMenuOpen(true);
+  }, []);
 
   const navigate = useCallback((next: RouteId) => {
     const resolved: RouteId = next === 'daily_rashan' && settings.country !== 'PK' ? 'home' : next;
@@ -490,6 +467,12 @@ export default function App() {
     if (route === 'daily_rashan' && settings.country !== 'PK') {
       setRoute('home');
       syncBrowserUrl('home', undefined, true);
+    } else if (route === 'profile') {
+      setRoute('home');
+      syncBrowserUrl('home', undefined, true);
+      setProfileSubPage('main');
+      setMenuOpen(true);
+      setFocusProfileToken((n) => n + 1);
     }
   }, [route, settings.country, syncBrowserUrl]);
 
@@ -967,49 +950,12 @@ export default function App() {
     });
   }, [navigate, settings.language, showToast]);
 
-  // Bottom Mobile Nav items (exact 4 items matching Android app)
-  const mobileNavItems: { id: RouteId; label: string; icon: typeof Home }[] = [
-    { id: 'home', label: t.navHome, icon: Home },
-    { id: 'map', label: t.navMap, icon: Compass },
-    { id: 'business', label: t.navBusiness, icon: Briefcase },
-    { id: 'insights', label: t.navInsights, icon: BarChart3 },
-  ];
-
-  const desktopPrimaryNav: { id: RouteId; label: string; icon: typeof Home }[] = [
-    { id: 'home', label: t.navHome, icon: Home },
-    { id: 'map', label: t.navMap, icon: Compass },
-    { id: 'business', label: t.navBusiness, icon: Briefcase },
-    { id: 'insights', label: t.navInsights, icon: BarChart3 },
-    { id: 'history', label: t.navHistory, icon: History },
-    { id: 'profile', label: t.navProfile, icon: User },
-  ];
-
-  const desktopToolNav: { id: RouteId; label: string; icon: typeof Coins }[] = [
-    { id: 'home_hisab', label: settings.language === 'ur' ? 'گھر کا حساب' : 'Home Hisab', icon: Home },
-    { id: 'savings', label: settings.language === 'ur' ? 'بچت رقم' : 'Saving Money', icon: PiggyBank },
-    { id: 'gold', label: t.toolGold, icon: Coins },
-    { id: 'petrol', label: t.toolPetrol, icon: Fuel },
-    { id: 'dollar', label: t.toolDollar, icon: DollarSign },
-    { id: 'currency_exchange', label: t.toolCurrencyExchange, icon: CircleDollarSign },
-    { id: 'diesel', label: t.toolDiesel, icon: Truck },
-    { id: 'hajj_zakat', label: t.toolHajjZakat, icon: Landmark },
-    { id: 'hajj', label: t.toolHajj, icon: Landmark },
-    { id: 'education', label: t.toolEducation, icon: GraduationCap },
-  ];
-
-  const isBottomTabActive = (id: RouteId) => {
-    if (route === id) return true;
-    if (id === 'home' && (route === 'home_hisab' || route === 'my_maps')) return true;
-    if (id === 'map' && route === 'goal_detail') return true;
-    return false;
-  };
-
   return (
     <div className="min-h-screen bg-[#F5F5F5] text-[#171717] w-full overflow-x-hidden">
       {/* Centered 430px Mobile-App Screen Container */}
       <div className="app-shell-430 flex flex-col">
         {/* Main Content Area */}
-        <main className="flex-1 min-w-0 px-3 pt-0 pb-24">
+        <main className="flex-1 min-w-0 px-3 pt-0 pb-8">
           <div className="w-full">
           {loadingDb ? (
             <div className="py-24 text-center">
@@ -1018,6 +964,33 @@ export default function App() {
             </div>
           ) : (
             <>
+              {route !== 'home' && route !== 'daily_rashan' && (
+                <header className="bg-[#1E7A4C] text-white -mx-3 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+                  <a
+                    href={getRoutePath('home')}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      navigate('home');
+                    }}
+                    className="flex items-center gap-2 min-w-0"
+                  >
+                    <ApnaHisabLogo size={28} inverted />
+                    <span className="text-[13px] font-bold tracking-tight text-white truncate">
+                      Apna Hisab Plus
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={openMenu}
+                    aria-label={settings.language === 'ur' ? 'مینو' : 'Menu'}
+                    className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    <Menu className="w-4 h-4" />
+                  </button>
+                </header>
+              )}
+
               {route === 'home' && (
                 <HomeView
                   settings={settings}
@@ -1028,7 +1001,7 @@ export default function App() {
                   sixGoalsTotalSaved={totalSavedWithBusinessProfit}
                   rates={rates}
                   onNavigate={navigate}
-                  onOpenProfileSection={handleOpenProfileSection}
+                  onOpenMenu={openMenu}
                   onToggleHideBalances={() =>
                     updateSettings({ hideBalances: !settings.hideBalances })
                   }
@@ -1039,6 +1012,16 @@ export default function App() {
                       manualLanguageSelected: true,
                     })
                   }
+                />
+              )}
+
+              {(route === 'rates_folder' ||
+                route === 'hajj_umrah_folder' ||
+                route === 'saving_folder') && (
+                <FolderDirectoryView
+                  route={route}
+                  settings={settings}
+                  onNavigate={navigate}
                 />
               )}
 
@@ -1060,6 +1043,7 @@ export default function App() {
                 <DailyRashanTool
                   settings={settings}
                   rates={rates}
+                  onRefreshRates={handleRefreshRates}
                   onBack={() => navigate('home')}
                   onToggleLanguage={() =>
                     updateSettings({
@@ -1067,7 +1051,7 @@ export default function App() {
                       manualLanguageSelected: true,
                     })
                   }
-                  onOpenProfileSection={handleOpenProfileSection}
+                  onOpenMenu={openMenu}
                 />
               )}
 
@@ -1291,82 +1275,18 @@ export default function App() {
                 </div>
               )}
 
-              {route === 'profile' && (
-                <div className="pt-4 lg:pt-0">
-                  <ProfileView
-                    settings={settings}
-                    profile={profile}
-                    businessProfile={businessProfile}
-                    summary={summary}
-                    rates={rates}
-                    initialSubPage={profileSubPage}
-                    backupFeedback={backupFeedback}
-                    storageBytes={getLocalStorageUsageBytes()}
-                    onBack={() => {
-                      setProfileSubPage('main');
-                      navigate('home');
-                    }}
-                    onSaveProfile={handleSaveProfile}
-                    onUpdateSettings={updateSettings}
-                    onExportBackup={handleExportBackup}
-                    onImportBackup={handleImportBackup}
-                    onRequestWipeData={handleRequestWipe}
-                    onReplayOnboarding={handleReplayOnboarding}
-                  />
-                </div>
-              )}
               <FooterDisclaimer lang={settings.language} />
             </>
           )}
         </div>
       </main>
-
-      {/* Fixed Bottom Navigation (4 tabs: Home | Goals | Business | Insights — centered at 430px) */}
-      <nav
-        aria-label="Primary navigation"
-        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-white border-t border-[#E5E7EB] pb-safe"
-      >
-        <div className="grid grid-cols-4 h-16 items-center">
-          {mobileNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = isBottomTabActive(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigate(item.id)}
-                className="relative flex flex-col items-center justify-center min-h-[48px] transition-colors cursor-pointer"
-                aria-current={active ? 'page' : undefined}
-              >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 w-10 h-0.5 rounded-full bg-[#FF7A00]"
-                  />
-                )}
-                <Icon
-                  className={`w-5 h-5 ${active ? 'text-[#FF7A00]' : 'text-[#1E7A4C]'}`}
-                  strokeWidth={active ? 2.4 : 1.9}
-                />
-                <span
-                  className={`text-[11px] mt-1 ${
-                    active ? 'font-bold text-[#FF7A00]' : 'font-medium text-[#6B7280]'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
       </div>
 
       {/* Toast Notification */}
       {toast && (
         <div
           role="status"
-          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1E7A4C] text-white text-xs font-semibold shadow-lg whitespace-nowrap"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1E7A4C] text-white text-xs font-semibold shadow-lg whitespace-nowrap"
         >
           {toast}
         </div>
@@ -1394,6 +1314,32 @@ export default function App() {
         cancelLabel={t.cancel}
         onConfirm={confirmState.onConfirm}
         onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
+
+      {/* Three-Line File-Folder Navigation Drawer (Dashboard + Folders + Full Profile & Settings below) */}
+      <FileFolderMenu
+        open={menuOpen}
+        activeRoute={route}
+        settings={settings}
+        profile={profile}
+        businessProfile={businessProfile}
+        summary={summary}
+        rates={rates}
+        profileSubPage={profileSubPage}
+        focusProfileToken={focusProfileToken}
+        backupFeedback={backupFeedback}
+        storageBytes={getLocalStorageUsageBytes()}
+        onClose={() => setMenuOpen(false)}
+        onNavigate={navigate}
+        onSaveProfile={handleSaveProfile}
+        onUpdateSettings={updateSettings}
+        onExportBackup={handleExportBackup}
+        onImportBackup={handleImportBackup}
+        onRequestWipeData={handleRequestWipe}
+        onReplayOnboarding={() => {
+          setMenuOpen(false);
+          handleReplayOnboarding();
+        }}
       />
 
       {/* Five-Screen First-Visit Introduction (Always English, Replayable from Profile & Settings) */}

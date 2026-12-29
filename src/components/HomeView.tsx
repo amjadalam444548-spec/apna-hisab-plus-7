@@ -1,7 +1,6 @@
 import { Coins, DollarSign, Fuel, Info } from 'lucide-react';
 import type {
   AppSettings,
-  ProfileSubPage,
   RatesState,
   RouteId,
   UserProfile,
@@ -14,7 +13,7 @@ import {
 } from '../lib/countries';
 import {
   formatMoney,
-  TROY_OUNCE_TO_GRAMS,
+  TOLA_TO_GRAMS,
   type LedgerSummary,
 } from '../lib/accounting';
 import type { BusinessSummary } from '../lib/businessAccounting';
@@ -33,7 +32,7 @@ interface HomeViewProps {
   sixGoalsTotalSaved: number;
   rates: RatesState;
   onNavigate: (route: RouteId) => void;
-  onOpenProfileSection: (section: ProfileSubPage) => void;
+  onOpenMenu: () => void;
   onToggleHideBalances: () => void;
   onRefreshRates: () => void;
   onToggleLanguage: () => void;
@@ -41,11 +40,10 @@ interface HomeViewProps {
 
 export function HomeView({
   settings,
-  profile,
   summary,
   rates,
   onNavigate,
-  onOpenProfileSection,
+  onOpenMenu,
   onToggleHideBalances,
   onRefreshRates,
   onToggleLanguage,
@@ -67,28 +65,32 @@ export function HomeView({
       ? t.unavailable
       : t.noLocalFuelApi;
 
-  // 2. Gold (Spot XAU/USD × USD/local currency × country default weight unit)
+  // 2. Gold (Official announced APGJSA 24K per tola rate — never calculated from world spot price)
   const heroGoldUnit = countryCfg.defaultGoldUnit;
   const heroGoldGrams = getAllGoldUnitGrams(heroGoldUnit);
   const goldSubLabel = `${currency} / ${getGoldUnitLabel(heroGoldUnit, settings.language)}`;
   let goldPriceText = t.unavailable;
   let goldTimeText = t.unavailable;
 
-  if (rates.goldSpotUsdPerOz && fxToCurrency > 0) {
-    const perGram = (rates.goldSpotUsdPerOz.value / TROY_OUNCE_TO_GRAMS) * fxToCurrency;
+  const sarafa24 = rates.goldSarafa24kPkrPerTola;
+  if (currency === 'PKR' && sarafa24 && sarafa24.value > 0) {
+    const perGram = sarafa24.value / TOLA_TO_GRAMS;
     goldPriceText = formatMoney(perGram * heroGoldGrams, currency);
-    const stale = Boolean(rates.goldSpotUsdPerOz.isStale || (currency !== 'USD' && rates.fxMeta?.isStale));
-    goldTimeText = `${formatRelativeTime(rates.goldSpotUsdPerOz.fetchedAt, settings.language)}${stale ? ' · Cached' : ' · Spot'}`;
+    goldTimeText = sarafa24.sourceUpdatedAt
+      ? `${sarafa24.sourceUpdatedAt} · Sarafa`
+      : `${formatRelativeTime(sarafa24.fetchedAt, settings.language)} · Sarafa`;
   }
 
-  // 3. Dollar (USD → selected currency; if USD selected, show USD → PKR)
+  // 3. Dollar (State Bank of Pakistan USD/PKR)
   const dollarTarget = currency === 'USD' ? 'PKR' : currency;
   const dollarFx = getUsdToCurrencyRate(rates, dollarTarget);
   const dollarMeta = rates.fxMeta ?? rates.usdToPkr;
   const dollarPriceText =
     dollarFx > 0 ? `${dollarTarget} ${dollarFx.toFixed(dollarFx >= 100 ? 2 : 4)}` : t.unavailable;
   const dollarTimeText = dollarMeta
-    ? `${formatRelativeTime(dollarMeta.fetchedAt, settings.language)}${dollarMeta.isStale ? ' · Cached' : ' · Mid-Mkt'}`
+    ? dollarMeta.sourceUpdatedAt
+      ? `${dollarMeta.sourceUpdatedAt} · SBP`
+      : `${formatRelativeTime(dollarMeta.fetchedAt, settings.language)} · SBP`
     : t.unavailable;
 
   const rateCards: RateCardItem[] = [
@@ -121,7 +123,7 @@ export function HomeView({
     },
   ];
 
-  // Live/temporary readout values for the 6 Home tools (no Goals savings progress bars here)
+  // Live readout values for the Home tools
   const dieselEntry = countryCfg.hasLiveFuelApi ? rates.dieselPkr : null;
   const dieselCardText = dieselEntry
     ? `PKR ${Number.isInteger(dieselEntry.value) ? dieselEntry.value.toLocaleString('en-PK') : dieselEntry.value.toFixed(2)}`
@@ -165,17 +167,9 @@ export function HomeView({
     onClick: () => onNavigate(entry.id),
   }));
 
-  const hasStaleOrError =
-    Boolean(rates.error) ||
-    Boolean(rates.fxMeta?.isStale) ||
-    Boolean(rates.goldSpotUsdPerOz?.isStale) ||
-    Boolean(countryCfg.hasLiveFuelApi && (rates.petrolPkr?.isStale || rates.dieselPkr?.isStale || rates.dieselCheck?.discrepancy));
-
-  const noticeText = hasStaleOrError
-    ? t.cachedStaleWarning
-    : `${countryCfg.flag} ${countryCfg.nameEn} · FX: Mid-Market · Gold: Intl. Spot Ref. · ${
-        countryCfg.hasLiveFuelApi ? 'Fuel: OGRA Mirrors' : t.noLocalFuelApi
-      }`;
+  const noticeText = `${countryCfg.flag} ${countryCfg.nameEn} · SBP · APGJSA Sarafa · ${
+    countryCfg.hasLiveFuelApi ? 'OGRA' : t.noLocalFuelApi
+  }`;
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
@@ -183,13 +177,7 @@ export function HomeView({
         brandName="Apna Hisab Plus"
         locationLabel={`${countryCfg.flag} ${settings.city} · ${countryCfg.nameEn}`}
         languageToggleLabel={settings.language.toUpperCase()}
-        profileLabel={t.navProfile}
-        profileAvatarUrl={profile.avatarDataUrl}
-        profileName={profile.name}
-        profileTitle={t.profileTitle}
-        aboutLabel={t.aboutUs}
-        privacyLabel={t.privacyPolicy}
-        contactLabel={t.contactUs}
+        menuLabel={settings.language === 'ur' ? 'مینو' : 'Menu'}
         balanceLabel={t.availableBalance}
         balanceValue={formatMoney(summary.availableBalance, currency, settings.hideBalances)}
         hideBalances={settings.hideBalances}
@@ -205,7 +193,7 @@ export function HomeView({
         onToggleHideBalances={onToggleHideBalances}
         onGoHome={() => onNavigate('home_hisab')}
         onRefreshRates={onRefreshRates}
-        onOpenProfileSection={onOpenProfileSection}
+        onOpenMenu={onOpenMenu}
       />
 
       <ToolCardGrid

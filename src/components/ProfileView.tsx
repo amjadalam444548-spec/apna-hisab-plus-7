@@ -55,6 +55,7 @@ interface ProfileViewProps {
   initialSubPage?: ProfileSubPage;
   backupFeedback?: BackupFeedback | null;
   storageBytes: number;
+  embedded?: boolean;
   onBack: () => void;
   onSaveProfile: (profile: UserProfile) => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
@@ -75,6 +76,7 @@ export function ProfileView({
   initialSubPage = 'main',
   backupFeedback,
   storageBytes,
+  embedded = false,
   onBack,
   onSaveProfile,
   onUpdateSettings,
@@ -260,19 +262,13 @@ export function ProfileView({
               </p>
               <ul className="list-disc ps-5 space-y-1.5 text-xs text-[#777777]">
                 <li>
-                  <strong>ExchangeRate-API (open.er-api.com):</strong> Fetches live USD-based currency exchange rates. Optional (cached locally). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                  <strong>OGRA (ogra.org.pk):</strong> Official Pakistan Petrol (MS) and High Speed Diesel (HSD) notification rates and PDF links, checked automatically every 30 minutes on the server and cached locally. Financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>jsDelivr CDN Currency &amp; Metals Feed (cdn.jsdelivr.net / @fawazahmed0/currency-api):</strong> Fallback live exchange rates and up to 30 days of historical currency and XAU gold spot rates. Optional (cached locally). Transmits IP/user-agent and requested date/asset path. Financial records sent: <strong>No</strong>.
+                  <strong>State Bank of Pakistan (sbp.org.pk):</strong> Official Mark-to-Market USD/PKR exchange rate reference, checked automatically every 30 minutes on the server and cached locally. Financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>Gold-API (api.gold-api.com):</strong> Fetches live international gold spot reference prices (XAU/USD). Optional (cached locally). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>OilPrices.pk (oilprices.pk):</strong> Third-party mirror serving parsed OGRA notification data for Pakistan Petrol and High Speed Diesel (HSD) rates and history (NOT a direct government API; cached locally, diesel checked every 24 hours). Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>Pakistan Fuel Prices Dataset Mirror (raw.githubusercontent.com/quantanow/pakistan-fuel-prices):</strong> Public third-party JSON mirror used to cross-check High Speed Diesel (HSD) rates and serve as a fallback for Pakistan fuel prices (with links to original OGRA notification PDFs on ogra.org.pk). Optional. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
+                  <strong>All Pakistan Gems and Jewellers Sarafa Association (APGJSA):</strong> Announced daily 24K and 22K gold rates per tola, checked automatically every 30 minutes on the server and cached locally (never calculated from world spot prices). Financial records sent: <strong>No</strong>.
                 </li>
                 <li>
                   <strong>ipwho.is &amp; GeoJS (ipwho.is, get.geojs.io):</strong> First-visit approximate IP-based country detection (no GPS). Optional; skipped once detected or manually set. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
@@ -396,20 +392,22 @@ export function ProfileView({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer"
-          aria-label={t.back}
-        >
-          <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-        </button>
-        <div>
-          <h1 className="text-xl font-bold text-[#171717]">{t.profileTitle}</h1>
-          <p className="text-xs text-[#777777]">{t.myProfile}</p>
+      {!embedded && (
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer"
+            aria-label={t.back}
+          >
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <div>
+            <h1 className="text-xl font-bold text-[#171717]">{t.profileTitle}</h1>
+            <p className="text-xs text-[#777777]">{t.myProfile}</p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* No Login — Local-Only Privacy Status Card */}
       <div className="card-surface p-4 sm:p-5 space-y-2.5">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Calculator,
@@ -9,8 +9,9 @@ import {
   Users,
 } from 'lucide-react';
 import type { AppSettings, RatesState, RouteId } from '../../types';
-import { formatMoney, TROY_OUNCE_TO_GRAMS } from '../../lib/accounting';
+import { formatMoney, TOLA_TO_GRAMS } from '../../lib/accounting';
 import { formatRelativeTime, getUsdToCurrencyRate } from '../../lib/rates';
+import { getCachedRatesJson, loadRatesJson, type HajjRatesInfo, type UmrahRatesInfo } from '../../lib/ratesJson';
 import {
   calculateFitrana,
   calculateQurbani,
@@ -53,18 +54,41 @@ export function HajjZakatTool({
   const sarToPkr = liveSarToPkr > 0 ? liveSarToPkr : INITIAL_HAJJ_UMRAH_REFS.sarToPkrRef;
   const sarIsLive = liveSarToPkr > 0 && !rates.fxMeta?.isStale;
 
-  // Live Gold Nisab estimate when gold spot + USD/PKR are available
-  const spotGoldPkrPerGram =
-    rates.goldSpotUsdPerOz && usdToPkr > 0
-      ? (rates.goldSpotUsdPerOz.value / TROY_OUNCE_TO_GRAMS) * usdToPkr
-      : 0;
-  const goldNisabEstPkr = spotGoldPkrPerGram > 0 ? Math.round(spotGoldPkrPerGram * GOLD_NISAB_GRAMS) : 0;
+  // Latest Gold Nisab automatically computed from official 24K Gold API rate per tola
+  const gold24kPerTola = rates.goldSarafa24kPkrPerTola?.value ?? 0;
+  const goldPkrPerGram = gold24kPerTola > 0 ? gold24kPerTola / TOLA_TO_GRAMS : 0;
+  const goldNisabEstPkr = goldPkrPerGram > 0 ? Math.round(goldPkrPerGram * GOLD_NISAB_GRAMS) : 0;
 
-  // 1. Hajj & Umrah editable reference packages
-  const [hajjGov, setHajjGov] = useState(String(INITIAL_HAJJ_UMRAH_REFS.hajjGovPkr));
+  // 1. Hajj & Umrah packages loaded from public/rates.json
+  const cachedJson = getCachedRatesJson();
+  const [hajjInfo, setHajjInfo] = useState<HajjRatesInfo | null>(() => cachedJson?.hajj ?? null);
+  const [umrahInfo, setUmrahInfo] = useState<UmrahRatesInfo | null>(() => cachedJson?.umrah ?? null);
+  const [hajjGov, setHajjGov] = useState(
+    String(cachedJson?.hajj?.totalCostPkr ?? INITIAL_HAJJ_UMRAH_REFS.hajjGovPkr)
+  );
   const [hajjPrivate, setHajjPrivate] = useState(String(INITIAL_HAJJ_UMRAH_REFS.hajjPrivatePkr));
-  const [umrah14, setUmrah14] = useState(String(INITIAL_HAJJ_UMRAH_REFS.umrah14DaysPkr));
+  const [umrah14, setUmrah14] = useState(
+    String(cachedJson?.umrah?.startingPackagePkr ?? INITIAL_HAJJ_UMRAH_REFS.umrah14DaysPkr)
+  );
   const [umrah21, setUmrah21] = useState(String(INITIAL_HAJJ_UMRAH_REFS.umrah21DaysPkr));
+
+  useEffect(() => {
+    let active = true;
+    void loadRatesJson(false).then((data) => {
+      if (!active || !data) return;
+      if (data.hajj) {
+        setHajjInfo(data.hajj);
+        if (data.hajj.totalCostPkr > 0) setHajjGov(String(data.hajj.totalCostPkr));
+      }
+      if (data.umrah) {
+        setUmrahInfo(data.umrah);
+        if (data.umrah.startingPackagePkr > 0) setUmrah14(String(data.umrah.startingPackagePkr));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // 2. Zakat state
   const [zCash, setZCash] = useState('0');
@@ -245,6 +269,30 @@ export function HajjZakatTool({
                     ≈ SAR {sarToPkr > 0 ? Math.round((Number(hajjPrivate) || 0) / sarToPkr).toLocaleString() : '—'}
                   </p>
                 </div>
+                {hajjInfo && (
+                  <div className="pt-2 border-t border-[#E8F5F0] text-[11px] text-[#4B5563] space-y-0.5 tabular-nums">
+                    <p>
+                      <strong className="text-[#087A43]">{isUr ? 'سال:' : 'Year:'}</strong> {hajjInfo.year}
+                      {hajjInfo.isPreviousYear
+                        ? isUr
+                          ? ' (پچھلے سال کا ریٹ — نیا اعلان نہیں ہوا)'
+                          : ' (Previous year rate)'
+                        : ''}
+                    </p>
+                    <p>
+                      <strong className="text-[#087A43]">{isUr ? 'درخواست کی آخری تاریخ:' : 'Last Date to Apply:'}</strong>{' '}
+                      {hajjInfo.lastDateToApply || (isUr ? 'اعلان ہونا باقی' : 'Not announced yet')}
+                    </p>
+                    <p>
+                      <strong className="text-[#087A43]">{isUr ? 'قرعہ اندازی کی تاریخ:' : 'Balloting Date:'}</strong>{' '}
+                      {hajjInfo.ballotingDate || (isUr ? 'اعلان ہونا باقی' : 'Not announced yet')}
+                    </p>
+                    <p className="text-[10.5px] text-[#6B7280]">
+                      {isUr ? 'ماخذ: mora.gov.pk' : 'Source: mora.gov.pk'}
+                      {hajjInfo.date ? ` · ${hajjInfo.date}` : ''}
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -270,6 +318,17 @@ export function HajjZakatTool({
                     ≈ SAR {sarToPkr > 0 ? Math.round((Number(umrah21) || 0) / sarToPkr).toLocaleString() : '—'}
                   </p>
                 </div>
+                {umrahInfo && (
+                  <div className="pt-2 border-t border-[#E8F5F0] text-[11px] text-[#4B5563] space-y-0.5">
+                    <p className="tabular-nums">
+                      <strong className="text-[#087A43]">{isUr ? 'ابتدائی پیکج:' : 'Starting Package:'}</strong>{' '}
+                      PKR {umrahInfo.startingPackagePkr.toLocaleString('en-PK')} ({umrahInfo.date})
+                    </p>
+                    <p className="text-[10.5px] text-[#6B7280]">
+                      {isUr ? umrahInfo.noteUr : umrahInfo.noteEn}
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
           </div>

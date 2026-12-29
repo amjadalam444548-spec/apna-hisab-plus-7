@@ -113,7 +113,7 @@ export function DollarTool({
           </button>
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-[#171717] truncate">{t.dollarTitle}</h1>
-            <p className="text-xs text-[#777777]">USD ↔ {targetCurrency} · Interbank / Mid-Market</p>
+            <p className="text-xs text-[#777777]">USD ↔ {targetCurrency} · State Bank of Pakistan (SBP)</p>
           </div>
         </div>
         <button
@@ -202,7 +202,7 @@ export function DollarTool({
           </div>
         }
         showAnalyticsAndHistory={targetCurrency === 'PKR'}
-        analyticsTitle="USD / PKR Mid-Market Reference"
+        analyticsTitle="USD / PKR (State Bank of Pakistan)"
         records={historyRecords}
         historyLoading={historyLoading}
         historyError={historyError}

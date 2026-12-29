@@ -17,7 +17,6 @@ export type RashanCategoryId = 'sabzi' | 'phal' | 'gas_bijli' | 'rashan';
 
 export interface RashanItem {
   id: string;
-  /** Exact canonical slug matched against `items[].slug` from /api/rates */
   slug: string;
   category: RashanCategoryId;
   nameEn: string;
@@ -42,34 +41,21 @@ export interface RashanRateRecord {
   itemId: string;
   city: RashanCity;
   price: number | null;
-  /** Optional previous verified rate to show a real change badge when available */
   previousPrice?: number | null;
+  changeAmount?: number;
   currency: 'PKR';
-  /** ISO YYYY-MM-DD or null when rate is unavailable — NEVER substitute today's date */
+  /** ISO YYYY-MM-DD or null when rate is unavailable — never substitute today's date */
   date: string | null;
-  /** Frequency published by daily-rate-1.netlify.app */
   cadence?: RashanCadence;
+  outOfSeason?: boolean;
   sourceUrl?: string;
 }
-
-/**
- * Connected owner Rate System source URL.
- * Server-side Netlify function `/api/rates` fetches:
- *   https://daily-rate-1.netlify.app/api/rates?city=<City>&key=<RATE_API_KEY>
- * and returns `{ city, date, items: [{ slug, name, price, unit }] }`.
- */
-export const RASHAN_RATE_SOURCE_URL = 'https://daily-rate-1.netlify.app/api/rates';
-export const RASHAN_RATE_PROXY_ENDPOINT = '/api/rates';
 
 export const RASHAN_FAVORITES_STORAGE_KEY = 'apna_hisab_daily_rashan_favorites_v1';
 export const RASHAN_CITY_STORAGE_KEY = 'apna_hisab_daily_rashan_city_v1';
 
-/**
- * Canonical Daily Rashan item catalog across the 4 categories.
- * Every item has a unique ID and appears strictly once.
- */
 const RAW_RASHAN_ITEMS: RashanItem[] = [
-  // Sabzi (Exact 18 unique items matching the Sabzi ke Rates design)
+  // Sabzi (18 unique items)
   { id: 'sabzi_aloo', slug: 'aloo', category: 'sabzi', nameEn: 'Aloo', nameUr: 'آلو', unit: 'kg' },
   { id: 'sabzi_pyaz', slug: 'pyaz', category: 'sabzi', nameEn: 'Pyaz', nameUr: 'پیاز', unit: 'kg' },
   { id: 'sabzi_tamatar', slug: 'tamatar', category: 'sabzi', nameEn: 'Tamatar', nameUr: 'ٹماٹر', unit: 'kg' },
@@ -89,7 +75,7 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
   { id: 'sabzi_lauki', slug: 'lauki', category: 'sabzi', nameEn: 'Lauki', nameUr: 'لوکی', unit: 'kg' },
   { id: 'sabzi_lemon', slug: 'lemon', category: 'sabzi', nameEn: 'Lemon', nameUr: 'لیموں', unit: 'kg' },
 
-  // Phal (Exact 14 unique items matching the Phal ke Rates design)
+  // Phal (14 unique items)
   { id: 'phal_seb', slug: 'seb', category: 'phal', nameEn: 'Seb', nameUr: 'سیب', unit: 'kg' },
   { id: 'phal_kela', slug: 'kela', category: 'phal', nameEn: 'Kela', nameUr: 'کیلا', unit: 'kg' },
   { id: 'phal_amrood', slug: 'amrood', category: 'phal', nameEn: 'Amrood', nameUr: 'امرود', unit: 'kg' },
@@ -105,7 +91,7 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
   { id: 'phal_nashpati', slug: 'nashpati', category: 'phal', nameEn: 'Nashpati', nameUr: 'ناشپاتی', unit: 'kg' },
   { id: 'phal_khajoor', slug: 'khajoor', category: 'phal', nameEn: 'Khajoor', nameUr: 'کھجور', unit: 'kg' },
 
-  // Gas Bijli (Exact 9 unique items matching the Gas Bijli ke Rates design)
+  // Gas Bijli (9 unique items — Petrol & Diesel come strictly from OGRA via /api/rates)
   { id: 'util_petrol', slug: 'petrol', category: 'gas_bijli', nameEn: 'Petrol', nameUr: 'پیٹرول', unit: 'litre' },
   { id: 'util_diesel', slug: 'diesel', category: 'gas_bijli', nameEn: 'Diesel', nameUr: 'ڈیزل', unit: 'litre' },
   { id: 'util_hi_octane', slug: 'hi-octane', category: 'gas_bijli', nameEn: 'Hi-Octane', nameUr: 'ہائی آکٹین', unit: 'litre' },
@@ -116,7 +102,7 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
   { id: 'util_bijli_unit', slug: 'bijli-unit', category: 'gas_bijli', nameEn: 'Bijli Unit', nameUr: 'بجلی یونٹ', unit: 'unit' },
   { id: 'util_sui_gas_unit', slug: 'sui-gas-unit', category: 'gas_bijli', nameEn: 'Sui Gas Unit', nameUr: 'سوئی گیس یونٹ', unit: 'unit' },
 
-  // Rashan (Exact 20 unique items matching the Rashan ke Rates design)
+  // Rashan (20 unique items)
   { id: 'rashan_atta', slug: 'atta', category: 'rashan', nameEn: 'Atta', nameUr: 'آٹا', unit: '10 kg' },
   { id: 'rashan_cheeni', slug: 'cheeni', category: 'rashan', nameEn: 'Cheeni', nameUr: 'چینی', unit: 'kg' },
   { id: 'rashan_ghee', slug: 'ghee', category: 'rashan', nameEn: 'Ghee', nameUr: 'گھی', unit: 'kg' },
@@ -139,9 +125,6 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
   { id: 'rashan_gur', slug: 'gur', category: 'rashan', nameEn: 'Gur', nameUr: 'گڑ', unit: 'kg' },
 ];
 
-/**
- * Guarantees every item appears strictly once by both unique ID and normalized English name.
- */
 export function deduplicateRashanItems(items: RashanItem[]): RashanItem[] {
   const seenIds = new Set<string>();
   const seenNames = new Set<string>();
@@ -161,10 +144,6 @@ export function deduplicateRashanItems(items: RashanItem[]): RashanItem[] {
 
 export const RASHAN_ITEMS: RashanItem[] = deduplicateRashanItems(RAW_RASHAN_ITEMS);
 
-/**
- * Verified city-specific rates map.
- * Intentionally empty while no external source URL has been provided.
- */
 export const RASHAN_RATES_BY_CITY: Record<RashanCity, Record<string, RashanRateRecord>> = {
   Karachi: {},
   Lahore: {},
@@ -178,6 +157,7 @@ export const RASHAN_RATES_BY_CITY: Record<RashanCity, Record<string, RashanRateR
 
 export interface ResolvedRashanRate {
   available: boolean;
+  outOfSeason?: boolean;
   priceText: string;
   dateText: string;
   cadence: RashanCadence | null;
@@ -207,12 +187,10 @@ function extractEffectiveIsoDate(sourceUpdatedAt: string | undefined): string | 
 }
 
 /**
- * Builds the Gas Bijli rates map from the app's existing live OGRA Petrol & Diesel feeds.
- * Strictly populates only `util_petrol` and `util_diesel` when a verified live value (> 0)
- * exists, preserving its real effective date (`sourceUpdatedAt` or null — never today's date).
- * All other 7 Gas Bijli items stay absent so they honestly show "Not Available".
+ * Populates Petrol and Diesel inside Gas Bijli strictly from verified OGRA rates.
+ * All other items remain absent ("Not Available") unless an official source is available.
  */
-export function buildGasBijliRatesFromLive(
+export function buildOfficialGasBijliRates(
   rates?: RatesState | null
 ): Record<RashanCity, Record<string, RashanRateRecord>> {
   const result: Record<RashanCity, Record<string, RashanRateRecord>> = {
@@ -234,14 +212,12 @@ export function buildGasBijliRatesFromLive(
     Boolean(petrolEntry) &&
     typeof petrolEntry!.value === 'number' &&
     Number.isFinite(petrolEntry!.value) &&
-    petrolEntry!.value > 0 &&
-    !petrolEntry!.isStale;
+    petrolEntry!.value > 0;
   const hasValidDiesel =
     Boolean(dieselEntry) &&
     typeof dieselEntry!.value === 'number' &&
     Number.isFinite(dieselEntry!.value) &&
-    dieselEntry!.value > 0 &&
-    !dieselEntry!.isStale;
+    dieselEntry!.value > 0;
 
   if (!hasValidPetrol && !hasValidDiesel) return result;
 
@@ -271,10 +247,6 @@ export function buildGasBijliRatesFromLive(
   return result;
 }
 
-/**
- * Resolves the rate, date, and optional previous-price delta for a given item and city.
- * Strictly returns "Not Available" whenever no verified rate exists — never fabricates data.
- */
 export function resolveRashanRate(
   itemId: string,
   city: RashanCity,
@@ -283,15 +255,18 @@ export function resolveRashanRate(
   const record = ratesByCity[city]?.[itemId];
   if (
     !record ||
+    record.outOfSeason ||
     typeof record.price !== 'number' ||
     !Number.isFinite(record.price) ||
     record.price <= 0
   ) {
+    const outOfSeason = Boolean(record?.outOfSeason);
     return {
       available: false,
-      priceText: 'Not Available',
-      dateText: '—',
-      cadence: null,
+      outOfSeason,
+      priceText: outOfSeason ? 'Not Available / Out of Season' : 'Not Available',
+      dateText: formatRashanDate(record?.date),
+      cadence: record?.cadence ?? null,
       deltaAmount: null,
       deltaDirection: null,
     };
@@ -300,6 +275,14 @@ export function resolveRashanRate(
   let deltaAmount: number | null = null;
   let deltaDirection: 'up' | 'down' | 'flat' | null = null;
   if (
+    typeof record.changeAmount === 'number' &&
+    Number.isFinite(record.changeAmount) &&
+    (record.changeAmount !== 0 || (typeof record.previousPrice === 'number' && record.previousPrice > 0))
+  ) {
+    const diff = Math.round(record.changeAmount * 100) / 100;
+    deltaAmount = Math.abs(diff);
+    deltaDirection = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+  } else if (
     typeof record.previousPrice === 'number' &&
     Number.isFinite(record.previousPrice) &&
     record.previousPrice > 0
@@ -311,6 +294,7 @@ export function resolveRashanRate(
 
   return {
     available: true,
+    outOfSeason: false,
     priceText: `PKR ${Number.isInteger(record.price) ? record.price.toLocaleString('en-PK') : record.price.toFixed(2)}`,
     dateText: formatRashanDate(record.date),
     cadence: record.cadence ?? null,
@@ -319,254 +303,6 @@ export function resolveRashanRate(
   };
 }
 
-export type DailyRateSourceStatus = 'connected' | 'auth_required' | 'unavailable';
-
-export interface DailyRateSourceSnapshot {
-  status: DailyRateSourceStatus;
-  httpStatus?: number;
-  city: RashanCity;
-  date: string | null;
-  items: RashanItem[];
-  ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>>;
-  message: string | null;
-  sourceUrl: string;
-}
-
-export interface SlugRateApiItem {
-  slug: string;
-  name?: string;
-  price: number;
-  unit?: string;
-}
-
-export interface SlugRateApiResponse {
-  city?: string;
-  date?: string | null;
-  items: SlugRateApiItem[];
-}
-
-function createEmptyRatesByCity(): Record<RashanCity, Record<string, RashanRateRecord>> {
-  return {
-    Karachi: {},
-    Lahore: {},
-    Islamabad: {},
-    Rawalpindi: {},
-    Faisalabad: {},
-    Multan: {},
-    Peshawar: {},
-    Quetta: {},
-  };
-}
-
-const SLUG_TO_ITEM_ID: Record<string, string> = Object.fromEntries(
-  RASHAN_ITEMS.map((item) => [item.slug.toLowerCase(), item.id])
-);
-
-const EXCLUDED_SLUGS = new Set([
-  'gold',
-  'sona',
-  'xau',
-  'silver',
-  'chandi',
-  'dollar',
-  'usd',
-  'usd-pkr',
-  'usd-to-pkr',
-  'euro',
-  'eur',
-  'gbp',
-  'sar',
-  'aed',
-  'inr',
-  'currency',
-  'forex',
-  'fx',
-]);
-
-/**
- * Matches the `/api/rates` response `{ city, date, items: [{ slug, name, price, unit }] }`
- * strictly by `item.slug` ONLY (never by name or daily/weekly/monthly keys).
- * Updates each matched item's displayed `unit` when provided by the API.
- */
-export function normalizeSlugRatesPayload(
-  payload: unknown,
-  requestedCity: RashanCity
-): { city: RashanCity; date: string | null; items: RashanItem[]; ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> } {
-  const obj = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
-  const rawCity = typeof obj.city === 'string' ? obj.city.trim() : '';
-  const matchedCity =
-    RASHAN_CITIES.find((c) => c.toLowerCase() === rawCity.toLowerCase()) ?? requestedCity;
-  const date = extractEffectiveIsoDate(typeof obj.date === 'string' ? obj.date : undefined);
-  const rawItems = Array.isArray(obj.items) ? obj.items : [];
-
-  const itemsById = new Map<string, RashanItem>(RASHAN_ITEMS.map((i) => [i.id, i]));
-  const ratesByCity = createEmptyRatesByCity();
-
-  for (const entry of rawItems) {
-    if (!entry || typeof entry !== 'object') continue;
-    const rec = entry as Record<string, unknown>;
-    const rawSlug = typeof rec.slug === 'string' ? rec.slug.trim().toLowerCase() : '';
-    if (!rawSlug || EXCLUDED_SLUGS.has(rawSlug)) continue;
-
-    // Strict source rule: match each item to the page by its slug ONLY
-    const itemId = SLUG_TO_ITEM_ID[rawSlug];
-    if (!itemId) continue;
-
-    const rawPrice = rec.price;
-    const numericPrice = typeof rawPrice === 'number' ? rawPrice : Number(rawPrice);
-    if (!Number.isFinite(numericPrice) || numericPrice <= 0) continue;
-
-    const apiUnit = typeof rec.unit === 'string' && rec.unit.trim() ? rec.unit.trim() : null;
-    const existing = itemsById.get(itemId);
-    if (existing && apiUnit && apiUnit !== existing.unit) {
-      itemsById.set(itemId, { ...existing, unit: apiUnit });
-    }
-
-    ratesByCity[matchedCity][itemId] = {
-      itemId,
-      city: matchedCity,
-      price: Math.round(numericPrice * 100) / 100,
-      currency: 'PKR',
-      date,
-      sourceUrl: RASHAN_RATE_SOURCE_URL,
-    };
-  }
-
-  return {
-    city: matchedCity,
-    date,
-    items: Array.from(itemsById.values()),
-    ratesByCity,
-  };
-}
-
-/**
- * Fetches live city rates from `/api/rates?city=<City>` (no API key in frontend code).
- * Logs and surfaces the real HTTP status and error message on any failure or 401.
- */
-export async function fetchDailyRateSourceSnapshot(
-  city: RashanCity
-): Promise<DailyRateSourceSnapshot> {
-  if (typeof window === 'undefined' || typeof fetch !== 'function') {
-    return {
-      status: 'unavailable',
-      city,
-      date: null,
-      items: RASHAN_ITEMS,
-      ratesByCity: createEmptyRatesByCity(),
-      message: null,
-      sourceUrl: RASHAN_RATE_SOURCE_URL,
-    };
-  }
-
-  const endpoint = `${RASHAN_RATE_PROXY_ENDPOINT}?city=${encodeURIComponent(city)}`;
-
-  try {
-    const res = await fetch(endpoint, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-    });
-
-    const contentType = res.headers.get('content-type') || '';
-    const rawText = await res.text();
-
-    if (!contentType.includes('application/json')) {
-      const msg = `GET ${endpoint} returned HTTP ${res.status} (${contentType || 'non-JSON'}). Verify Netlify function /api/rates and RATE_API_KEY.`;
-      console.error('[DailyRashan]', msg);
-      return {
-        status: 'unavailable',
-        httpStatus: res.status,
-        city,
-        date: null,
-        items: RASHAN_ITEMS,
-        ratesByCity: createEmptyRatesByCity(),
-        message: msg,
-        sourceUrl: RASHAN_RATE_SOURCE_URL,
-      };
-    }
-
-    let body: Record<string, unknown> = {};
-    try {
-      body = JSON.parse(rawText) as Record<string, unknown>;
-    } catch {
-      const msg = `GET ${endpoint} returned invalid JSON (HTTP ${res.status}).`;
-      console.error('[DailyRashan]', msg);
-      return {
-        status: 'unavailable',
-        httpStatus: res.status,
-        city,
-        date: null,
-        items: RASHAN_ITEMS,
-        ratesByCity: createEmptyRatesByCity(),
-        message: msg,
-        sourceUrl: RASHAN_RATE_SOURCE_URL,
-      };
-    }
-
-    if (!res.ok || body.ok === false) {
-      const detail =
-        typeof body.message === 'string' && body.message.trim()
-          ? body.message.trim()
-          : `HTTP ${res.status}: ${String(body.error || res.statusText || 'Request failed')}`;
-      console.error(`[DailyRashan] Failed to load rates for ${city} | status=${res.status} | ${detail}`);
-      return {
-        status: res.status === 401 || res.status === 503 ? 'auth_required' : 'unavailable',
-        httpStatus: res.status,
-        city,
-        date: null,
-        items: RASHAN_ITEMS,
-        ratesByCity: createEmptyRatesByCity(),
-        message: detail,
-        sourceUrl: RASHAN_RATE_SOURCE_URL,
-      };
-    }
-
-    if (!Array.isArray(body.items)) {
-      const msg = `GET ${endpoint} returned HTTP ${res.status} without an "items" array.`;
-      console.error('[DailyRashan]', msg);
-      return {
-        status: 'unavailable',
-        httpStatus: res.status,
-        city,
-        date: null,
-        items: RASHAN_ITEMS,
-        ratesByCity: createEmptyRatesByCity(),
-        message: msg,
-        sourceUrl: RASHAN_RATE_SOURCE_URL,
-      };
-    }
-
-    const normalized = normalizeSlugRatesPayload(body, city);
-    return {
-      status: 'connected',
-      httpStatus: res.status,
-      city: normalized.city,
-      date: normalized.date,
-      items: normalized.items,
-      ratesByCity: normalized.ratesByCity,
-      message: null,
-      sourceUrl: RASHAN_RATE_SOURCE_URL,
-    };
-  } catch (err) {
-    const errMsg = err instanceof Error ? err.message : String(err);
-    const msg = `Network error loading rates for ${city}: ${errMsg}`;
-    console.error('[DailyRashan]', msg);
-    return {
-      status: 'unavailable',
-      city,
-      date: null,
-      items: RASHAN_ITEMS,
-      ratesByCity: createEmptyRatesByCity(),
-      message: msg,
-      sourceUrl: RASHAN_RATE_SOURCE_URL,
-    };
-  }
-}
-
-/**
- * Shared formatter for WhatsApp / native sharing of daily category rates with apnahisabplus.com.
- */
 function buildCategoryShareText(
   heading: string,
   city: RashanCity,
@@ -602,9 +338,6 @@ function buildCategoryShareText(
   ].join('\n');
 }
 
-/**
- * Formats today's Sabzi rates message for WhatsApp / native sharing with apnahisabplus.com.
- */
 export function buildSabziShareText(
   city: RashanCity,
   items: RashanItem[] = RASHAN_ITEMS.filter((i) => i.category === 'sabzi'),
@@ -613,9 +346,6 @@ export function buildSabziShareText(
   return buildCategoryShareText('Sabzi ke Rates', city, items, ratesByCity);
 }
 
-/**
- * Formats today's Phal (fruit) rates message for WhatsApp / native sharing with apnahisabplus.com.
- */
 export function buildPhalShareText(
   city: RashanCity,
   items: RashanItem[] = RASHAN_ITEMS.filter((i) => i.category === 'phal'),
@@ -624,9 +354,6 @@ export function buildPhalShareText(
   return buildCategoryShareText('Phal ke Rates', city, items, ratesByCity);
 }
 
-/**
- * Formats Gas Bijli (petrol, diesel, gas, LPG, bijli) rates for WhatsApp / native sharing with apnahisabplus.com.
- */
 export function buildGasBijliShareText(
   city: RashanCity,
   items: RashanItem[] = RASHAN_ITEMS.filter((i) => i.category === 'gas_bijli'),

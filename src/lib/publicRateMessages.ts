@@ -67,28 +67,29 @@ export function buildSixPublicRateMessages(params: {
   const usdToPkr = getUsdToCurrencyRate(rates, 'PKR');
   const fxMeta = rates.fxMeta ?? rates.usdToPkr;
 
-  // 1. GOLD
-  const goldEntry = rates.goldSpotUsdPerOz;
-  const goldAvailable = Boolean(goldEntry && goldEntry.value > 0 && usdToPkr > 0);
-  const goldStale = Boolean(goldEntry?.isStale || fxMeta?.isStale);
+  // 1. GOLD (APGJSA announced rate — never calculated from world spot price)
+  const goldEntry = rates.goldSarafa24kPkrPerTola ?? null;
+  const gold22Entry = rates.goldSarafa22kPkrPerTola ?? null;
+  const goldAvailable = Boolean(goldEntry && goldEntry.value > 0);
+  const goldStale = Boolean(goldEntry?.isStale);
   let goldBody: string;
   if (goldAvailable && goldEntry) {
-    const pkrPerGram24 = (goldEntry.value / TROY_OUNCE_TO_GRAMS) * usdToPkr;
-    const pkrPerTola24 = pkrPerGram24 * TOLA_TO_GRAMS;
+    const pkrPerTola24 = goldEntry.value;
+    const pkrPerGram24 = pkrPerTola24 / TOLA_TO_GRAMS;
     const pkrPer10g24 = pkrPerGram24 * 10;
-    const pkrPerTola22 = pkrPerTola24 * (22 / 24);
+    const pkrPerTola22 = gold22Entry && gold22Entry.value > 0 ? gold22Entry.value : pkrPerTola24 * (22 / 24);
     const pkrPerTola21 = pkrPerTola24 * (21 / 24);
     const pkrPerTola18 = pkrPerTola24 * (18 / 24);
     const statusLabel = goldStale
       ? isUr
-        ? 'محفوظ / کیش ریٹ (تازہ اپڈیٹ نہیں)'
-        : 'Cached Rate (Live update unavailable)'
+        ? 'آخری درست صرافہ ریٹ'
+        : 'Last Verified Sarafa Rate'
       : isUr
-        ? 'لائیو اسپاٹ ریفرنس'
-        : 'Live Spot Reference';
+        ? 'صرافہ ایسوسی ایشن کا اعلان کردہ ریٹ'
+        : 'Announced Sarafa Association Rate';
     goldBody = [
       'APNA HISAB PLUS',
-      isUr ? 'سونے کے موجودہ ریفرنس ریٹس (PKR)' : 'Gold Spot-Derived Reference Rates (PKR)',
+      isUr ? 'سونے کے ریٹس (پاکستان صرافہ)' : 'Pakistan Gold Rates (APGJSA)',
       `Status: ${statusLabel}`,
       `24K Per Tola: ${formatMoney(pkrPerTola24, 'PKR')}`,
       `24K Per 10 Gram: ${formatMoney(pkrPer10g24, 'PKR')}`,
@@ -96,20 +97,17 @@ export function buildSixPublicRateMessages(params: {
       `22K Per Tola: ${formatMoney(pkrPerTola22, 'PKR')}`,
       `21K Per Tola: ${formatMoney(pkrPerTola21, 'PKR')}`,
       `18K Per Tola: ${formatMoney(pkrPerTola18, 'PKR')}`,
-      `Spot XAU/USD: $${goldEntry.value.toFixed(2)} / oz`,
-      `Source: ${goldEntry.sourceName} × ${fxMeta?.sourceName ?? 'FX API'}`,
-      `Updated: ${formatTimestamp(goldEntry.fetchedAt, lang)}`,
+      `Date: ${goldEntry.sourceUpdatedAt ?? formatTimestamp(goldEntry.fetchedAt, lang)}`,
+      `Source: All Pakistan Gems and Jewellers Sarafa Association`,
       isUr
-        ? 'نوٹ: یہ عالمی اسپاٹ تخمینہ ہے، تصدیق شدہ مقامی صرافہ ریٹ نہیں۔'
-        : 'Note: International spot-derived estimate — NOT a verified local Sarafa market quote.',
+        ? 'نوٹ: زیورات کی تیاری کے اخراجات (مزدوری) مختلف ہو سکتے ہیں۔'
+        : 'Note: Local making charges may apply.',
     ].join('\n');
   } else {
     goldBody = [
       'APNA HISAB PLUS',
-      isUr ? 'سونے کے ریفرنس ریٹس' : 'Gold Reference Rates',
+      isUr ? 'سونے کے ریٹس' : 'Pakistan Gold Rates',
       isUr ? 'موجودہ ریٹ دستیاب نہیں ہے۔' : 'Current gold rate is unavailable.',
-      `Source: ${goldEntry?.sourceName ?? 'Unavailable'}`,
-      `Updated: ${formatTimestamp(goldEntry?.fetchedAt, lang)}`,
     ].join('\n');
   }
 
@@ -212,17 +210,17 @@ export function buildSixPublicRateMessages(params: {
     dieselBody = [
       'APNA HISAB PLUS',
       isUr ? 'پاکستان ڈیزل (HSD) کی قیمت' : 'Pakistan High Speed Diesel (HSD) Price',
-      `Status: ${statusLabel}`,
+      `Status: ${isUr ? 'سرکاری OGRA ریٹ' : 'Official OGRA Rate'}`,
       `Category: High Speed Diesel (HSD)`,
       `Price: PKR ${dieselEntry.value.toFixed(2)} / Litre`,
       `Effective Date: ${dieselEntry.sourceUpdatedAt ?? 'Unavailable'}`,
       `OGRA Notification ID: ${dieselMeta?.ograDownloadId ? `#${dieselMeta.ograDownloadId}` : 'Unavailable'}`,
       ...(dieselMeta?.ograPdfUrl ? [`Official PDF: ${dieselMeta.ograPdfUrl}`] : []),
-      `Source: ${dieselEntry.sourceName}`,
-      `Last Verified: ${formatTimestamp(dieselMeta?.lastVerifiedAt ?? dieselEntry.fetchedAt, lang)}`,
+      `Source: OGRA (ogra.org.pk)`,
+      `Updated: ${formatTimestamp(dieselMeta?.lastVerifiedAt ?? dieselEntry.fetchedAt, lang)}`,
       isUr
-        ? 'نوٹ: یہ ڈیٹا تھرڈ پارٹی مررز (OilPrices.pk اور GitHub) سے لیا گیا ہے، براہِ راست سرکاری API نہیں۔ اصل OGRA PDF سے تصدیق کریں۔'
-        : 'Note: Parsed via third-party mirrors (NOT a direct government API). Verify against the official OGRA PDF.',
+        ? 'نوٹ: یہ ریٹ براہِ راست اوگرا نوٹیفکیشن PDF سے حاصل کیا گیا ہے۔'
+        : 'Note: Parsed directly from the official OGRA notification PDF.',
     ].join('\n');
   } else {
     dieselBody = [
@@ -263,17 +261,17 @@ export function buildSixPublicRateMessages(params: {
   const bizPetrol = petrolAvailable && petrolEntry ? `PKR ${petrolEntry.value.toFixed(2)} / L` : 'Unavailable';
   const bizGold =
     goldAvailable && goldEntry
-      ? formatMoney((goldEntry.value / TROY_OUNCE_TO_GRAMS) * usdToPkr * TOLA_TO_GRAMS, 'PKR')
+      ? formatMoney(goldEntry.value, 'PKR')
       : 'Unavailable';
   const bizAnyAvailable = usdToPkr > 0 || petrolAvailable || goldAvailable;
   const bizAnyStale = Boolean(fxMeta?.isStale || petrolStale || goldStale);
   const bizBody = [
     'APNA HISAB PLUS',
     isUr ? 'کاروبار حساب — عوامی مارکیٹ ریٹس خلاصہ' : 'Business Hisab — Public Market Rate Summary',
-    `Status: ${bizAnyAvailable ? (bizAnyStale ? 'Cached Public Reference' : 'Live Public Reference') : 'Unavailable'}`,
-    `USD → PKR: ${bizUsd}`,
-    `Petrol (MS): ${bizPetrol}`,
-    `Gold 24K / Tola (Spot Ref): ${bizGold}`,
+    `Status: ${bizAnyAvailable ? (bizAnyStale ? 'Last Verified Official Rates' : 'Official Rates') : 'Unavailable'}`,
+    `USD → PKR (SBP): ${bizUsd}`,
+    `Petrol (OGRA): ${bizPetrol}`,
+    `Gold 24K / Tola (APGJSA): ${bizGold}`,
     `Updated: ${formatTimestamp(Math.max(fxMeta?.fetchedAt ?? 0, goldEntry?.fetchedAt ?? 0, petrolEntry?.fetchedAt ?? 0), lang)}`,
     isUr
       ? 'نوٹ: صرف عوامی ریٹس شیئر کیے گئے ہیں۔ کوئی ذاتی کاروباری ریکارڈ شامل نہیں۔'
@@ -285,8 +283,8 @@ export function buildSixPublicRateMessages(params: {
       id: 'gold',
       titleEn: 'GOLD',
       titleUr: 'سونا (GOLD)',
-      subtitleEn: 'Spot-derived rates & units',
-      subtitleUr: 'سونے کے ریفرنس ریٹس',
+      subtitleEn: 'APGJSA announced rates',
+      subtitleUr: 'صرافہ ایسوسی ایشن ریٹس',
       status: goldAvailable ? (goldStale ? 'cached' : 'live') : 'unavailable',
       message: goldBody,
     },
@@ -294,8 +292,8 @@ export function buildSixPublicRateMessages(params: {
       id: 'petrol',
       titleEn: 'PETROL',
       titleUr: 'پیٹرول (PETROL)',
-      subtitleEn: 'Official fuel price reference',
-      subtitleUr: 'سرکاری پیٹرول قیمت',
+      subtitleEn: 'Official OGRA price',
+      subtitleUr: 'سرکاری اوگرا پیٹرول قیمت',
       status: petrolAvailable ? (petrolStale ? 'cached' : 'live') : 'unavailable',
       message: petrolBody,
     },
@@ -303,8 +301,8 @@ export function buildSixPublicRateMessages(params: {
       id: 'dollar',
       titleEn: 'DOLLAR / CURRENCY',
       titleUr: 'ڈالر / کرنسی',
-      subtitleEn: 'Mid-market FX exchange rates',
-      subtitleUr: 'موجودہ کرنسی ریٹس',
+      subtitleEn: 'State Bank of Pakistan rate',
+      subtitleUr: 'اسٹیٹ بینک ڈالر ریٹ',
       status: fxAvailable ? (fxStale ? 'cached' : 'live') : 'unavailable',
       message: dollarBody,
     },
@@ -312,8 +310,8 @@ export function buildSixPublicRateMessages(params: {
       id: 'diesel',
       titleEn: 'DIESEL (HSD)',
       titleUr: 'ڈیزل (HSD)',
-      subtitleEn: 'OGRA mirror ref & PDF link',
-      subtitleUr: 'اوگرا مرر ریفرنس و PDF لنک',
+      subtitleEn: 'Official OGRA PDF notification',
+      subtitleUr: 'سرکاری اوگرا ڈیزل نوٹیفکیشن',
       status: dieselAvailable ? (dieselStale ? 'cached' : 'live') : 'unavailable',
       message: dieselBody,
     },

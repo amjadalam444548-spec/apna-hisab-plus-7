@@ -1,14 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Home,
-  Info,
-  Mail,
+  Menu,
   RefreshCw,
-  Shield,
-  User,
   type LucideIcon,
 } from 'lucide-react';
-import type { ProfileSubPage } from '../../types';
 import { ApnaHisabLogo } from '../ApnaHisabLogo';
 
 export interface RateCardItem {
@@ -25,13 +21,7 @@ interface BalanceHeroCardProps {
   brandName: string;
   locationLabel: string;
   languageToggleLabel: string;
-  profileLabel: string;
-  profileAvatarUrl?: string;
-  profileName?: string;
-  profileTitle: string;
-  aboutLabel: string;
-  privacyLabel: string;
-  contactLabel: string;
+  menuLabel?: string;
   balanceLabel: string;
   balanceValue: string;
   totalSavedLabel?: string;
@@ -49,7 +39,7 @@ interface BalanceHeroCardProps {
   onToggleHideBalances: () => void;
   onGoHome: () => void;
   onRefreshRates: () => void;
-  onOpenProfileSection: (section: ProfileSubPage) => void;
+  onOpenMenu: () => void;
 }
 
 /**
@@ -75,13 +65,7 @@ export function BalanceHeroCard({
   brandName,
   locationLabel,
   languageToggleLabel,
-  profileLabel,
-  profileAvatarUrl,
-  profileName,
-  profileTitle,
-  aboutLabel,
-  privacyLabel,
-  contactLabel,
+  menuLabel = 'Menu',
   homeLabel,
   refreshLabel,
   loadingLabel,
@@ -91,11 +75,9 @@ export function BalanceHeroCard({
   onToggleLanguage,
   onGoHome,
   onRefreshRates,
-  onOpenProfileSection,
+  onOpenMenu,
 }: BalanceHeroCardProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date());
-  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -104,20 +86,9 @@ export function BalanceHeroCard({
     return () => window.clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [menuOpen]);
-
   return (
     <section className="bg-[#1E7A4C] text-white rounded-b-[20px] px-3.5 pt-3 pb-3.5 -mx-3">
-      {/* Compact Header Row: Left Logo & App Name | Right Total PKR Box + Controls */}
+      {/* Compact Header Row: Left Logo & App Name | Right Controls + Three-Line Menu */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <ApnaHisabLogo size={32} inverted />
@@ -149,83 +120,15 @@ export function BalanceHeroCard({
             {languageToggleLabel}
           </button>
 
-          <div className="relative" ref={menuRef}>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              aria-label={profileLabel}
-            >
-              {profileAvatarUrl ? (
-                <img
-                  src={profileAvatarUrl}
-                  alt={profileName || 'Profile'}
-                  referrerPolicy="no-referrer"
-                  className="w-5 h-5 rounded-full object-cover"
-                />
-              ) : (
-                <User className="w-3.5 h-3.5" />
-              )}
-            </button>
-
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute end-0 mt-1.5 w-48 rounded-xl bg-white border border-[#E5E7EB] shadow-lg overflow-hidden z-50 text-[#171717]"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenProfileSection('about');
-                  }}
-                  className="w-full min-h-[40px] px-3.5 flex items-center gap-2 text-xs font-semibold hover:bg-[#E8F5F0] transition-colors cursor-pointer text-start"
-                >
-                  <Info className="w-3.5 h-3.5 text-[#1E7A4C]" />
-                  <span>{aboutLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenProfileSection('privacy');
-                  }}
-                  className="w-full min-h-[40px] px-3.5 flex items-center gap-2 text-xs font-semibold hover:bg-[#E8F5F0] border-t border-[#F5F5F5] transition-colors cursor-pointer text-start"
-                >
-                  <Shield className="w-3.5 h-3.5 text-[#1E7A4C]" />
-                  <span>{privacyLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenProfileSection('contact');
-                  }}
-                  className="w-full min-h-[40px] px-3.5 flex items-center gap-2 text-xs font-semibold hover:bg-[#E8F5F0] border-t border-[#F5F5F5] transition-colors cursor-pointer text-start"
-                >
-                  <Mail className="w-3.5 h-3.5 text-[#1E7A4C]" />
-                  <span>{contactLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenProfileSection('main');
-                  }}
-                  className="w-full min-h-[40px] px-3.5 flex items-center gap-2 text-xs font-semibold text-[#6B7280] hover:bg-[#F5F5F5] border-t border-[#F5F5F5] transition-colors cursor-pointer text-start"
-                >
-                  <User className="w-3.5 h-3.5 text-[#1E7A4C]" />
-                  <span>{profileTitle}</span>
-                </button>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={onOpenMenu}
+            className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+            aria-label={menuLabel}
+            title={menuLabel}
+          >
+            <Menu className="w-4 h-4" />
+          </button>
         </div>
       </div>
 

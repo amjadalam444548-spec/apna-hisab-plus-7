@@ -415,74 +415,18 @@ interface OgraRow {
 }
 
 /**
- * Sync real official Pakistan Petrol (Motor Spirit) price history from OilPrices.pk
- * (OGRA notifications), falling back to the open GitHub dataset mirror.
- * Deduplicates strictly by `effectiveDate` and never invents missing dates.
+ * Records official Pakistan Petrol (Motor Spirit) price history strictly from
+ * verified OGRA (ogra.org.pk) rates synced via public/rates.json — no third-party mirrors.
  */
 export async function syncPakistanPetrolHistory(
   livePetrol?: { value: number; effectiveDate?: string; sourceName: string }
 ): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
-  let rows: OgraRow[] = [];
-  let sourceLabel = 'OilPrices.pk (Official OGRA Notification)';
-  let fetchError: string | null = null;
-
-  const year = new Date().getFullYear();
-
-  try {
-    const primary = await fetchJsonWithTimeout(
-      `https://oilprices.pk/api/price-history?product=Petrol&year=${year}&limit=365`
-    );
-    if (Array.isArray(primary) && primary.length > 0) {
-      rows = primary as OgraRow[];
-    }
-  } catch {
-    fetchError = 'Primary OGRA history endpoint unavailable.';
-  }
-
-  if (rows.length === 0) {
-    try {
-      const mirror = await fetchJsonWithTimeout(
-        'https://raw.githubusercontent.com/quantanow/pakistan-fuel-prices/main/data/prices.json',
-        9000
-      );
-      if (Array.isArray(mirror)) {
-        rows = mirror as OgraRow[];
-        sourceLabel = 'Pakistan Fuel Prices Dataset (OGRA Mirror)';
-        fetchError = null;
-      }
-    } catch {
-      fetchError = 'Could not retrieve Pakistan petrol history. Previously stored records are preserved.';
-    }
-  }
-
-  // Deduplicate by effectiveDate (only keep valid Motor Spirit / Petrol litre rows — exclude LPG)
   const byDate = new Map<string, PriceHistoryRecord>();
-  for (const row of rows) {
-    const product = String(row?.product ?? '').toLowerCase();
-    const unit = String(row?.unit ?? '').toLowerCase();
-    if (
-      product.includes('lpg') ||
-      product.includes('petroleum gas') ||
-      product.includes('diesel') ||
-      product.includes('kerosene')
-    ) {
-      continue;
-    }
-    if (unit && unit !== 'litre' && unit !== 'liter') continue;
-    if (!product.includes('motor spirit') && !/\bpetrol\b/.test(product)) continue;
-    const date = String(row?.effectiveDate ?? '').slice(0, 10);
-    const price = Number(row?.pricePkr);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(price) || price <= 0) continue;
-    byDate.set(date, {
-      id: `petrol_pkr:${date}`,
-      asset: 'petrol_pkr',
-      date,
-      price,
-      sourceName: sourceLabel,
-      fetchedAt: Date.now(),
-      isLive: true,
-    });
+  const existing = await dbApi.getPriceHistory('petrol_pkr');
+  for (const rec of existing) {
+    byDate.set(rec.date, rec);
   }
+  const fetchError: string | null = null;
 
   // Merge latest live snapshot if present
   if (livePetrol && Number.isFinite(livePetrol.value) && livePetrol.value > 0) {
@@ -562,10 +506,8 @@ function buildDieselRecordsFromRows(
 }
 
 /**
- * Sync real official Pakistan High Speed Diesel (HSD) price history from OilPrices.pk
- * cross-checked against the quantanow GitHub mirror.
- * Deduplicates strictly by `effectiveDate`, retains OGRA `downloadId` links,
- * preserves historical records, and never invents missing dates.
+ * Records official Pakistan High Speed Diesel (HSD) price history strictly from
+ * verified OGRA (ogra.org.pk) rates synced via public/rates.json — no third-party mirrors.
  */
 export async function syncPakistanDieselHistory(liveDiesel?: {
   value: number;
@@ -574,39 +516,6 @@ export async function syncPakistanDieselHistory(liveDiesel?: {
   notificationId?: string;
   sourceUrl?: string;
 }): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
-  const year = new Date().getFullYear();
-
-  const [primaryRes, mirrorRes] = await Promise.allSettled([
-    fetchJsonWithTimeout(`https://oilprices.pk/api/price-history?product=Diesel&year=${year}&limit=500`),
-    fetchJsonWithTimeout(
-      'https://raw.githubusercontent.com/quantanow/pakistan-fuel-prices/main/data/prices.json',
-      10000
-    ),
-  ]);
-
-  let primaryRows: OgraRow[] =
-    primaryRes.status === 'fulfilled' && Array.isArray(primaryRes.value)
-      ? (primaryRes.value as OgraRow[])
-      : [];
-
-  // Fallback to unfiltered latest history if current-year filter returns empty
-  if (primaryRows.length === 0) {
-    try {
-      const broader = await fetchJsonWithTimeout('https://oilprices.pk/api/price-history?product=Diesel&limit=500');
-      if (Array.isArray(broader)) primaryRows = broader as OgraRow[];
-    } catch {
-      // Keep empty primaryRows
-    }
-  }
-
-  const mirrorRows: OgraRow[] =
-    mirrorRes.status === 'fulfilled' && Array.isArray(mirrorRes.value)
-      ? (mirrorRes.value as OgraRow[])
-      : [];
-
-  const primaryMap = buildDieselRecordsFromRows(primaryRows, 'OilPrices.pk (Parsed OGRA PDF)');
-  const mirrorMap = buildDieselRecordsFromRows(mirrorRows, 'quantanow GitHub Mirror (Parsed OGRA PDF)');
-
   const byDate = new Map<string, PriceHistoryRecord>();
 
   // Preserve previously cached records first (never silently lose history)
@@ -614,34 +523,7 @@ export async function syncPakistanDieselHistory(liveDiesel?: {
   for (const rec of existing) {
     byDate.set(rec.date, rec);
   }
-
-  const allDates = new Set<string>([...primaryMap.keys(), ...mirrorMap.keys()]);
-  let fetchError: string | null = null;
-  if (allDates.size === 0 && existing.length === 0) {
-    fetchError = 'Could not retrieve Pakistan diesel history from either mirror. No rates were invented.';
-  }
-
-  for (const date of allDates) {
-    const p = primaryMap.get(date);
-    const m = mirrorMap.get(date);
-    if (p && m) {
-      if (Math.abs(p.price - m.price) <= 0.01) {
-        const notificationId = p.notificationId || m.notificationId;
-        byDate.set(date, {
-          ...p,
-          sourceName: 'OilPrices.pk + GitHub Mirror (Parsed OGRA PDF)',
-          notificationId,
-          sourceUrl: notificationId
-            ? `https://www.ogra.org.pk/download/${encodeURIComponent(notificationId)}`
-            : p.sourceUrl ?? m.sourceUrl,
-        });
-      }
-      // If both sources disagree for a date, do not overwrite an existing verified entry silently
-    } else if (!byDate.has(date)) {
-      const only = p ?? m;
-      if (only) byDate.set(date, only);
-    }
-  }
+  const fetchError: string | null = null;
 
   if (liveDiesel && Number.isFinite(liveDiesel.value) && liveDiesel.value > 0) {
     const eff =

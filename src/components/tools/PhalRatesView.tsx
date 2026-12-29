@@ -261,7 +261,7 @@ export function PhalRatesView({
                   {unavailable ? (
                     <>
                       <span className="mt-1 self-start inline-flex items-center gap-1 rounded-full bg-[#9CA3AF] text-white px-2 py-0.5 text-[9.5px] font-bold leading-tight whitespace-nowrap">
-                        <span>Not Available</span>
+                        <span>{resolved.outOfSeason ? 'Not Available / Out of Season' : 'Not Available'}</span>
                         <Ban className="w-2.5 h-2.5 shrink-0" />
                       </span>
                       <div className="mt-1 flex items-center gap-1 text-[9.5px] text-[#6B7280] tabular-nums whitespace-nowrap">

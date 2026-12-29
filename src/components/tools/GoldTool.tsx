@@ -101,34 +101,34 @@ export function GoldTool({
     onRefreshRates(false);
   }, [onRefreshRates]);
 
-  // Strictly API-derived 24K rate per gram in selected currency
+  // Strictly official APGJSA announced 24K rate per tola (never calculated from world spot price)
+  const sarafa24 = rates.goldSarafa24kPkrPerTola ?? null;
+  const sarafa22 = rates.goldSarafa22kPkrPerTola ?? null;
   const fxToCurrency = getUsdToCurrencyRate(rates, currency);
   let rate24kPerGram = 0;
   let sourceLabel = t.unavailable;
   let isStale = false;
   let lastUpdatedText = '';
 
-  if (rates.goldSpotUsdPerOz && fxToCurrency > 0) {
-    rate24kPerGram = (rates.goldSpotUsdPerOz.value / TROY_OUNCE_TO_GRAMS) * fxToCurrency;
-    sourceLabel =
-      currency === 'USD'
-        ? rates.goldSpotUsdPerOz.sourceName
-        : `${rates.goldSpotUsdPerOz.sourceName} × ExchangeRate-API (USD/${currency})`;
-    isStale = Boolean(rates.goldSpotUsdPerOz.isStale || (currency !== 'USD' && rates.fxMeta?.isStale));
-    lastUpdatedText = formatRelativeTime(rates.goldSpotUsdPerOz.fetchedAt, settings.language);
+  if (sarafa24 && sarafa24.value > 0 && currency === 'PKR') {
+    rate24kPerGram = sarafa24.value / TOLA_TO_GRAMS;
+    sourceLabel = sarafa24.sourceName || 'All Pakistan Gems and Jewellers Sarafa Association';
+    isStale = Boolean(sarafa24.isStale);
+    lastUpdatedText = sarafa24.sourceUpdatedAt
+      ? formatDateDDMMYYYY(sarafa24.sourceUpdatedAt)
+      : formatRelativeTime(sarafa24.fetchedAt, settings.language);
   }
 
   // Hero unit follows country default (PK: Tola; others: country default unit)
   const heroUnit: GoldUnit = countryCfg.defaultGoldUnit;
   const heroUnitGrams = getAllGoldUnitGrams(heroUnit);
-  const activeHeroPrice = rate24kPerGram * heroUnitGrams;
+  const activeHeroPrice =
+    sarafa24 && sarafa24.value > 0 && currency === 'PKR' && heroUnit === 'tola'
+      ? sarafa24.value
+      : rate24kPerGram * heroUnitGrams;
 
   const liveUnitPrice24kForHistory =
-    currency === 'PKR'
-      ? rate24kPerGram * TOLA_TO_GRAMS
-      : rates.goldSpotUsdPerOz
-        ? rates.goldSpotUsdPerOz.value / TROY_OUNCE_TO_GRAMS
-        : 0;
+    currency === 'PKR' && sarafa24 && sarafa24.value > 0 ? sarafa24.value : 0;
 
   const syncHistory = useCallback(async () => {
     setHistoryLoading(true);
@@ -139,10 +139,7 @@ export function GoldTool({
         liveUnitPrice24kForHistory > 0
           ? {
               value: liveUnitPrice24kForHistory,
-              sourceName:
-                currency === 'PKR'
-                  ? 'Gold-API.com (Intl. Spot XAU × USD/PKR)'
-                  : 'Gold-API.com (Intl. Spot XAU/USD)',
+              sourceName: 'All Pakistan Gems and Jewellers Sarafa Association',
             }
           : undefined
       );
@@ -151,7 +148,7 @@ export function GoldTool({
     } finally {
       setHistoryLoading(false);
     }
-  }, [assetKey, currency, liveUnitPrice24kForHistory]);
+  }, [assetKey, liveUnitPrice24kForHistory]);
 
   useEffect(() => {
     let active = true;
@@ -195,7 +192,7 @@ export function GoldTool({
       ratePerGram: karatRatePerGram,
       estimatedValue,
       currency,
-      rateSourceLabel: isStale ? 'Cached Spot' : 'Intl. Spot API',
+      rateSourceLabel: 'APGJSA Sarafa',
       city: isPK ? settings.goldRateCity : settings.city,
       createdAt: Date.now(),
     });
@@ -265,16 +262,18 @@ export function GoldTool({
         lastUpdatedText={lastUpdatedText}
         isStale={isStale}
         disclaimer={t.goldLocalDisclaimer}
-        errorText={rates.error && rates.error.includes('Gold') ? rates.error : null}
+        errorText={null}
         referenceExtra={
-          rates.goldSpotUsdPerOz ? (
+          sarafa24 && sarafa24.value > 0 && currency === 'PKR' ? (
             <div className="border-t border-[#E8F5EC] pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777777] tabular-nums">
-              <span>
-                Spot XAU/oz: <strong className="text-[#171717]">${rates.goldSpotUsdPerOz.value.toFixed(2)}</strong>
-              </span>
-              {currency !== 'USD' && fxToCurrency > 0 && (
+              {sarafa22 && sarafa22.value > 0 && (
                 <span>
-                  USD/{currency}: <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
+                  22K / Tola: <strong className="text-[#171717]">{formatMoney(sarafa22.value, 'PKR')}</strong>
+                </span>
+              )}
+              {fxToCurrency > 0 && (
+                <span>
+                  SBP USD/PKR: <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
                 </span>
               )}
               <span>
@@ -286,7 +285,7 @@ export function GoldTool({
             </div>
           ) : null
         }
-        analyticsTitle={currency === 'PKR' ? '24K Gold (PKR / Tola)' : '24K Gold (USD / g Spot Ref.)'}
+        analyticsTitle={currency === 'PKR' ? '24K Gold (PKR / Tola)' : '24K Gold'}
         records={historyRecords}
         historyLoading={historyLoading}
         historyError={historyError}

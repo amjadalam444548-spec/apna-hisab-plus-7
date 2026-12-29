@@ -1,0 +1,4374 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-29T01:03:52.435Z",
+  "updatedDatePKT": "2026-12-29",
+  "nearestCityMap": {
+    "Gujranwala": "Lahore",
+    "Sialkot": "Lahore",
+    "Kasur": "Lahore",
+    "Sheikhupura": "Lahore",
+    "Okara": "Lahore",
+    "Hyderabad": "Karachi",
+    "Sukkur": "Karachi",
+    "Larkana": "Karachi",
+    "Nawabshah": "Karachi",
+    "Mirpurkhas": "Karachi",
+    "Sargodha": "Faisalabad",
+    "Jhang": "Faisalabad",
+    "TobaTekSingh": "Faisalabad",
+    "Chiniot": "Faisalabad",
+    "Bahawalpur": "Multan",
+    "Sahiwal": "Multan",
+    "DGKhan": "Multan",
+    "RahimYarKhan": "Multan",
+    "Vehari": "Multan",
+    "Mardan": "Peshawar",
+    "Abbottabad": "Peshawar",
+    "Swat": "Peshawar",
+    "Kohat": "Peshawar",
+    "Nowshera": "Peshawar",
+    "Gwadar": "Quetta",
+    "Sibi": "Quetta",
+    "Turbat": "Quetta",
+    "Chaman": "Quetta",
+    "Chakwal": "Rawalpindi",
+    "Attock": "Rawalpindi",
+    "Jhelum": "Rawalpindi",
+    "Murree": "Rawalpindi"
+  },
+  "gasBijli": {
+    "petrol": {
+      "rate": 305,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "litre",
+      "date": "2026-12-25",
+      "cadence": "daily",
+      "outOfSeason": false,
+      "sourceUrl": "https://www.ogra.org.pk/download/19598?lang=en"
+    },
+    "diesel": {
+      "rate": 314,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "litre",
+      "date": "2026-12-25",
+      "cadence": "daily",
+      "outOfSeason": false,
+      "sourceUrl": "https://www.ogra.org.pk/download/19598?lang=en"
+    },
+    "hi-octane": {
+      "rate": null,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "litre",
+      "date": null,
+      "cadence": "daily",
+      "outOfSeason": false,
+      "sourceUrl": null
+    },
+    "lpg-per-kg": {
+      "rate": null,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "kg",
+      "date": null,
+      "cadence": "monthly",
+      "outOfSeason": false,
+      "sourceUrl": null
+    },
+    "lpg-cylinder": {
+      "rate": null,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "11.8 kg",
+      "date": null,
+      "cadence": "monthly",
+      "outOfSeason": false,
+      "sourceUrl": null
+    },
+    "cng": {
+      "rate": null,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "kg",
+      "date": null,
+      "cadence": "daily",
+      "outOfSeason": false,
+      "sourceUrl": null
+    },
+    "mitti-ka-tel": {
+      "rate": null,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "litre",
+      "date": null,
+      "cadence": "daily",
+      "outOfSeason": false,
+      "sourceUrl": null
+    },
+    "bijli-unit": {
+      "rate": null,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "unit",
+      "date": null,
+      "cadence": "monthly",
+      "outOfSeason": false,
+      "sourceUrl": null
+    },
+    "sui-gas-unit": {
+      "rate": null,
+      "previousRate": null,
+      "changeAmount": 0,
+      "unit": "unit",
+      "date": null,
+      "cadence": "monthly",
+      "outOfSeason": false,
+      "sourceUrl": null
+    }
+  },
+  "cities": {
+    "Karachi": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    },
+    "Lahore": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    },
+    "Islamabad": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    },
+    "Rawalpindi": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    },
+    "Faisalabad": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    },
+    "Multan": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    },
+    "Peshawar": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    },
+    "Quetta": {
+      "sabzi": {
+        "aloo": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "pyaz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tamatar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "adrak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lehsan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "hari-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "phool-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "band-gobhi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "palak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "baingan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kheera": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gajar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "matar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bhindi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "shimla-mirch": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "mooli": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lauki": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "lemon": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "phal": {
+        "seb": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kela": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "amrood": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anaar": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "angoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "papita": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeku": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kharbooza": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "tarbooz": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "malta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "kinnow": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "nashpati": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "khajoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "daily",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      },
+      "rashan": {
+        "atta": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "10 kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cheeni": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "ghee": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "cooking-oil": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "basmati-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "aam-chawal": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-masoor": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-moong": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-mash": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "daal-chana": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "besan": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "doodh": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "litre",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "dahi": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "anda": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "dozen",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chicken": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "bara-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chhota-gosht": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "chai-patti": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "namak": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        },
+        "gur": {
+          "rate": null,
+          "previousRate": null,
+          "changeAmount": 0,
+          "unit": "kg",
+          "date": null,
+          "cadence": "weekly",
+          "outOfSeason": false,
+          "sourceUrl": null
+        }
+      }
+    }
+  },
+  "hajj": {
+    "totalCostPkr": 1075000,
+    "year": 2025,
+    "lastDateToApply": null,
+    "ballotingDate": null,
+    "date": "2025-01-01",
+    "isPreviousYear": true,
+    "sourceUrl": "https://mora.gov.pk/",
+    "lastCheckedAt": "2026-12-29T01:03:50.558Z"
+  },
+  "umrah": {
+    "startingPackagePkr": 235000,
+    "durationDays": 14,
+    "date": "2026-12-28",
+    "noteEn": "Actual rate can change by date, hotel and city.",
+    "noteUr": "اصل ریٹ تاریخ، ہوٹل اور شہر کے حساب سے بدل سکتا ہے۔"
+  }
+}

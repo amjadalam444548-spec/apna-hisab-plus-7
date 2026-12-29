@@ -279,15 +279,15 @@ export function DieselTool({
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0B7A43]" />
                       <span className="text-[#0B7A43]">
                         {isUr
-                          ? 'OilPrices.pk اور GitHub مرر دونوں متفق ہیں (24 گھنٹے خودکار چیک)'
-                          : 'OilPrices.pk & GitHub mirror match (auto-checks every 24h)'}
+                          ? 'سرکاری OGRA (ogra.org.pk) نوٹیفیکیشن — دن میں 3 بار چیک'
+                          : 'Official OGRA (ogra.org.pk) notification — updated 3x daily'}
                       </span>
                     </>
                   ) : (
                     <>
                       <AlertTriangle className="w-3.5 h-3.5 text-[#F97316]" />
                       <span className="text-[#EA580C]">
-                        {isUr ? 'تھرڈ پارٹی مرر کراس چیک انتباہ' : 'Third-party mirror verification notice'}
+                        {isUr ? 'آخری تصدیق شدہ OGRA ریٹ' : 'Last verified official OGRA rate'}
                       </span>
                     </>
                   )}
@@ -324,8 +324,8 @@ export function DieselTool({
         showAnalyticsAndHistory={isPK}
         analyticsTitle={
           isUr
-            ? 'پاکستان ہائی اسپیڈ ڈیزل (OGRA مرر ریکارڈ)'
-            : 'Pakistan High Speed Diesel (OGRA Mirror Records)'
+            ? 'پاکستان ہائی اسپیڈ ڈیزل (OGRA سرکاری ریکارڈ)'
+            : 'Pakistan High Speed Diesel (Official OGRA Records)'
         }
         records={historyRecords}
         historyLoading={historyLoading}

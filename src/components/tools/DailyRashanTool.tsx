@@ -9,42 +9,44 @@ import {
   Copy,
   Flame,
   Heart,
-  Home,
   Leaf,
   MapPin,
+  Menu,
   MessageCircle,
   RefreshCw,
   Search,
   Share2,
   SlidersHorizontal,
-  Tag,
-  User,
   Wheat,
   X,
   type LucideIcon,
 } from 'lucide-react';
-import type { AppSettings, ProfileSubPage, RatesState } from '../../types';
+import type { AppSettings, RatesState } from '../../types';
 import { ApnaHisabLogo } from '../ApnaHisabLogo';
 import { formatLocalDateTime } from '../home/BalanceHeroCard';
 import {
   buildGasBijliShareText,
+  buildOfficialGasBijliRates,
   buildPhalShareText,
   buildSabziShareText,
-  fetchDailyRateSourceSnapshot,
   formatCadenceLabel,
   loadRashanFavorites,
   loadSavedRashanCity,
   RASHAN_CITIES,
   RASHAN_ITEMS,
-  RASHAN_RATES_BY_CITY,
   resolveRashanRate,
   saveRashanCity,
   saveRashanFavorites,
-  type DailyRateSourceSnapshot,
   type RashanCategoryId,
   type RashanCity,
   type RashanItem,
 } from '../../lib/dailyRashan';
+import {
+  buildRatesByCityFromJson,
+  getCachedRatesJson,
+  loadRatesJson,
+  type RatesJsonPayload,
+} from '../../lib/ratesJson';
 import { RashanRatesView } from './RashanRatesView';
 import { SabziRatesView } from './SabziRatesView';
 import { PhalRatesView } from './PhalRatesView';
@@ -59,9 +61,10 @@ type RashanTab = 'home' | 'rates' | 'favorites';
 interface DailyRashanToolProps {
   settings: AppSettings;
   rates?: RatesState;
+  onRefreshRates?: (force?: boolean) => void;
   onBack: () => void;
   onToggleLanguage: () => void;
-  onOpenProfileSection: (section: ProfileSubPage) => void;
+  onOpenMenu: () => void;
 }
 
 interface CategoryMeta {
@@ -140,9 +143,11 @@ const CATEGORY_MAP = Object.fromEntries(CATEGORY_META.map((c) => [c.id, c])) as 
 
 export function DailyRashanTool({
   settings,
+  rates,
+  onRefreshRates,
   onBack,
   onToggleLanguage,
-  onOpenProfileSection,
+  onOpenMenu,
 }: DailyRashanToolProps) {
   const [selectedCity, setSelectedCity] = useState<RashanCity>(() => loadSavedRashanCity());
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
@@ -153,23 +158,23 @@ export function DailyRashanTool({
   const [favorites, setFavorites] = useState<string[]>(() => loadRashanFavorites());
   const [now, setNow] = useState<Date>(() => new Date());
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
-  const [sourceSnapshot, setSourceSnapshot] = useState<DailyRateSourceSnapshot | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [shareOpen, setShareOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [ratesJson, setRatesJson] = useState<RatesJsonPayload | null>(() => getCachedRatesJson());
   const cityRef = useRef<HTMLDivElement>(null);
 
-  // Fetch rates for the currently selected city from /api/rates?city=<City>
+  // Load latest rates.json (updated 3x daily by GitHub Actions) and check live Gold/Dollar
   useEffect(() => {
+    onRefreshRates?.(false);
     let active = true;
-    fetchDailyRateSourceSnapshot(selectedCity).then((snapshot) => {
-      if (active) setSourceSnapshot(snapshot);
+    void loadRatesJson(true).then((data) => {
+      if (active && data) setRatesJson(data);
     });
     return () => {
       active = false;
     };
-  }, [selectedCity]);
+  }, [onRefreshRates]);
 
   // Live clock updating every second using user's device local date & time
   useEffect(() => {
@@ -200,7 +205,6 @@ export function DailyRashanTool({
     setSelectedCity(city);
     saveRashanCity(city);
     setCityMenuOpen(false);
-    setRefreshNotice(null);
   };
 
   const toggleFavorite = (itemId: string) => {
@@ -214,15 +218,13 @@ export function DailyRashanTool({
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const snapshot = await fetchDailyRateSourceSnapshot(selectedCity);
-      setSourceSnapshot(snapshot);
-      setRefreshNotice(
-        snapshot.status === 'connected'
-          ? `Live rates updated for ${snapshot.city}${snapshot.date ? ` (${snapshot.date})` : ''}.`
-          : snapshot.message ?? `Failed to load rates for ${selectedCity}.`
-      );
+      const [freshJson] = await Promise.all([
+        loadRatesJson(true),
+        onRefreshRates?.(true),
+      ]);
+      if (freshJson) setRatesJson(freshJson);
     } finally {
-      setRefreshing(false);
+      window.setTimeout(() => setRefreshing(false), 300);
     }
   };
 
@@ -233,7 +235,7 @@ export function DailyRashanTool({
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const activeItemsCatalog = sourceSnapshot?.items ?? RASHAN_ITEMS;
+  const activeItemsCatalog = RASHAN_ITEMS;
 
   // Deduplicated, city-resolved items matching active category & search query
   const filteredItems = useMemo(() => {
@@ -255,16 +257,21 @@ export function DailyRashanTool({
     });
   }, [activeCategory, activeItemsCatalog, activeTab, favorites, normalizedQuery]);
 
-  // Strict source rule: Sabzi, Phal, Gas Bijli, and Rashan come ONLY from /api/rates
-  const apiRatesByCity = sourceSnapshot?.ratesByCity ?? RASHAN_RATES_BY_CITY;
-
-  const sourceNotice = useMemo(() => {
-    if (!sourceSnapshot || sourceSnapshot.status === 'connected') return null;
-    return (
-      sourceSnapshot.message ??
-      'Showing Not Available until RATE_API_KEY is configured for /api/rates.'
-    );
-  }, [sourceSnapshot]);
+  // All 4 tabs (Sabzi, Phal, Rashan, Gas Bijli) read from public/rates.json — Petrol & Diesel match Homepage top 3
+  const apiRatesByCity = useMemo(() => {
+    const fromJson = buildRatesByCityFromJson(ratesJson);
+    const fallbackFuel = buildOfficialGasBijliRates(rates);
+    for (const city of RASHAN_CITIES) {
+      if (!fromJson[city].util_petrol?.price && fallbackFuel[city].util_petrol?.price) {
+        fromJson[city].util_petrol = fallbackFuel[city].util_petrol;
+      }
+      if (!fromJson[city].util_diesel?.price && fallbackFuel[city].util_diesel?.price) {
+        fromJson[city].util_diesel = fallbackFuel[city].util_diesel;
+      }
+    }
+    return fromJson;
+  }, [ratesJson, rates]);
+  const sourceNotice: string | null = null;
 
   const isSearchingOnHome = activeTab === 'home' && normalizedQuery.length > 0;
   const isRashanCategoryOpen = activeTab === 'rates' && activeCategory === 'rashan';
@@ -391,10 +398,10 @@ export function DailyRashanTool({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FAF3DF] via-[#FCF7E8] to-[#F6EED8] -mx-3 px-3 pb-24">
+    <div className="min-h-screen bg-gradient-to-b from-[#FAF3DF] via-[#FCF7E8] to-[#F6EED8] -mx-3 px-3 pb-8">
       {/* Green Top Header matching reference image */}
       <header className="bg-gradient-to-b from-[#0E9144] via-[#0D863F] to-[#0A7738] text-white -mx-3 px-3.5 pt-3 pb-3.5 shadow-sm">
-        {/* Top Row: Logo + App Name + Selected City | Refresh + Language + Profile */}
+        {/* Top Row: Logo + App Name + Selected City | Refresh + Language + Menu */}
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -432,11 +439,11 @@ export function DailyRashanTool({
             </button>
             <button
               type="button"
-              onClick={() => onOpenProfileSection('main')}
-              aria-label="Profile"
+              onClick={onOpenMenu}
+              aria-label="Menu"
               className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
             >
-              <User className="w-4 h-4" />
+              <Menu className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -588,21 +595,6 @@ export function DailyRashanTool({
           </div>
         )}
 
-        {/* Refresh honest status message */}
-        {refreshNotice && (
-          <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-3 py-2 text-[11.5px] text-[#9A3412] flex items-center justify-between gap-2">
-            <span>{refreshNotice}</span>
-            <button
-              type="button"
-              onClick={() => setRefreshNotice(null)}
-              aria-label="Dismiss notice"
-              className="shrink-0 text-[#9A3412] cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
         {/* HOME VIEW: 4 Photo Category Cards + Banner (or live search results) */}
         {activeTab === 'home' && !isSearchingOnHome && (
           <>
@@ -677,7 +669,7 @@ export function DailyRashanTool({
                     Rozana ki Qeemat, Ek Jagah!
                   </p>
                   <p className="text-[11px] text-[#E8F5F0] mt-0.5 leading-snug">
-                    {selectedCity} · Source: daily-rate-1.netlify.app
+                    {selectedCity} · Pakistan
                   </p>
                 </div>
                 <button
@@ -891,103 +883,6 @@ export function DailyRashanTool({
           </div>
         </div>
       )}
-
-      {/* Daily Rashan Bottom Navigation: Home | Rates | Favorites | Profile (masks outer nav only while inside Daily Rashan) */}
-      <nav
-        aria-label="Daily Rashan navigation"
-        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 bg-white border-t border-[#E6DFCE] pb-safe"
-      >
-        <div className="grid grid-cols-4 h-16 items-center">
-          <button
-            type="button"
-            onClick={() => {
-              if (activeTab === 'home' && !isSearchingOnHome) {
-                onBack();
-              } else {
-                setSearchQuery('');
-                setActiveTab('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-            className="relative flex flex-col items-center justify-center min-h-[48px] cursor-pointer"
-            aria-current={activeTab === 'home' ? 'page' : undefined}
-          >
-            {activeTab === 'home' && (
-              <span aria-hidden="true" className="absolute top-0 w-10 h-0.5 rounded-full bg-[#F97316]" />
-            )}
-            <Home
-              className={`w-5 h-5 ${activeTab === 'home' ? 'text-[#F97316]' : 'text-[#0E8D43]'}`}
-              strokeWidth={activeTab === 'home' ? 2.4 : 1.9}
-            />
-            <span
-              className={`text-[11px] mt-1 ${
-                activeTab === 'home' ? 'font-bold text-[#F97316]' : 'font-medium text-[#6B7280]'
-              }`}
-            >
-              Home
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('rates');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="relative flex flex-col items-center justify-center min-h-[48px] cursor-pointer"
-            aria-current={activeTab === 'rates' ? 'page' : undefined}
-          >
-            {activeTab === 'rates' && (
-              <span aria-hidden="true" className="absolute top-0 w-10 h-0.5 rounded-full bg-[#F97316]" />
-            )}
-            <Tag
-              className={`w-5 h-5 ${activeTab === 'rates' ? 'text-[#F97316]' : 'text-[#0E8D43]'}`}
-              strokeWidth={activeTab === 'rates' ? 2.4 : 1.9}
-            />
-            <span
-              className={`text-[11px] mt-1 ${
-                activeTab === 'rates' ? 'font-bold text-[#F97316]' : 'font-medium text-[#6B7280]'
-              }`}
-            >
-              Rates
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('favorites');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="relative flex flex-col items-center justify-center min-h-[48px] cursor-pointer"
-            aria-current={activeTab === 'favorites' ? 'page' : undefined}
-          >
-            {activeTab === 'favorites' && (
-              <span aria-hidden="true" className="absolute top-0 w-10 h-0.5 rounded-full bg-[#F97316]" />
-            )}
-            <Heart
-              className={`w-5 h-5 ${activeTab === 'favorites' ? 'text-[#F97316]' : 'text-[#0E8D43]'}`}
-              strokeWidth={activeTab === 'favorites' ? 2.4 : 1.9}
-            />
-            <span
-              className={`text-[11px] mt-1 ${
-                activeTab === 'favorites' ? 'font-bold text-[#F97316]' : 'font-medium text-[#6B7280]'
-              }`}
-            >
-              Favorites
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenProfileSection('main')}
-            className="relative flex flex-col items-center justify-center min-h-[48px] cursor-pointer"
-          >
-            <User className="w-5 h-5 text-[#0E8D43]" strokeWidth={1.9} />
-            <span className="text-[11px] mt-1 font-medium text-[#6B7280]">Profile</span>
-          </button>
-        </div>
-      </nav>
     </div>
   );
 }

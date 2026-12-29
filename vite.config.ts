@@ -61,6 +61,51 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      // Dev-only middleware: prevent Vite from serving /api/rates.js as raw text/javascript
+      // and execute the exact same self-contained official-source handler used in production.
+      {
+        name: 'api-rates-dev-middleware',
+        apply: 'serve',
+        configureServer(server): void {
+          server.middlewares.use('/api/rates', async (req, res) => {
+            try {
+              const modPath = path.resolve(__dirname, 'api/rates.js');
+              const { default: ratesHandler } = await import(modPath);
+              const headersSent: Record<string, string> = {};
+              const mockRes = {
+                setHeader(key: string, value: string): void {
+                  headersSent[key] = String(value);
+                  res.setHeader(key, String(value));
+                },
+                status(code: number) {
+                  res.statusCode = code;
+                  return {
+                    json(obj: unknown): void {
+                      if (!headersSent['Content-Type']) {
+                        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                      }
+                      res.end(JSON.stringify(obj));
+                    },
+                    send(body: string): void {
+                      res.end(body);
+                    },
+                  };
+                },
+              };
+              await ratesHandler({ method: req.method || 'GET', query: {} }, mockRes);
+            } catch (err) {
+              res.statusCode = 500;
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.end(
+                JSON.stringify({
+                  error: 'rates_unavailable',
+                  message: err instanceof Error ? err.message : String(err),
+                })
+              );
+            }
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

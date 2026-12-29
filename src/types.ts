@@ -35,7 +35,10 @@ export type RouteId =
   | 'home_hisab'
   | 'goal_detail'
   | 'my_maps'
-  | 'daily_rashan';
+  | 'daily_rashan'
+  | 'rates_folder'
+  | 'hajj_umrah_folder'
+  | 'saving_folder';
 
 export type HomeHisabPeriod = 'all' | 'daily' | 'weekly' | 'monthly';
 
@@ -271,6 +274,8 @@ export interface RatesState {
   fxRatesByCode: Record<string, number>;
   fxMeta: RateEntry<number> | null;
   goldSpotUsdPerOz: RateEntry<number> | null;
+  goldSarafa24kPkrPerTola?: RateEntry<number> | null;
+  goldSarafa22kPkrPerTola?: RateEntry<number> | null;
   petrolPkr: RateEntry<number> | null;
   dieselPkr: RateEntry<number> | null;
   dieselCheck?: DieselCheckMeta | null;
