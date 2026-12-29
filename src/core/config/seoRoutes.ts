@@ -11,11 +11,13 @@ export interface RouteSeoMeta {
   title: string;
   description: string;
   includeInSitemap?: boolean;
+  noindex?: boolean;
   priority?: string;
   changefreq?: 'daily' | 'weekly' | 'monthly';
 }
 
 export const SITE_ORIGIN = 'https://apnahisabplus.com';
+export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png`;
 
 export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
   home: {
@@ -154,7 +156,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Saving Money Tracker | Apna Hisab Plus',
     description:
       'Track daily savings deposits and withdrawals, monitor targets, and build consistent saving habits.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.8',
     changefreq: 'weekly',
   },
@@ -164,7 +167,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Ghar Ka Hisab Kitab | Apna Hisab Plus',
     description:
       'Record daily household income and expenses (Ghar Ka Hisab) and track your accurate monthly home budget.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.8',
     changefreq: 'weekly',
   },
@@ -174,7 +178,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Business Hisab & Shop Ledger | Apna Hisab Plus',
     description:
       'Manage shop sales, purchases, expenses, net profit, cash in hand, and customer credit loans privately.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.8',
     changefreq: 'weekly',
   },
@@ -184,7 +189,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: "Today's Earning – Business Hisab | Apna Hisab Plus",
     description:
       'Record and track daily business sales and earnings in your private local shop ledger.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -194,7 +200,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: "Today's Expense – Business Hisab | Apna Hisab Plus",
     description:
       'Track daily shop purchases, bills, and business expenses privately on your device.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -204,7 +211,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: "Today's Profit – Business Hisab | Apna Hisab Plus",
     description:
       'Review net profit and loss calculations across your business earnings and expenses.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -214,7 +222,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Loan Given (Udhar Diya) – Business Hisab | Apna Hisab Plus',
     description:
       'Track customer credit, loans given, and repayments received inside Business Hisab.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -224,7 +233,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Loan Taken (Udhar Liya) – Business Hisab | Apna Hisab Plus',
     description:
       'Track supplier credit, loans taken, and repayments made inside Business Hisab.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -234,7 +244,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'How Much Money? – Cash Balance | Apna Hisab Plus',
     description:
       'Check your live business cash balance combining opening cash, earnings, expenses, and loans.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -244,7 +255,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Savings Goals & Targets | Apna Hisab Plus',
     description:
       'Track Gold, Petrol, Dollar, Business, Education, and Saving Money goals and total saved balance in one place.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.8',
     changefreq: 'weekly',
   },
@@ -254,7 +266,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'My Maps Saving Challenge | Apna Hisab Plus',
     description:
       'Create interactive saving maps challenge grids for your personal goals and check off deposits step by step.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.8',
     changefreq: 'weekly',
   },
@@ -265,6 +278,7 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     description:
       'View detailed savings progress, deposits, withdrawals, and target deadline for your selected goal.',
     includeInSitemap: false,
+    noindex: true,
   },
   insights: {
     route: 'insights',
@@ -272,7 +286,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Financial Insights & Summary | Apna Hisab Plus',
     description:
       'View charts, monthly summaries, and spending insights across your household and business accounts.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -282,7 +297,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Weekly Spending – Insights | Apna Hisab Plus',
     description:
       'See your last 7 days spending breakdown calculated privately from your recorded entries.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.6',
     changefreq: 'weekly',
   },
@@ -292,7 +308,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Top Category – Insights | Apna Hisab Plus',
     description:
       'Identify your highest expense category and percentage share of total spending.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.6',
     changefreq: 'weekly',
   },
@@ -302,7 +319,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Most Used Tool – Insights | Apna Hisab Plus',
     description:
       'Check which Apna Hisab Plus tool has the most recorded entries on your device.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.6',
     changefreq: 'weekly',
   },
@@ -312,7 +330,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Budget Health – Insights | Apna Hisab Plus',
     description:
       'Review income versus spending and savings ratios to keep your budget balanced.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.6',
     changefreq: 'weekly',
   },
@@ -322,7 +341,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Savings Goal Progress – Insights | Apna Hisab Plus',
     description:
       'Track percentage completion and total deposits across every active savings goal.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.6',
     changefreq: 'weekly',
   },
@@ -332,7 +352,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Income vs Expense – Insights | Apna Hisab Plus',
     description:
       'Compare 6-month income, expense, and savings trends in a clean chart.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.6',
     changefreq: 'weekly',
   },
@@ -342,7 +363,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Category Breakdown – Insights | Apna Hisab Plus',
     description:
       'See every expense category ranked by amount and share of your total spending.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.6',
     changefreq: 'weekly',
   },
@@ -352,7 +374,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Transaction History | Apna Hisab Plus',
     description:
       'Search and filter all recorded income, expense, and savings transactions in your local history.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.7',
     changefreq: 'weekly',
   },
@@ -362,7 +385,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Profile & Settings | Apna Hisab Plus',
     description:
       'Open My Account, My Maps, Account & Backup, and App Info inside Apna Hisab Plus.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.5',
     changefreq: 'monthly',
   },
@@ -372,7 +396,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'My Account & Region Settings | Apna Hisab Plus',
     description:
       'Change country, language, currency, city, gold unit, and optional local display preferences.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.5',
     changefreq: 'monthly',
   },
@@ -382,7 +407,8 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     title: 'Account & Backup (Local JSON) | Apna Hisab Plus',
     description:
       'Export and restore local JSON backups safely with no cloud database or login required.',
-    includeInSitemap: true,
+    includeInSitemap: false,
+    noindex: true,
     priority: '0.5',
     changefreq: 'monthly',
   },
@@ -393,6 +419,7 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     description:
       'Apna Hisab Plus works immediately on your device without creating an account or password.',
     includeInSitemap: false,
+    noindex: true,
     priority: '0.4',
     changefreq: 'monthly',
   },
@@ -403,6 +430,7 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     description:
       'Apna Hisab Plus keeps all records locally with zero login or remote authentication required.',
     includeInSitemap: false,
+    noindex: true,
     priority: '0.4',
     changefreq: 'monthly',
   },
@@ -413,6 +441,7 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     description:
       'Learn how backup works on Apna Hisab Plus and export or restore your local JSON backup file.',
     includeInSitemap: false,
+    noindex: true,
     priority: '0.4',
     changefreq: 'monthly',
   },
@@ -483,6 +512,7 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     description:
       'Copy or share your selected account summary directly on WhatsApp.',
     includeInSitemap: false,
+    noindex: true,
     priority: '0.4',
     changefreq: 'monthly',
   },
@@ -493,6 +523,7 @@ export const ROUTE_SEO_META: Record<RouteId, RouteSeoMeta> = {
     description:
       'Replay the quick welcome guide for Apna Hisab Plus tools and privacy settings.',
     includeInSitemap: false,
+    noindex: true,
     priority: '0.4',
     changefreq: 'monthly',
   },
@@ -717,10 +748,15 @@ export function applyRouteSeoMetadata(route: RouteId, goalId?: string): void {
   const meta = ROUTE_SEO_META[route] ?? ROUTE_SEO_META.home;
   document.title = meta.title;
   upsertMeta('name', 'description', meta.description);
+  upsertMeta('name', 'robots', meta.noindex ? 'noindex, nofollow' : 'index, follow');
+  upsertMeta('property', 'og:type', 'website');
   upsertMeta('property', 'og:title', meta.title);
   upsertMeta('property', 'og:description', meta.description);
+  upsertMeta('property', 'og:image', OG_IMAGE_URL);
+  upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', meta.title);
   upsertMeta('name', 'twitter:description', meta.description);
+  upsertMeta('name', 'twitter:image', OG_IMAGE_URL);
 
   const canonicalPath = getRoutePath(route, goalId);
   const canonicalUrl = `${window.location.origin}${canonicalPath}`;

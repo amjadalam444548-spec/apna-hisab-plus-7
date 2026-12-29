@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {ROUTE_SEO_META, SITE_ORIGIN} from './src/core/config/seoRoutes';
+import {OG_IMAGE_URL, ROUTE_SEO_META, SITE_ORIGIN} from './src/core/config/seoRoutes';
 
 function escapeHtmlAttr(value: string): string {
   return value
@@ -27,14 +27,23 @@ function replaceMetaContent(
   return html.replace('</head>', `    <meta ${attr}="${key}" content="${escaped}" />\n  </head>`);
 }
 
-function applySeoToHtml(baseHtml: string, title: string, description: string, url: string): string {
+function applySeoToHtml(
+  baseHtml: string,
+  title: string,
+  description: string,
+  url: string,
+  noindex = false
+): string {
   let out = baseHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(title)}</title>`);
   out = replaceMetaContent(out, 'name', 'description', description);
+  out = replaceMetaContent(out, 'name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
   out = replaceMetaContent(out, 'property', 'og:title', title);
   out = replaceMetaContent(out, 'property', 'og:description', description);
   out = replaceMetaContent(out, 'property', 'og:url', url);
+  out = replaceMetaContent(out, 'property', 'og:image', OG_IMAGE_URL);
   out = replaceMetaContent(out, 'name', 'twitter:title', title);
   out = replaceMetaContent(out, 'name', 'twitter:description', description);
+  out = replaceMetaContent(out, 'name', 'twitter:image', OG_IMAGE_URL);
   out = out.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
     `<link rel="canonical" href="${escapeHtmlAttr(url)}" />`
@@ -140,9 +149,21 @@ export default defineConfig(() => {
             return;
           }
           const baseHtml = fs.readFileSync(indexPath, 'utf8');
-          const seenPaths = new Set<string>();
+          const homeMeta = ROUTE_SEO_META.home;
+          fs.writeFileSync(
+            indexPath,
+            applySeoToHtml(
+              baseHtml,
+              homeMeta.title,
+              homeMeta.description,
+              `${SITE_ORIGIN}/`,
+              Boolean(homeMeta.noindex)
+            ),
+            'utf8'
+          );
+          const seenPaths = new Set<string>(['/']);
           for (const meta of Object.values(ROUTE_SEO_META)) {
-            if (!meta.includeInSitemap || meta.path === '/' || seenPaths.has(meta.path)) {
+            if (meta.path === '/' || seenPaths.has(meta.path)) {
               continue;
             }
             seenPaths.add(meta.path);
@@ -152,7 +173,13 @@ export default defineConfig(() => {
             const url = `${SITE_ORIGIN}${meta.path}`;
             fs.writeFileSync(
               path.join(targetDir, 'index.html'),
-              applySeoToHtml(baseHtml, meta.title, meta.description, url),
+              applySeoToHtml(
+                baseHtml,
+                meta.title,
+                meta.description,
+                url,
+                Boolean(meta.noindex)
+              ),
               'utf8'
             );
           }
