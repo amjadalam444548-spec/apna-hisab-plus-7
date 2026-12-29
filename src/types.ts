@@ -20,9 +20,35 @@ export type RouteId =
   | 'home'
   | 'map'
   | 'business'
+  | 'business_earning'
+  | 'business_expense'
+  | 'business_profit'
+  | 'business_loan_given'
+  | 'business_loan_taken'
+  | 'business_cash'
   | 'insights'
+  | 'insights_weekly'
+  | 'insights_top_category'
+  | 'insights_most_used_tool'
+  | 'insights_budget_health'
+  | 'insights_savings_progress'
+  | 'insights_income_expense'
+  | 'insights_category_breakdown'
   | 'history'
   | 'profile'
+  | 'profile_account'
+  | 'profile_backup'
+  | 'profile_create_account'
+  | 'profile_sign_in'
+  | 'profile_cloud_backup'
+  | 'profile_app_info'
+  | 'profile_rate_app'
+  | 'profile_privacy'
+  | 'profile_about'
+  | 'profile_contact'
+  | 'profile_share_rates'
+  | 'profile_whatsapp'
+  | 'profile_intro'
   | 'gold'
   | 'petrol'
   | 'dollar'
@@ -42,7 +68,39 @@ export type RouteId =
 
 export type HomeHisabPeriod = 'all' | 'daily' | 'weekly' | 'monthly';
 
-export type ProfileSubPage = 'main' | 'about' | 'privacy' | 'contact' | 'whatsapp' | 'rate_sharing';
+export type BusinessSubPage =
+  | 'hub'
+  | 'earning'
+  | 'expense'
+  | 'profit'
+  | 'loan_given'
+  | 'loan_taken'
+  | 'cash';
+
+export type InsightsSection =
+  | 'overview'
+  | 'weekly'
+  | 'top_category'
+  | 'most_used_tool'
+  | 'budget_health'
+  | 'savings_progress'
+  | 'income_expense'
+  | 'category_breakdown';
+
+export type ProfileSubPage =
+  | 'main'
+  | 'account'
+  | 'backup'
+  | 'create_account'
+  | 'sign_in'
+  | 'cloud_backup'
+  | 'app_info'
+  | 'rate_app'
+  | 'about'
+  | 'privacy'
+  | 'contact'
+  | 'whatsapp'
+  | 'rate_sharing';
 
 export type TransactionType =
   | 'income'

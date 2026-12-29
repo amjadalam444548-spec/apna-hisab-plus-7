@@ -4,19 +4,25 @@ import {
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
+  Cloud,
   Compass,
   Copy,
   Download,
+  FolderOpen,
   HardDrive,
   Info,
+  LogIn,
   Mail,
+  Map as MapIcon,
   MessageCircle,
   Share2,
   Shield,
   ShieldCheck,
+  Star,
   Trash2,
   Upload,
   User,
+  UserPlus,
 } from 'lucide-react';
 import type {
   AppSettings,
@@ -27,6 +33,7 @@ import type {
   Language,
   ProfileSubPage,
   RatesState,
+  RouteId,
   UserProfile,
 } from '../types';
 import { CITIES_BY_COUNTRY } from '../types';
@@ -38,6 +45,7 @@ import {
   getGoldUnitLabel,
 } from '../lib/countries';
 import { buildWhatsAppSummary, type LedgerSummary } from '../lib/accounting';
+import { getRoutePath } from '../lib/seoRoutes';
 import { ApnaHisabLogo } from './ApnaHisabLogo';
 import { RateSharingPage } from './profile/RateSharingPage';
 
@@ -57,6 +65,7 @@ interface ProfileViewProps {
   storageBytes: number;
   embedded?: boolean;
   onBack: () => void;
+  onNavigate?: (route: RouteId) => void;
   onSaveProfile: (profile: UserProfile) => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onExportBackup: () => void;
@@ -78,6 +87,7 @@ export function ProfileView({
   storageBytes,
   embedded = false,
   onBack,
+  onNavigate,
   onSaveProfile,
   onUpdateSettings,
   onExportBackup,
@@ -86,6 +96,7 @@ export function ProfileView({
   onReplayOnboarding,
 }: ProfileViewProps) {
   const t = getTranslations(settings.language);
+  const isUr = settings.language === 'ur';
   const countryCfg = getCountryConfig(settings.country);
   const [subPage, setSubPage] = useState<ProfileSubPage>(initialSubPage);
 
@@ -158,278 +169,133 @@ export function ProfileView({
     }
   };
 
-  if (subPage !== 'main') {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setSubPage('main')}
-            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer"
-            aria-label={t.back}
-          >
-            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-          </button>
-          <h1 className="text-xl font-bold text-[#171717]">
-            {subPage === 'about'
-              ? t.aboutUs
-              : subPage === 'privacy'
-                ? t.privacyPolicy
-                : subPage === 'contact'
-                  ? t.contactUs
-                  : subPage === 'rate_sharing'
-                    ? settings.language === 'ur'
-                      ? 'واٹس ایپ پر موجودہ ریٹس شیئر کریں'
-                      : 'Share Current Rates'
-                    : t.whatsappShare}
-          </h1>
+  const goRoute = (e: React.MouseEvent<HTMLAnchorElement>, route: RouteId) => {
+    if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (route === 'profile_intro' && onReplayOnboarding) {
+      onReplayOnboarding();
+      return;
+    }
+    onNavigate(route);
+  };
+
+  const goBackTarget = (): RouteId => {
+    if (
+      subPage === 'create_account' ||
+      subPage === 'sign_in' ||
+      subPage === 'cloud_backup'
+    ) {
+      return 'profile_backup';
+    }
+    if (
+      subPage === 'rate_app' ||
+      subPage === 'privacy' ||
+      subPage === 'about' ||
+      subPage === 'contact' ||
+      subPage === 'rate_sharing' ||
+      subPage === 'whatsapp'
+    ) {
+      return 'profile_app_info';
+    }
+    if (subPage === 'account' || subPage === 'backup' || subPage === 'app_info') {
+      return 'profile';
+    }
+    return 'home';
+  };
+
+  const handleHeaderBack = () => {
+    if (onNavigate) {
+      onNavigate(goBackTarget());
+    } else if (subPage !== 'main') {
+      setSubPage('main');
+    } else {
+      onBack();
+    }
+  };
+
+  const renderBackupCard = () => (
+    <div className="card-surface p-4 sm:p-5 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <HardDrive className="w-4 h-4 text-[#087A43] shrink-0" />
+          <h2 className="text-sm font-bold text-[#171717] truncate">
+            Local Backup &amp; Restore (JSON)
+          </h2>
         </div>
-
-        {subPage === 'rate_sharing' && (
-          <RateSharingPage settings={settings} rates={rates} />
-        )}
-
-        {subPage === 'about' && (
-          <div className="card-surface p-5 space-y-4">
-            <div className="flex items-center gap-4">
-              <ApnaHisabLogo size={64} />
-              <div>
-                <h2 className="text-lg font-bold text-[#087A43]">Apna Hisab Plus</h2>
-                <p className="font-urdu-brand text-base font-bold text-[#087A43]" dir="rtl">
-                  اپنا حساب پلس
-                </p>
-              </div>
-            </div>
-            <p className="text-sm text-[#171717] leading-relaxed">
-              Apna Hisab Plus is a global personal and small-business accounting web application supporting 10 languages, automatic IP-based country detection (no GPS), live exchange rates, country-specific gold calculators, household budgeting, business ledgers, and savings goals.
-            </p>
-            <p className="text-xs text-[#777777]">{t.localDataNotice}</p>
-          </div>
-        )}
-
-        {subPage === 'privacy' && (
-          <div className="card-surface p-5 space-y-4 text-sm text-[#171717] leading-relaxed">
-            <p className="text-xs text-[#777777]">
-              Effective for Apna Hisab Plus - Website. This Privacy Policy accurately reflects how this static, ad-free website works without user accounts, Firebase, or a private application backend.
-            </p>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">1. Approximate IP-Based Country Detection (No GPS)</h2>
-              <p className="text-[#777777]">
-                On your first visit (if country detection has not already been completed or manually overridden), Apna Hisab Plus performs an approximate IP-based country lookup using third-party geolocation services (<strong>ipwho.is</strong>, with fallback to <strong>get.geojs.io</strong>) solely to suggest your initial country, flag, currency, and local measurement units. Standard request metadata (such as your IP address and browser user agent) is transmitted directly to those services. This feature is optional—you may manually select country, language, currency, and units at any time. We never request GPS permission, never store your exact location, and never send financial records to geolocation services.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">2. LocalStorage-Based Financial Data Storage (Unencrypted)</h2>
-              <p className="text-[#777777]">
-                All financial records you create—including transactions, household income and expenses, savings goals, savings records, My Maps saving grids, business entries, loans, fuel logs, gold calculations, and local preferences—are stored exclusively inside your browser&apos;s LocalStorage on your own device as <strong>plain, unencrypted JSON data</strong>. Anyone with direct access to your unlocked device or browser profile may view or modify local storage. Clearing browser data, resetting site storage, or uninstalling your browser can permanently delete these records unless you maintain exported JSON backups.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">3. No Account or Login Requirement</h2>
-              <p className="text-[#777777]">
-                Apna Hisab Plus opens directly with zero registration, Google Login, email login, password, or authentication screens. Every financial tool works immediately without creating an account.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">4. No Firebase, No Backend &amp; No Advertisements</h2>
-              <p className="text-[#777777]">
-                This website does not use Firebase, Firestore, Firebase Authentication, advertising networks, AdSense/AdMob SDKs, analytics trackers, or any private application backend server to process or store your financial records. This release is permanently ad-free.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">5. No Cloud Financial Data Storage</h2>
-              <p className="text-[#777777]">
-                We do not upload, synchronize, or back up your financial ledger records to any cloud database or remote server operated by Apna Hisab Plus. Standard web hosting providers, however, may process routine technical request metadata (such as IP address, browser type, and request timestamp) required to serve static website files securely.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">6. No Collection of Unnecessary Personal Information</h2>
-              <p className="text-[#777777]">
-                You are never required to enter your name, email address, phone number, home address, identity number, or bank account details. Any optional display preferences you choose to fill in on the Profile page (such as a display name or shop name) remain strictly in your device&apos;s LocalStorage.
-              </p>
-            </section>
-
-            <section className="space-y-2">
-              <h2 className="font-bold text-[#087A43]">7. Third-Party External Services &amp; Public APIs</h2>
-              <p className="text-[#777777]">
-                To provide optional live market rates, fonts, and user-initiated sharing, your browser makes direct HTTPS requests to the external services listed below. Each service technically receives standard HTTP request data (such as your IP address, user agent, and requested URL). None of the market-rate, geolocation, or font services receive your personal financial records, balances, transactions, income, expenses, or savings entries.
-              </p>
-              <ul className="list-disc ps-5 space-y-1.5 text-xs text-[#777777]">
-                <li>
-                  <strong>OGRA (ogra.org.pk):</strong> Official Pakistan Petrol (MS) and High Speed Diesel (HSD) notification rates and PDF links, checked automatically every 30 minutes on the server and cached locally. Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>State Bank of Pakistan (sbp.org.pk):</strong> Official Mark-to-Market USD/PKR exchange rate reference, checked automatically every 30 minutes on the server and cached locally. Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>All Pakistan Gems and Jewellers Sarafa Association (APGJSA):</strong> Announced daily 24K and 22K gold rates per tola, checked automatically every 30 minutes on the server and cached locally (never calculated from world spot prices). Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>ipwho.is &amp; GeoJS (ipwho.is, get.geojs.io):</strong> First-visit approximate IP-based country detection (no GPS). Optional; skipped once detected or manually set. Transmits IP/user-agent only. Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>Google Fonts (fonts.googleapis.com, fonts.gstatic.com):</strong> Loads display fonts (Plus Jakarta Sans, Noto Nastaliq Urdu, Noto Sans Arabic) for UI readability across scripts. Transmits IP/user-agent and requested font files. Financial records sent: <strong>No</strong>.
-                </li>
-                <li>
-                  <strong>WhatsApp Share Links (wa.me):</strong> Opened strictly when you tap a share button. The separate <em>Share Current Rates</em> page shares public market quotes only (no private ledger data). The <em>Account Summary</em> share sends only the previewed summary text you explicitly choose to share.
-                </li>
-              </ul>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">8. JSON Export and Restore (User Responsibility)</h2>
-              <p className="text-[#777777]">
-                There are no automatic cloud backups—creating and storing backups safely is your responsibility. You can export all local records (including My Maps saving grids) as a JSON backup file at any time. When restoring a JSON backup, Apna Hisab Plus strictly validates headers, versions, IDs, dates, currencies, and numeric values before replacing LocalStorage entries, and attempts a snapshot-and-rollback if a browser storage error occurs during restoration.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">9. Local Data Deletion</h2>
-              <p className="text-[#777777]">
-                You can permanently delete individual records inside each tool or clear all LocalStorage data (including transactions, goals, savings records, business entries/loans, fuel logs, gold history, My Maps saving grids, profiles, and settings) from the Profile &amp; Settings page at any time. You can also remove stored data using your browser&apos;s site data settings. Once deleted locally, Apna Hisab Plus has no server copy to recover it.
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">10. Financial Disclaimer</h2>
-              <p className="text-[#777777]">
-                {t.disclaimerText}
-              </p>
-            </section>
-
-            <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">11. Contact Information</h2>
-              <p className="text-[#777777]">
-                If you have questions about this Privacy Policy or Apna Hisab Plus, you may contact:{' '}
-                <a
-                  href={`mailto:${encodeURIComponent(contactEmail.trim() || SUPPORT_EMAIL)}?subject=Apna%20Hisab%20Plus%20Privacy`}
-                  className="text-[#087A43] font-semibold underline"
-                >
-                  {contactEmail.trim() || SUPPORT_EMAIL}
-                </a>
-                .
-              </p>
-            </section>
-          </div>
-        )}
-
-        {subPage === 'contact' && (
-          <div className="card-surface p-5 space-y-4">
-            <p className="text-sm text-[#777777]">
-              Configure your preferred support or business contact email below.
-            </p>
-            <div>
-              <label className="block text-xs font-semibold text-[#777777] mb-1">
-                {t.email}
-              </label>
-              <input
-                type="email"
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                placeholder="name@example.com"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-sm"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleSaveProfile}
-                className="min-h-[44px] px-5 rounded-xl bg-[#087A43] text-white text-sm font-bold cursor-pointer"
-              >
-                {t.save}
-              </button>
-              {contactEmail.trim() && (
-                <a
-                  href={`mailto:${encodeURIComponent(contactEmail.trim())}?subject=Apna%20Hisab%20Plus`}
-                  className="min-h-[44px] px-5 rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] text-sm font-bold inline-flex items-center gap-2"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>{t.contactUs}</span>
-                </a>
-              )}
-            </div>
-          </div>
-        )}
-
-        {subPage === 'whatsapp' && (
-          <div className="card-surface p-5 space-y-4">
-            <pre
-              className="whitespace-pre-wrap rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-4 text-sm text-[#171717] font-sans leading-relaxed"
-              dir={settings.language === 'ur' || settings.language === 'ar' ? 'rtl' : 'ltr'}
-            >
-              {whatsappText}
-            </pre>
-            <div className="flex flex-wrap gap-2.5">
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 min-w-[180px] min-h-[46px] rounded-xl bg-[#087A43] hover:bg-[#0B7A43] text-white text-sm font-bold inline-flex items-center justify-center gap-2"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>{t.whatsappShare}</span>
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyWhatsApp}
-                className="flex-1 min-w-[140px] min-h-[46px] rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Copy className="w-4 h-4" />
-                <span>{copiedNotice ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-          </div>
-        )}
+        <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[#E8F5EC] text-[#087A43] shrink-0">
+          {(storageBytes / 1024).toFixed(1)} KB used
+        </span>
       </div>
-    );
-  }
 
-  return (
-    <div className="space-y-4">
-      {!embedded && (
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer"
-            aria-label={t.back}
-          >
-            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-          </button>
-          <div>
-            <h1 className="text-xl font-bold text-[#171717]">{t.profileTitle}</h1>
-            <p className="text-xs text-[#777777]">{t.myProfile}</p>
-          </div>
+      <p className="text-xs text-[#777777] leading-relaxed">{t.localDataNotice}</p>
+
+      <div className="rounded-xl bg-[#FFF8F0] border border-[#F97316]/35 px-3 py-2 flex items-start gap-2 text-[11px] text-[#777777]">
+        <AlertTriangle className="w-4 h-4 text-[#F97316] shrink-0 mt-0.5" />
+        <span>
+          Clearing browser data or uninstalling this browser may permanently delete your local records. No automatic cloud backup exists — export a JSON backup regularly.
+        </span>
+      </div>
+
+      {backupFeedback && (
+        <div
+          role="status"
+          className={`rounded-xl border px-3 py-2 flex items-start gap-2 text-xs font-semibold ${
+            backupFeedback.kind === 'success'
+              ? 'bg-[#E8F5EC] border-[#C4E2D2] text-[#087A43]'
+              : 'bg-red-50 border-red-200 text-red-700'
+          }`}
+        >
+          {backupFeedback.kind === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          )}
+          <span>{backupFeedback.message}</span>
         </div>
       )}
 
-      {/* No Login — Local-Only Privacy Status Card */}
-      <div className="card-surface p-4 sm:p-5 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck className="w-5 h-5 text-[#087A43] shrink-0" />
-            <h2 className="text-sm font-bold text-[#171717] truncate">{t.noLoginTitle}</h2>
-          </div>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg shrink-0 bg-[#E8F5EC] text-[#087A43] border border-[#C4E2D2]">
-            {t.localOnly}
-          </span>
-        </div>
-        <p className="text-xs text-[#777777] leading-relaxed">{t.noLoginNote}</p>
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#087A43] font-semibold">
-          <span>✓ No Account or Password</span>
-          <span>✓ No Firebase / Cloud Database</span>
-          <span>✓ No Financial Uploads</span>
-          <span>✓ Ad-Free</span>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          onClick={onExportBackup}
+          className="min-h-[42px] px-3 rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Download className="w-4 h-4" />
+          <span>{t.exportBackup}</span>
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onImportBackup(f);
+            e.target.value = '';
+          }}
+          className="hidden"
+        />
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="min-h-[42px] px-3 rounded-xl bg-[#087A43] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Upload className="w-4 h-4" />
+          <span>{t.importBackup}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onRequestWipeData}
+          className="min-h-[42px] px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Trash2 className="w-4 h-4" />
+          <span>{t.delete}</span>
+        </button>
       </div>
+    </div>
+  );
 
-      {/* Global Region, Language (10), Currency (11) & Country-Specific Gold Unit */}
+  const renderRegionAndPrefs = () => (
+    <>
       <div className="card-surface p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-[#171717]">{t.regionSettings}</h2>
@@ -450,7 +316,6 @@ export function ProfileView({
                 const c = e.target.value as Country;
                 const nextCfg = getCountryConfig(c);
                 const nextCity = CITIES_BY_COUNTRY[c]?.[0]?.id ?? nextCfg.defaultCity;
-                // Keep language independent when changing country manually
                 onUpdateSettings({
                   country: c,
                   city: nextCity,
@@ -546,7 +411,6 @@ export function ProfileView({
         </div>
       </div>
 
-      {/* Optional Local Display Preferences (Never Required) */}
       <div className="card-surface p-4 sm:p-5 space-y-4">
         <div className="space-y-0.5">
           <h2 className="text-sm font-bold text-[#171717]">
@@ -632,142 +496,506 @@ export function ProfileView({
           </div>
         </div>
       </div>
+    </>
+  );
 
-      {/* Local Data Backup & Restore */}
-      <div className="card-surface p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <HardDrive className="w-4 h-4 text-[#087A43] shrink-0" />
-            <h2 className="text-sm font-bold text-[#171717] truncate">
-              Local Backup &amp; Restore (JSON)
-            </h2>
-          </div>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[#E8F5EC] text-[#087A43] shrink-0">
-            {(storageBytes / 1024).toFixed(1)} KB used
-          </span>
-        </div>
+  const subPageTitles: Record<Exclude<ProfileSubPage, 'main'>, string> = {
+    account: isUr ? 'میرا اکاؤنٹ' : 'My Account',
+    backup: isUr ? 'اکاؤنٹ اور بیک اپ' : 'Account & Backup',
+    create_account: isUr ? 'اکاؤنٹ بنائیں' : 'Create Account',
+    sign_in: isUr ? 'سائن ان' : 'Sign In',
+    cloud_backup: isUr ? 'کلاؤڈ بیک اپ' : 'Cloud Backup',
+    app_info: isUr ? 'ایپ کی معلومات' : 'App Info',
+    rate_app: isUr ? 'ایپ کو ریٹ کریں' : 'Rate App',
+    about: t.aboutUs,
+    privacy: t.privacyPolicy,
+    contact: t.contactUs,
+    rate_sharing: isUr ? 'واٹس ایپ پر موجودہ ریٹس شیئر کریں' : 'Share Current Rates',
+    whatsapp: t.whatsappShare,
+  };
 
-        <p className="text-xs text-[#777777] leading-relaxed">{t.localDataNotice}</p>
-
-        <div className="rounded-xl bg-[#FFF8F0] border border-[#F97316]/35 px-3 py-2 flex items-start gap-2 text-[11px] text-[#777777]">
-          <AlertTriangle className="w-4 h-4 text-[#F97316] shrink-0 mt-0.5" />
-          <span>
-            Clearing browser data or uninstalling this browser may permanently delete your local records. No automatic cloud backup exists — export a JSON backup regularly.
-          </span>
-        </div>
-
-        {backupFeedback && (
-          <div
-            role="status"
-            className={`rounded-xl border px-3 py-2 flex items-start gap-2 text-xs font-semibold ${
-              backupFeedback.kind === 'success'
-                ? 'bg-[#E8F5EC] border-[#C4E2D2] text-[#087A43]'
-                : 'bg-red-50 border-red-200 text-red-700'
-            }`}
+  if (subPage !== 'main') {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleHeaderBack}
+            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer"
+            aria-label={t.back}
           >
-            {backupFeedback.kind === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-            ) : (
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            )}
-            <span>{backupFeedback.message}</span>
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <h1 className="text-xl font-bold text-[#171717]">{subPageTitles[subPage]}</h1>
+        </div>
+
+        {subPage === 'account' && renderRegionAndPrefs()}
+
+        {subPage === 'backup' && (
+          <div className="space-y-4">
+            {renderBackupCard()}
+            <div className="card-surface divide-y divide-[#E8F5F0] overflow-hidden">
+              {[
+                {
+                  route: 'profile_create_account' as RouteId,
+                  label: isUr ? 'اکاؤنٹ بنائیں' : 'Create Account',
+                  icon: UserPlus,
+                },
+                {
+                  route: 'profile_sign_in' as RouteId,
+                  label: isUr ? 'سائن ان' : 'Sign In',
+                  icon: LogIn,
+                },
+                {
+                  route: 'profile_cloud_backup' as RouteId,
+                  label: isUr ? 'کلاؤڈ بیک اپ' : 'Cloud Backup',
+                  icon: Cloud,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <a
+                    key={item.route}
+                    href={getRoutePath(item.route)}
+                    onClick={(e) => goRoute(e, item.route)}
+                    className="w-full min-h-[54px] px-4 flex items-center justify-between gap-3 hover:bg-[#E8F5EC]/50 transition-colors"
+                  >
+                    <span className="flex items-center gap-3 text-sm font-semibold text-[#171717]">
+                      <span className="w-9 h-9 rounded-xl bg-[#E8F5EC] text-[#087A43] flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      {item.label}
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-[#777777] rtl:rotate-180" />
+                  </a>
+                );
+              })}
+            </div>
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {(subPage === 'create_account' || subPage === 'sign_in') && (
+          <div className="card-surface p-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#087A43] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-[#171717]">{t.noLoginTitle}</h2>
+                <p className="text-xs text-[#087A43] font-semibold">{t.localOnly}</p>
+              </div>
+            </div>
+            <p className="text-sm text-[#374151] leading-relaxed">
+              {isUr
+                ? 'اپنا حساب پلس میں اکاؤنٹ بنانے، ای میل یا پاس ورڈ سے سائن ان کرنے کی کوئی ضرورت نہیں۔ تمام حساب کتاب، اہداف اور ریکارڈ صرف آپ کے اپنے ڈیوائس پر محفوظ رہتے ہیں۔'
+                : 'Apna Hisab Plus does not require an account, email registration, or password sign-in. Every ledger, savings goal, and setting opens immediately and stays strictly inside your own browser on this device.'}
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={getRoutePath('profile_account')}
+                onClick={(e) => goRoute(e, 'profile_account')}
+                className="min-h-[42px] px-4 rounded-xl bg-[#087A43] text-white text-xs font-bold inline-flex items-center justify-center"
+              >
+                {isUr ? 'میرا اکاؤنٹ کھولیں' : 'Open My Account'}
+              </a>
+              <a
+                href={getRoutePath('profile_backup')}
+                onClick={(e) => goRoute(e, 'profile_backup')}
+                className="min-h-[42px] px-4 rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] text-xs font-bold inline-flex items-center justify-center"
+              >
+                {isUr ? 'مقامی JSON بیک اپ' : 'Local JSON Backup'}
+              </a>
+            </div>
+          </div>
+        )}
+
+        {subPage === 'cloud_backup' && (
+          <div className="space-y-4">
+            <div className="card-surface p-5 space-y-3">
+              <div className="flex items-center gap-2 text-[#087A43]">
+                <Cloud className="w-5 h-5" />
+                <h2 className="text-sm font-bold">
+                  {isUr ? 'کلاؤڈ ڈیٹا بیس استعمال نہیں ہوتا' : 'No Cloud Database Used'}
+                </h2>
+              </div>
+              <p className="text-sm text-[#374151] leading-relaxed">
+                {isUr
+                  ? 'آپ کا مالی ریکارڈ کسی سرور یا کلاؤڈ پر اپ لوڈ نہیں ہوتا۔ حفاظت کے لیے نیچے سے JSON بیک اپ فائل ڈاؤن لوڈ کریں اور کسی بھی وقت دوبارہ بحال کریں۔'
+                  : 'Apna Hisab Plus has no Firebase or cloud backend, so your financial data is never uploaded online. Use the local JSON export and restore controls below to save a copy safely.'}
+              </p>
+            </div>
+            {renderBackupCard()}
+          </div>
+        )}
+
+        {subPage === 'app_info' && (
+          <div className="card-surface divide-y divide-[#E8F5F0] overflow-hidden">
+            {[
+              { route: 'profile_rate_app' as RouteId, label: isUr ? 'ایپ کو ریٹ کریں' : 'Rate App', icon: Star },
+              { route: 'profile_privacy' as RouteId, label: t.privacyPolicy, icon: Shield },
+              { route: 'profile_about' as RouteId, label: t.aboutUs, icon: Info },
+              { route: 'profile_contact' as RouteId, label: t.contactUs, icon: Mail },
+              {
+                route: 'profile_share_rates' as RouteId,
+                label: isUr ? 'واٹس ایپ پر موجودہ ریٹس شیئر کریں' : 'Share Current Rates on WhatsApp',
+                icon: Share2,
+              },
+              { route: 'profile_whatsapp' as RouteId, label: t.whatsappShare, icon: MessageCircle },
+              ...(onReplayOnboarding
+                ? [
+                    {
+                      route: 'profile_intro' as RouteId,
+                      label: isUr ? 'تعارف دوبارہ دیکھیں' : 'View Introduction Again',
+                      icon: Compass,
+                    },
+                  ]
+                : []),
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.route}
+                  href={getRoutePath(item.route)}
+                  onClick={(e) => goRoute(e, item.route)}
+                  className="w-full min-h-[54px] px-4 flex items-center justify-between gap-3 hover:bg-[#E8F5EC]/50 transition-colors"
+                >
+                  <span className="flex items-center gap-3 text-sm font-semibold text-[#171717]">
+                    <span className="w-9 h-9 rounded-xl bg-[#E8F5EC] text-[#087A43] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    {item.label}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-[#777777] rtl:rotate-180" />
+                </a>
+              );
+            })}
+          </div>
+        )}
+
+        {subPage === 'rate_app' && (
+          <div className="card-surface p-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#087A43] flex items-center justify-center shrink-0">
+                <Star className="w-5 h-5" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-[#171717]">Apna Hisab Plus</h2>
+                <p className="text-xs text-[#777777]">
+                  {isUr ? 'اپنی رائے اور مشورے بھیجیں' : 'Share your feedback directly'}
+                </p>
+              </div>
+            </div>
+            <p className="text-sm text-[#374151] leading-relaxed">
+              {isUr
+                ? 'آپ کی رائے ہمیں ایپ کو مزید بہتر بنانے میں مدد دیتی ہے۔ نیچے بٹن سے براہ راست ای میل کے ذریعے اپنا فیڈ بیک بھیجیں۔'
+                : 'Your feedback helps us improve Apna Hisab Plus. Since this website is ad-free and has no tracking server, send your rating or suggestions directly by email.'}
+            </p>
+            <a
+              href={`mailto:${encodeURIComponent(SUPPORT_EMAIL)}?subject=${encodeURIComponent('Apna Hisab Plus Feedback')}`}
+              className="min-h-[44px] px-5 rounded-xl bg-[#087A43] text-white text-sm font-bold inline-flex items-center gap-2"
+            >
+              <Mail className="w-4 h-4" />
+              <span>{isUr ? 'ای میل سے رائے بھیجیں' : 'Send Feedback by Email'}</span>
+            </a>
+          </div>
+        )}
+
+        {subPage === 'rate_sharing' && (
+          <RateSharingPage settings={settings} rates={rates} />
+        )}
+
+        {subPage === 'about' && (
+          <div className="card-surface p-5 space-y-4">
+            <div className="flex items-center gap-4">
+              <ApnaHisabLogo size={64} />
+              <div>
+                <h2 className="text-lg font-bold text-[#087A43]">Apna Hisab Plus</h2>
+                <p className="font-urdu-brand text-base font-bold text-[#087A43]" dir="rtl">
+                  اپنا حساب پلس
+                </p>
+              </div>
+            </div>
+            <p className="text-sm text-[#171717] leading-relaxed">
+              Apna Hisab Plus is a global personal and small-business accounting web application supporting 10 languages, automatic IP-based country detection (no GPS), live exchange rates, country-specific gold calculators, household budgeting, business ledgers, and savings goals.
+            </p>
+            <p className="text-xs text-[#777777]">{t.localDataNotice}</p>
+          </div>
+        )}
+
+        {subPage === 'privacy' && (
+          <div className="card-surface p-5 space-y-4 text-sm text-[#171717] leading-relaxed">
+            <p className="text-xs text-[#777777]">
+              Effective for Apna Hisab Plus - Website. This Privacy Policy accurately reflects how this static, ad-free website works without user accounts, Firebase, or a private application backend.
+            </p>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">1. Approximate IP-Based Country Detection (No GPS)</h2>
+              <p className="text-[#777777]">
+                On your first visit (if country detection has not already been completed or manually overridden), Apna Hisab Plus performs an approximate IP-based country lookup using third-party geolocation services (<strong>ipwho.is</strong>, with fallback to <strong>get.geojs.io</strong>) solely to suggest your initial country, flag, currency, and local measurement units. Standard request metadata (such as your IP address and browser user agent) is transmitted directly to those services. This feature is optional—you may manually select country, language, currency, and units at any time. We never request GPS permission, never store your exact location, and never send financial records to geolocation services.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">2. LocalStorage-Based Financial Data Storage (Unencrypted)</h2>
+              <p className="text-[#777777]">
+                All financial records you create—including transactions, household income and expenses, savings goals, savings records, My Maps saving grids, business entries, loans, fuel logs, gold calculations, and local preferences—are stored exclusively inside your browser&apos;s LocalStorage on your own device as <strong>plain, unencrypted JSON data</strong>. Anyone with direct access to your unlocked device or browser profile may view or modify local storage. Clearing browser data, resetting site storage, or uninstalling your browser can permanently delete these records unless you maintain exported JSON backups.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">3. No Account or Login Requirement</h2>
+              <p className="text-[#777777]">
+                Apna Hisab Plus opens directly with zero registration, Google Login, email login, password, or authentication screens. Every financial tool works immediately without creating an account.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">4. No Firebase, No Backend &amp; No Advertisements</h2>
+              <p className="text-[#777777]">
+                This website does not use Firebase, Firestore, Firebase Authentication, advertising networks, AdSense/AdMob SDKs, analytics trackers, or any private application backend server to process or store your financial records. This release is permanently ad-free.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">5. No Cloud Financial Data Storage</h2>
+              <p className="text-[#777777]">
+                We do not upload, synchronize, or back up your financial ledger records to any cloud database or remote server operated by Apna Hisab Plus. Standard web hosting providers, however, may process routine technical request metadata (such as IP address, browser type, and request timestamp) required to serve static website files securely.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">6. No Collection of Unnecessary Personal Information</h2>
+              <p className="text-[#777777]">
+                You are never required to enter your name, email address, phone number, home address, identity number, or bank account details. Any optional display preferences you choose to fill in on the Profile page (such as a display name or shop name) remain strictly in your device&apos;s LocalStorage.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h2 className="font-bold text-[#087A43]">7. Third-Party External Services &amp; Public APIs</h2>
+              <p className="text-[#777777]">
+                To provide optional live market rates, fonts, and user-initiated sharing, your browser makes direct HTTPS requests to the external services listed below. Each service technically receives standard HTTP request data (such as your IP address, user agent, and requested URL). None of the market-rate, geolocation, or font services receive your personal financial records, balances, transactions, income, expenses, or savings entries.
+              </p>
+              <ul className="list-disc ps-5 space-y-1.5 text-xs text-[#777777]">
+                <li>
+                  <strong>OGRA (ogra.org.pk):</strong> Official Pakistan Petrol (MS) and High Speed Diesel (HSD) notification rates and PDF links. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>PSO (psopk.com):</strong> Official Hi-Octane and Kerosene (SKO) fuel prices. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>PBS (pbs.gov.pk) &amp; AMIS Punjab (amis.pk):</strong> Official retail and mandi commodity prices. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>State Bank of Pakistan (sbp.org.pk):</strong> Official Mark-to-Market USD/PKR exchange rate reference. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>All Pakistan Gems and Jewellers Sarafa Association (APGJSA):</strong> Announced daily 24K and 22K gold rates per tola. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>ipwho.is &amp; GeoJS (ipwho.is, get.geojs.io):</strong> First-visit approximate IP-based country detection (no GPS). Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>Google Fonts:</strong> Loads display fonts for UI readability. Financial records sent: <strong>No</strong>.
+                </li>
+                <li>
+                  <strong>WhatsApp Share Links (wa.me):</strong> Opened strictly when you tap a share button.
+                </li>
+              </ul>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">8. JSON Export and Restore (User Responsibility)</h2>
+              <p className="text-[#777777]">
+                There are no automatic cloud backups—creating and storing backups safely is your responsibility. You can export all local records (including My Maps saving grids) as a JSON backup file at any time.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">9. Local Data Deletion</h2>
+              <p className="text-[#777777]">
+                You can permanently delete individual records inside each tool or clear all LocalStorage data from Account &amp; Backup at any time.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">10. Financial Disclaimer</h2>
+              <p className="text-[#777777]">{t.disclaimerText}</p>
+            </section>
+
+            <section className="space-y-1">
+              <h2 className="font-bold text-[#087A43]">11. Contact Information</h2>
+              <p className="text-[#777777]">
+                If you have questions about this Privacy Policy or Apna Hisab Plus, you may contact:{' '}
+                <a
+                  href={`mailto:${encodeURIComponent(contactEmail.trim() || SUPPORT_EMAIL)}?subject=Apna%20Hisab%20Plus%20Privacy`}
+                  className="text-[#087A43] font-semibold underline"
+                >
+                  {contactEmail.trim() || SUPPORT_EMAIL}
+                </a>
+                .
+              </p>
+            </section>
+          </div>
+        )}
+
+        {subPage === 'contact' && (
+          <div className="card-surface p-5 space-y-4">
+            <p className="text-sm text-[#777777]">
+              Configure your preferred support or business contact email below.
+            </p>
+            <div>
+              <label className="block text-xs font-semibold text-[#777777] mb-1">
+                {t.email}
+              </label>
+              <input
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#C4E2D2] text-sm"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleSaveProfile}
+                className="min-h-[44px] px-5 rounded-xl bg-[#087A43] text-white text-sm font-bold cursor-pointer"
+              >
+                {t.save}
+              </button>
+              <a
+                href={`mailto:${encodeURIComponent(contactEmail.trim() || SUPPORT_EMAIL)}?subject=Apna%20Hisab%20Plus`}
+                className="min-h-[44px] px-5 rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] text-sm font-bold inline-flex items-center gap-2"
+              >
+                <Mail className="w-4 h-4" />
+                <span>{t.contactUs}</span>
+              </a>
+            </div>
+          </div>
+        )}
+
+        {subPage === 'whatsapp' && (
+          <div className="card-surface p-5 space-y-4">
+            <pre
+              className="whitespace-pre-wrap rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-4 text-sm text-[#171717] font-sans leading-relaxed"
+              dir={settings.language === 'ur' || settings.language === 'ar' ? 'rtl' : 'ltr'}
+            >
+              {whatsappText}
+            </pre>
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 min-w-[180px] min-h-[46px] rounded-xl bg-[#087A43] hover:bg-[#0B7A43] text-white text-sm font-bold inline-flex items-center justify-center gap-2"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{t.whatsappShare}</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyWhatsApp}
+                className="flex-1 min-w-[140px] min-h-[46px] rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Copy className="w-4 h-4" />
+                <span>{copiedNotice ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {!embedded && (
+        <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={onExportBackup}
-            className="min-h-[42px] px-3 rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            onClick={handleHeaderBack}
+            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer"
+            aria-label={t.back}
           >
-            <Download className="w-4 h-4" />
-            <span>{t.exportBackup}</span>
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
           </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) onImportBackup(f);
-              e.target.value = '';
-            }}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="min-h-[42px] px-3 rounded-xl bg-[#087A43] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Upload className="w-4 h-4" />
-            <span>{t.importBackup}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onRequestWipeData}
-            className="min-h-[42px] px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>{t.delete}</span>
-          </button>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] text-[#087A43] flex items-center justify-center shrink-0">
+              <FolderOpen className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-[#171717]">{isUr ? 'پروفائل' : 'Profile'}</h1>
+              <p className="text-xs text-[#777777]">
+                {isUr ? 'میرا اکاؤنٹ، بیک اپ اور ایپ کی معلومات' : 'My Account, My Maps, Backup & App Info'}
+              </p>
+            </div>
+          </div>
         </div>
+      )}
+
+      {/* No Login — Local-Only Privacy Status Card */}
+      <div className="card-surface p-4 sm:p-5 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <ShieldCheck className="w-5 h-5 text-[#087A43] shrink-0" />
+            <h2 className="text-sm font-bold text-[#171717] truncate">{t.noLoginTitle}</h2>
+          </div>
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg shrink-0 bg-[#E8F5EC] text-[#087A43] border border-[#C4E2D2]">
+            {t.localOnly}
+          </span>
+        </div>
+        <p className="text-xs text-[#777777] leading-relaxed">{t.noLoginNote}</p>
       </div>
 
-      {/* Sub-page Menu */}
-      <div className="card-surface divide-y divide-[#E8F5F0]">
-        {(
-          [
-            {
-              id: 'rate_sharing' as ProfileSubPage,
-              label:
-                settings.language === 'ur'
-                  ? 'واٹس ایپ پر موجودہ ریٹس شیئر کریں'
-                  : 'Share Current Rates on WhatsApp',
-              icon: Share2,
-            },
-            { id: 'whatsapp' as ProfileSubPage, label: t.whatsappShare, icon: MessageCircle },
-            { id: 'about' as ProfileSubPage, label: t.aboutUs, icon: Info },
-            { id: 'privacy' as ProfileSubPage, label: t.privacyPolicy, icon: Shield },
-            { id: 'contact' as ProfileSubPage, label: t.contactUs, icon: Mail },
-          ]
-        ).map((item) => {
+      {/* Profile File-Folder Directory */}
+      <div className="card-surface divide-y divide-[#E8F5F0] overflow-hidden">
+        {[
+          {
+            route: 'profile_account' as RouteId,
+            label: isUr ? 'میرا اکاؤنٹ' : 'My Account',
+            desc: isUr ? 'ملک، زبان، کرنسی اور مقامی ترتیبات' : 'Country, language, currency & local display preferences',
+            icon: User,
+          },
+          {
+            route: 'my_maps' as RouteId,
+            label: isUr ? 'میرے نقشے' : 'My Maps',
+            desc: isUr ? 'بچت چیلنج گرڈز کھولیں' : 'Interactive saving challenge grids',
+            icon: MapIcon,
+          },
+          {
+            route: 'profile_backup' as RouteId,
+            label: isUr ? 'اکاؤنٹ اور بیک اپ' : 'Account & Backup',
+            desc: isUr ? 'اکاؤنٹ بنائیں، سائن ان اور کلاؤڈ / مقامی JSON بیک اپ' : 'Create Account, Sign In & Cloud / Local JSON Backup',
+            icon: HardDrive,
+          },
+          {
+            route: 'profile_app_info' as RouteId,
+            label: isUr ? 'ایپ کی معلومات' : 'App Info',
+            desc: isUr ? 'ریٹ ایپ، پرائیویسی پالیسی، تعارف، رابطہ اور شیئرنگ' : 'Rate App, Privacy Policy, About, Contact & Sharing',
+            icon: Info,
+          },
+        ].map((item) => {
           const Icon = item.icon;
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setSubPage(item.id)}
-              className="w-full min-h-[54px] px-4 flex items-center justify-between gap-3 text-start hover:bg-[#E8F5EC]/50 transition-colors cursor-pointer"
+            <a
+              key={item.route}
+              href={getRoutePath(item.route)}
+              onClick={(e) => goRoute(e, item.route)}
+              className="w-full min-h-[58px] px-4 py-3 flex items-center justify-between gap-3 text-start hover:bg-[#E8F5EC]/50 transition-colors"
             >
-              <span className="flex items-center gap-3 text-sm font-semibold text-[#171717]">
+              <span className="flex items-center gap-3 min-w-0">
                 <span className="w-9 h-9 rounded-xl bg-[#E8F5EC] text-[#087A43] flex items-center justify-center shrink-0">
                   <Icon className="w-4 h-4" />
                 </span>
-                {item.label}
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-[#171717] truncate">{item.label}</span>
+                  <span className="block text-[11.5px] text-[#777777] truncate">{item.desc}</span>
+                </span>
               </span>
-              <ChevronRight className="w-4 h-4 text-[#777777] rtl:rotate-180" />
-            </button>
+              <ChevronRight className="w-4 h-4 text-[#777777] shrink-0 rtl:rotate-180" />
+            </a>
           );
         })}
-        {onReplayOnboarding && (
-          <button
-            type="button"
-            onClick={onReplayOnboarding}
-            className="w-full min-h-[54px] px-4 flex items-center justify-between gap-3 text-start hover:bg-[#E8F5EC]/50 transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-3 text-sm font-semibold text-[#171717]">
-              <span className="w-9 h-9 rounded-xl bg-[#E8F5EC] text-[#087A43] flex items-center justify-center shrink-0">
-                <Compass className="w-4 h-4" />
-              </span>
-              {settings.language === 'ur'
-                ? 'تعارف دوبارہ دیکھیں'
-                : settings.language === 'ar'
-                  ? 'عرض المقدمة مرة أخرى'
-                  : 'View Introduction Again'}
-            </span>
-            <ChevronRight className="w-4 h-4 text-[#777777] rtl:rotate-180" />
-          </button>
-        )}
       </div>
     </div>
   );

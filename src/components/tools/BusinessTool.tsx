@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -18,6 +18,7 @@ import type {
   BusinessLoanRepayment,
   BusinessPeriod,
   BusinessProfile,
+  BusinessSubPage,
 } from '../../types';
 import { formatMoney } from '../../lib/accounting';
 import { computeBusinessSummary } from '../../lib/businessAccounting';
@@ -27,20 +28,13 @@ import { ProfitSubView } from '../business/ProfitSubView';
 import { LoanLedgerSubView } from '../business/LoanLedgerSubView';
 import { CashBalanceSubView } from '../business/CashBalanceSubView';
 
-type BusinessSubPage =
-  | 'hub'
-  | 'earning'
-  | 'expense'
-  | 'profit'
-  | 'loan_given'
-  | 'loan_taken'
-  | 'cash';
-
 interface BusinessToolProps {
   settings: AppSettings;
   businessProfile: BusinessProfile;
   entries: BusinessEntry[];
   loans: BusinessLoan[];
+  initialSubPage?: BusinessSubPage;
+  onSubPageChange?: (sub: BusinessSubPage) => void;
   onSaveBusinessProfile: (bp: BusinessProfile) => void;
   onSaveEntry: (entry: BusinessEntry) => void;
   onDeleteEntry: (entry: BusinessEntry) => void;
@@ -57,6 +51,8 @@ export function BusinessTool({
   businessProfile,
   entries,
   loans,
+  initialSubPage = 'hub',
+  onSubPageChange,
   onSaveBusinessProfile,
   onSaveEntry,
   onDeleteEntry,
@@ -69,7 +65,16 @@ export function BusinessTool({
 }: BusinessToolProps) {
   const isUr = settings.language === 'ur';
   const [period, setPeriod] = useState<BusinessPeriod>('all');
-  const [subPage, setSubPage] = useState<BusinessSubPage>('hub');
+  const [subPage, setSubPage] = useState<BusinessSubPage>(initialSubPage);
+
+  useEffect(() => {
+    setSubPage(initialSubPage);
+  }, [initialSubPage]);
+
+  const changeSubPage = (next: BusinessSubPage) => {
+    setSubPage(next);
+    onSubPageChange?.(next);
+  };
   const [editingShop, setEditingShop] = useState(false);
   const [shopName, setShopName] = useState(businessProfile.shopName);
   const [ownerName, setOwnerName] = useState(businessProfile.ownerName);
@@ -177,7 +182,7 @@ export function BusinessTool({
           lang={settings.language}
           hideBalances={settings.hideBalances}
           initialPeriod={period}
-          onBack={() => setSubPage('hub')}
+          onBack={() => changeSubPage('hub')}
           onAdd={() => setEntryModal({ open: true, kind: 'earning', editing: null })}
           onEdit={(entry) => setEntryModal({ open: true, kind: 'earning', editing: entry })}
           onDelete={onDeleteEntry}
@@ -197,7 +202,7 @@ export function BusinessTool({
           lang={settings.language}
           hideBalances={settings.hideBalances}
           initialPeriod={period}
-          onBack={() => setSubPage('hub')}
+          onBack={() => changeSubPage('hub')}
           onAdd={() => setEntryModal({ open: true, kind: 'expense', editing: null })}
           onEdit={(entry) => setEntryModal({ open: true, kind: 'expense', editing: entry })}
           onDelete={onDeleteEntry}
@@ -216,7 +221,7 @@ export function BusinessTool({
           lang={settings.language}
           hideBalances={settings.hideBalances}
           initialPeriod={period}
-          onBack={() => setSubPage('hub')}
+          onBack={() => changeSubPage('hub')}
         />
         {renderModals()}
       </>
@@ -232,7 +237,7 @@ export function BusinessTool({
           currency={settings.currency}
           lang={settings.language}
           hideBalances={settings.hideBalances}
-          onBack={() => setSubPage('hub')}
+          onBack={() => changeSubPage('hub')}
           onAddLoan={() => setLoanModal({ open: true, direction: 'given', editing: null })}
           onEditLoan={(loan) => setLoanModal({ open: true, direction: 'given', editing: loan })}
           onDeleteLoan={onDeleteLoan}
@@ -253,7 +258,7 @@ export function BusinessTool({
           currency={settings.currency}
           lang={settings.language}
           hideBalances={settings.hideBalances}
-          onBack={() => setSubPage('hub')}
+          onBack={() => changeSubPage('hub')}
           onAddLoan={() => setLoanModal({ open: true, direction: 'taken', editing: null })}
           onEditLoan={(loan) => setLoanModal({ open: true, direction: 'taken', editing: loan })}
           onDeleteLoan={onDeleteLoan}
@@ -276,7 +281,7 @@ export function BusinessTool({
           period={period}
           lang={settings.language}
           hideBalances={settings.hideBalances}
-          onBack={() => setSubPage('hub')}
+          onBack={() => changeSubPage('hub')}
           onSaveOpeningCash={handleSaveOpeningCash}
         />
         {renderModals()}
@@ -384,7 +389,7 @@ export function BusinessTool({
       subtitle: 'Mere Paas Kitne Paise Hain',
       value: formatMoney(allTimeSummary.currentBalance, settings.currency, settings.hideBalances),
       icon: Wallet,
-      onPlus: () => setSubPage('cash'),
+      onPlus: () => changeSubPage('cash'),
       plusLabel: 'Manage opening cash',
     },
   ];
@@ -543,13 +548,13 @@ export function BusinessTool({
             return (
               <div
                 key={tool.id}
-                onClick={() => setSubPage(tool.id)}
+                onClick={() => changeSubPage(tool.id)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setSubPage(tool.id);
+                    changeSubPage(tool.id);
                   }
                 }}
                 className="relative bg-white border border-[#C4E2D2] hover:border-[#087A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087A43] rounded-xl p-3.5 sm:p-5 flex flex-col justify-between aspect-square lg:aspect-[6/5] min-w-0 transition-colors cursor-pointer"

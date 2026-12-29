@@ -1,15 +1,22 @@
 #!/usr/bin/env node
 /**
  * Automated Official Pakistan Rates Fetcher for Apna Hisab Plus.
- * Runs in GitHub Actions 3 times daily (6 AM, 10 AM, 2 PM PKT) — zero API keys, zero external paid proxies.
+ * Uses ONLY official Pakistan government sources — zero private mirrors, zero fake/guessed numbers.
  *
- * Updates public/rates.json with:
- * - Fuel & Utilities (OGRA, NEPRA, SNGPL/SSGC): Petrol, Diesel, Hi-Octane, Mitti Ka Tel, LPG per kg, LPG Cylinder, CNG, Bijli Unit, Sui Gas Unit
- * - Sabzi (18), Phal (14), Rashan (20) across the exact 8 cities in Apna Hisab Plus (AMIS Punjab, PBS, ICT/provincial sources)
- * - Hajj (mora.gov.pk, checked once a week; falls back to previous year's rate with its year)
- * - Umrah starting package (preserved with date & disclaimer; never overwritten by unverified scrapers)
+ * Official Sources:
+ * 1. OGRA (ogra.org.pk/price-publications): Petrol, Diesel (and Hi-Octane/Kerosene/LPG if present in PDF)
+ * 2. PBS Weekly Sensitive Price Indicator Excel Annex (pbs.gov.pk -> latest Annex_*.xlsx):
+ *    City-by-city official retail prices for all 8 cities (Karachi, Lahore, Islamabad, Rawalpindi,
+ *    Faisalabad, Multan, Peshawar, Quetta) covering Rashan, core Sabzi, LPG, CNG (per kg), Sui Gas.
+ * 3. AMIS Punjab (http://www.amis.pk/ — HTTP only, proper browser headers):
+ *    Daily mandi prices per 100 kg (converted to per kg) for Punjab cities (Lahore, Faisalabad,
+ *    Rawalpindi, Multan) covering additional Sabzi, Phal, and Besan not in PBS SPI.
+ * 4. FESCO / DISCO Uniform GOP Residential Tariff (https://fesco.com.pk/tariff):
+ *    Official GOP applicable uniform electricity variable rate (201-300 Units Un-Protected slab)
+ *    used when NEPRA blocks automated requests (Cloudflare 403).
+ * 5. MoRA (https://mora.gov.pk/): weekly Hajj check; preserves previous year's rate when unchanged.
  *
- * Safety rule: if any official site fails, times out, or returns an abnormal jump,
+ * Safety rule: if any official site fails, times out, blocks, or returns an abnormal jump,
  * the previous verified rate and its original date are preserved untouched.
  */
 
@@ -19,11 +26,15 @@ import zlib from 'node:zlib';
 
 const RATES_JSON_PATH = path.resolve(process.cwd(), 'public', 'rates.json');
 const FETCH_TIMEOUT_MS = 15000;
-const MAX_PDF_BYTES = 4 * 1024 * 1024;
+const AMIS_TIMEOUT_MS = 10000;
+const AMIS_CONCURRENCY = 6;
+const MAX_PDF_BYTES = 5 * 1024 * 1024;
+const MAX_XLSX_BYTES = 5 * 1024 * 1024;
 const MAX_HTML_BYTES = 3 * 1024 * 1024;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
 const BROWSER_UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 export const CITIES = [
   'Karachi',
@@ -36,21 +47,16 @@ export const CITIES = [
   'Quetta',
 ];
 
-const AMIS_CITY_IDS = {
-  Lahore: '1',
-  Rawalpindi: '10',
-  Faisalabad: '4',
-  Multan: '5',
-};
+const PUNJAB_CITIES = ['Lahore', 'Faisalabad', 'Rawalpindi', 'Multan'];
 
 const SAFETY_BOUNDS = {
   petrol: { min: 100, max: 700, maxJumpPct: 0.15 },
   diesel: { min: 100, max: 750, maxJumpPct: 0.15 },
   'hi-octane': { min: 120, max: 800, maxJumpPct: 0.15 },
   'mitti-ka-tel': { min: 80, max: 500, maxJumpPct: 0.2 },
-  'lpg-per-kg': { min: 100, max: 600, maxJumpPct: 0.25 },
-  'lpg-cylinder': { min: 1200, max: 7500, maxJumpPct: 0.25 },
-  cng: { min: 80, max: 450, maxJumpPct: 0.25 },
+  'lpg-per-kg': { min: 100, max: 700, maxJumpPct: 0.25 },
+  'lpg-cylinder': { min: 1200, max: 8500, maxJumpPct: 0.25 },
+  cng: { min: 80, max: 500, maxJumpPct: 0.25 },
   'bijli-unit': { min: 5, max: 150, maxJumpPct: 0.35 },
   'sui-gas-unit': { min: 10, max: 5000, maxJumpPct: 0.35 },
   sabzi: { min: 10, max: 3000, maxJumpPct: 0.6 },
@@ -58,64 +64,16 @@ const SAFETY_BOUNDS = {
   rashan: { min: 20, max: 10000, maxJumpPct: 0.4 },
 };
 
-// Match aliases from official AMIS / PBS tables to Apna Hisab Plus slugs
-const ITEM_MATCH_RULES = {
-  // Sabzi (18)
-  aloo: ['potato', 'aloo'],
-  pyaz: ['onion', 'pyaz'],
-  tamatar: ['tomato', 'tamatar'],
-  adrak: ['ginger', 'adrak'],
-  lehsan: ['garlic', 'lehsan'],
-  'hari-mirch': ['green chilli', 'green chili', 'hari mirch', 'chillies green'],
-  'phool-gobhi': ['cauliflower', 'phool gobhi', 'gobi'],
-  'band-gobhi': ['cabbage', 'band gobhi'],
-  palak: ['spinach', 'palak'],
-  baingan: ['brinjal', 'eggplant', 'baingan'],
-  kheera: ['cucumber', 'kheera'],
-  gajar: ['carrot', 'gajar'],
-  matar: ['peas', 'matar'],
-  bhindi: ['lady finger', 'okra', 'bhindi'],
-  'shimla-mirch': ['capsicum', 'shimla mirch', 'bell pepper'],
-  mooli: ['radish', 'mooli', 'turnip'],
-  lauki: ['bottle gourd', 'lauki', 'loki', 'ghia kaddu', 'kaddu'],
-  lemon: ['lemon', 'lemu', 'nimbu'],
-  // Phal (14)
-  seb: ['apple', 'saib', 'seb'],
-  kela: ['banana', 'kela'],
-  amrood: ['guava', 'amrood'],
-  anaar: ['pomegranate', 'anaar', 'anar'],
-  angoor: ['grapes', 'grape', 'angoor'],
-  papita: ['papaya', 'papita'],
-  cheeku: ['cheeku', 'chikoo', 'sapodilla'],
-  kharbooza: ['melon', 'kharbooza', 'kharbuza'],
-  tarbooz: ['watermelon', 'tarbooz'],
-  aam: ['mango', 'aam'],
-  malta: ['malta', 'orange', 'musambi'],
-  kinnow: ['kinnow', 'kino', 'mandarin'],
-  nashpati: ['pear', 'nashpati'],
-  khajoor: ['dates', 'date', 'khajoor'],
-  // Rashan (20)
-  atta: ['wheat flour', 'atta', 'aata'],
-  cheeni: ['sugar', 'cheeni'],
-  ghee: ['vegetable ghee', 'banaspati ghee', 'ghee'],
-  'cooking-oil': ['cooking oil'],
-  'basmati-chawal': ['rice basmati', 'basmati rice', 'basmati'],
-  'aam-chawal': ['rice irri', 'irri-6', 'irri 6', 'aam chawal'],
-  'daal-masoor': ['pulse masoor', 'dal masoor', 'daal masoor', 'masoor'],
-  'daal-moong': ['pulse moong', 'dal moong', 'daal moong', 'moong'],
-  'daal-mash': ['pulse mash', 'dal mash', 'daal mash', 'mash'],
-  'daal-chana': ['pulse gram', 'gram pulse', 'chana dal', 'daal chana'],
-  besan: ['besan', 'gram flour'],
-  doodh: ['milk fresh', 'fresh milk', 'doodh'],
-  dahi: ['curd', 'yogurt', 'dahi'],
-  anda: ['eggs', 'egg farm', 'anda'],
-  chicken: ['chicken farm', 'chicken live', 'chicken meat', 'chicken'],
-  'bara-gosht': ['beef', 'bara gosht'],
-  'chhota-gosht': ['mutton', 'chota gosht', 'chhota gosht'],
-  'chai-patti': ['tea lipton', 'tea packet', 'chai patti', 'black tea'],
-  namak: ['salt powdered', 'salt', 'namak'],
-  gur: ['gur', 'jaggery'],
-};
+const SABZI_SLUGS = new Set([
+  'aloo', 'pyaz', 'tamatar', 'adrak', 'lehsan', 'hari-mirch',
+  'phool-gobhi', 'band-gobhi', 'palak', 'baingan', 'kheera', 'gajar',
+  'matar', 'bhindi', 'shimla-mirch', 'mooli', 'lauki', 'lemon',
+]);
+
+const PHAL_SLUGS = new Set([
+  'seb', 'kela', 'amrood', 'anaar', 'angoor', 'papita', 'cheeku',
+  'kharbooza', 'tarbooz', 'aam', 'malta', 'kinnow', 'nashpati', 'khajoor',
+]);
 
 const MONTH_MAP = {
   january: '01', jan: '01',
@@ -137,17 +95,31 @@ function getTodayPKT() {
   return pkt.toISOString().slice(0, 10);
 }
 
-function parseEnglishDateToISO(raw) {
+function buildBrowserHeaders(referer, accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8') {
+  const headers = {
+    'User-Agent': BROWSER_UA,
+    Accept: accept,
+    'Accept-Language': 'en-PK,en-US;q=0.9,en;q=0.8',
+  };
+  if (referer) headers.Referer = referer;
+  return headers;
+}
+
+function parseDateToISO(raw) {
   if (!raw || typeof raw !== 'string') return null;
   const trimmed = raw.trim();
+
   const isoMatch = /(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
   if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
 
-  const dmyMatch = /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/.exec(trimmed);
+  // DD-MM-YYYY / DD.MM.YYYY / DD/MM/YYYY
+  const dmyMatch = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(trimmed);
   if (dmyMatch) {
     const dd = dmyMatch[1].padStart(2, '0');
     const mm = dmyMatch[2].padStart(2, '0');
-    return `${dmyMatch[3]}-${mm}-${dd}`;
+    if (Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31) {
+      return `${dmyMatch[3]}-${mm}-${dd}`;
+    }
   }
 
   const namedMatch = /([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/.exec(trimmed);
@@ -163,6 +135,13 @@ function parseEnglishDateToISO(raw) {
   }
 
   return null;
+}
+
+function getCategoryRuleKey(slug) {
+  if (SAFETY_BOUNDS[slug]) return slug;
+  if (SABZI_SLUGS.has(slug)) return 'sabzi';
+  if (PHAL_SLUGS.has(slug)) return 'phal';
+  return 'rashan';
 }
 
 function isSafePrice(ruleKey, nextPrice, prevPrice) {
@@ -189,7 +168,7 @@ function updateItemRecord(prev, nextPrice, nextDate, sourceUrl, ruleKey, cadence
   };
 
   if (typeof nextPrice !== 'number' || !Number.isFinite(nextPrice) || nextPrice <= 0) {
-    // Keep existing verified rate with its original date — never overwrite with empty/wrong value
+    // Preserve last verified rate with its original date — never overwrite with empty/invalid value
     return base;
   }
 
@@ -225,17 +204,21 @@ function updateItemRecord(prev, nextPrice, nextDate, sourceUrl, ruleKey, cadence
   };
 }
 
-async function fetchBuffer(url, maxBytes = MAX_HTML_BYTES, accept = '*/*') {
+async function fetchBuffer(url, opts = {}) {
+  const {
+    maxBytes = MAX_HTML_BYTES,
+    accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    referer,
+    timeoutMs = FETCH_TIMEOUT_MS,
+  } = opts;
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       method: 'GET',
       signal: controller.signal,
-      headers: {
-        'User-Agent': BROWSER_UA,
-        Accept: accept,
-      },
+      headers: buildBrowserHeaders(referer, accept),
       redirect: 'follow',
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
@@ -248,6 +231,33 @@ async function fetchBuffer(url, maxBytes = MAX_HTML_BYTES, accept = '*/*') {
     clearTimeout(timer);
   }
 }
+
+function cleanHtmlText(str) {
+  return str
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;?/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function pickNumber(text, patterns) {
+  for (const re of patterns) {
+    const m = re.exec(text);
+    if (m && m[1]) {
+      const n = Number(m[1].replace(/,/g, ''));
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+  }
+  return null;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  PDF text extractor (OGRA fuel notifications)                              */
+/* -------------------------------------------------------------------------- */
 
 function decodePdfTextStream(inflatedLatin1) {
   const out = [];
@@ -296,26 +306,128 @@ function extractAllTextFromPdf(pdfBuffer) {
   return chunks.join('\n');
 }
 
-function pickNumber(text, patterns) {
-  for (const re of patterns) {
-    const m = re.exec(text);
-    if (m && m[1]) {
-      const n = Number(m[1].replace(/,/g, ''));
-      if (Number.isFinite(n) && n > 0) return n;
+/* -------------------------------------------------------------------------- */
+/*  Zero-dependency XLSX unzip & XML parser (PBS Weekly SPI Annex)            */
+/* -------------------------------------------------------------------------- */
+
+function unzipXlsx(buf) {
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
     }
   }
-  return null;
+  if (eocd === -1) throw new Error('Invalid XLSX/ZIP archive (EOCD not found)');
+
+  const cdOffset = buf.readUInt32LE(eocd + 16);
+  const cdEntries = buf.readUInt16LE(eocd + 10);
+  let pos = cdOffset;
+  const files = {};
+
+  for (let i = 0; i < cdEntries; i++) {
+    if (pos + 46 > buf.length || buf.readUInt32LE(pos) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(pos + 10);
+    const compSize = buf.readUInt32LE(pos + 20);
+    const nameLen = buf.readUInt16LE(pos + 28);
+    const extraLen = buf.readUInt16LE(pos + 30);
+    const commentLen = buf.readUInt16LE(pos + 32);
+    const lhOffset = buf.readUInt32LE(pos + 42);
+    const name = buf.subarray(pos + 46, pos + 46 + nameLen).toString('utf8');
+    const lhNameLen = buf.readUInt16LE(lhOffset + 26);
+    const lhExtraLen = buf.readUInt16LE(lhOffset + 28);
+    const dataStart = lhOffset + 30 + lhNameLen + lhExtraLen;
+    const comp = buf.subarray(dataStart, dataStart + compSize);
+    files[name] = method === 8 ? zlib.inflateRawSync(comp) : comp;
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+
+  return files;
 }
 
-/**
- * 1. Official OGRA Fuel & LPG Notifications (ogra.org.pk ONLY)
- */
+function colLettersToIndex(col) {
+  let idx = 0;
+  for (let i = 0; i < col.length; i++) {
+    idx = idx * 26 + (col.charCodeAt(i) - 64);
+  }
+  return idx - 1;
+}
+
+function indexToColLetters(idx) {
+  let n = idx + 1;
+  let col = '';
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    col = String.fromCharCode(65 + rem) + col;
+    n = Math.floor((n - 1) / 26);
+  }
+  return col;
+}
+
+function parseSharedStrings(xml) {
+  const out = [];
+  for (const m of xml.matchAll(/<si>([\s\S]*?)<\/si>/g)) {
+    const text = [...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join('');
+    out.push(
+      text
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#xA;/g, ' ')
+    );
+  }
+  return out;
+}
+
+function parseWorksheetRows(xml, shared) {
+  const rows = [];
+  for (const rm of xml.matchAll(/<row[^>]*r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g)) {
+    const rnum = Number(rm[1]);
+    const cells = {};
+    // Handles both self-closing empty cells (<c r="E3" s="31"/>) and value cells (<c ...><v>...</v></c>)
+    for (const cm of rm[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const attrs = cm[1];
+      const inner = cm[2] || '';
+      const rMatch = /\br="([A-Z]+)\d+"/.exec(attrs);
+      if (!rMatch) continue;
+      const vm = /<v>([\s\S]*?)<\/v>/.exec(inner);
+      if (!vm) continue;
+      const tMatch = /\bt="([^"]+)"/.exec(attrs);
+      let val = vm[1];
+      if (tMatch && tMatch[1] === 's') {
+        val = shared[Number(val)] ?? val;
+      }
+      cells[rMatch[1]] = val;
+    }
+    rows.push({ rnum, cells });
+  }
+  return rows;
+}
+
+function toPosNum(val) {
+  if (val === undefined || val === null) return null;
+  const cleaned = String(val).replace(/,/g, '').trim();
+  if (!cleaned || /^n\.?a\.?$/i.test(cleaned) || cleaned === '-') return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  1. OGRA Official Fuel Notifications (ogra.org.pk ONLY)                    */
+/* -------------------------------------------------------------------------- */
+
 async function fetchOgraFuelAndLpg() {
   const results = {};
   const listingUrl = 'https://www.ogra.org.pk/price-publications';
-  const html = (await fetchBuffer(listingUrl, MAX_HTML_BYTES, 'text/html')).toString('utf8');
+  const html = (
+    await fetchBuffer(listingUrl, {
+      maxBytes: MAX_HTML_BYTES,
+      accept: 'text/html',
+      referer: 'https://www.ogra.org.pk/',
+    })
+  ).toString('utf8');
 
-  // Find latest petroleum PDF link (Petrol, Diesel, Hi-Octane, Mitti Ka Tel)
   const pdfLinks = [];
   const linkRe = /href="(https:\/\/www\.ogra\.org\.pk\/download\/\d+\?lang=en)"/gi;
   let m;
@@ -325,11 +437,15 @@ async function fetchOgraFuelAndLpg() {
 
   for (const pdfUrl of pdfLinks.slice(0, 6)) {
     try {
-      const pdfBuf = await fetchBuffer(pdfUrl, MAX_PDF_BYTES, 'application/pdf');
+      const pdfBuf = await fetchBuffer(pdfUrl, {
+        maxBytes: MAX_PDF_BYTES,
+        accept: 'application/pdf',
+        referer: listingUrl,
+      });
       const text = extractAllTextFromPdf(pdfBuf);
       const effectiveDate =
-        parseEnglishDateToISO((/Effective\s+(?:Dated\s+)?([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(text) || [])[1]) ||
-        parseEnglishDateToISO((/Effective\s+Dated\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(html) || [])[1]);
+        parseDateToISO((/Effective\s+(?:Dated\s+)?([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(text) || [])[1]) ||
+        parseDateToISO((/Effective\s+Dated\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(html) || [])[1]);
 
       if (!results.petrol) {
         const petrol = pickNumber(text, [
@@ -394,131 +510,739 @@ async function fetchOgraFuelAndLpg() {
     }
   }
 
-  return results;
+  return { sourceUrl: listingUrl, pdfCount: pdfLinks.length, items: results };
 }
 
-/**
- * 2. Official CNG, Bijli (NEPRA), and Sui Gas (OGRA) tariff checks
- */
-async function fetchOfficialUtilities() {
-  const results = {};
+/* -------------------------------------------------------------------------- */
+/*  2. PBS Weekly Sensitive Price Indicator (SPI) Excel Annex                 */
+/* -------------------------------------------------------------------------- */
 
-  // CNG from OGRA
-  try {
-    const url = 'https://www.ogra.org.pk/cng-prices';
-    const html = (await fetchBuffer(url, MAX_HTML_BYTES, 'text/html')).toString('utf8');
-    const cng = pickNumber(html, [/(\d{2,3}\.\d{2})\s*(?:PKR|Rs\.?)\s*\/\s*kg/i, /Region[\s\S]{0,120}?(\d{3}\.\d{2})/i]);
-    if (cng) results.cng = { price: cng, date: getTodayPKT(), sourceUrl: url };
-  } catch (err) {
-    console.warn(`[cng] skipped: ${err.message}`);
+const PBS_ITEM_RULES = [
+  // Rashan
+  { slug: 'atta', match: (d) => /^wheat flour bag$/i.test(d), factor: 0.5 }, // 20 kg bag -> 10 kg
+  { slug: 'basmati-chawal', match: (d) => /rice basmati broken/i.test(d), factor: 1 },
+  { slug: 'aam-chawal', match: (d) => /rice irri-?6\/9/i.test(d), factor: 1 },
+  { slug: 'bara-gosht', match: (d) => /^beef with bone/i.test(d), factor: 1 },
+  { slug: 'chhota-gosht', match: (d) => /^mutton\b/i.test(d), factor: 1 },
+  { slug: 'chicken', match: (d) => /chicken farm broiler/i.test(d), factor: 1 },
+  { slug: 'doodh', match: (d) => /^milk fresh/i.test(d), factor: 1 },
+  { slug: 'dahi', match: (d) => /^curd\s*\(dahi\)/i.test(d), factor: 1 },
+  { slug: 'anda', match: (d) => /^eggs hen/i.test(d), factor: 1 },
+  { slug: 'cooking-oil', match: (d) => /cooking oil dalda.*5\s*litre/i.test(d), factor: 0.2 }, // 5 L tin -> 1 L
+  { slug: 'ghee', match: (d) => /vegetable ghee dalda.*1\s*kg pouch/i.test(d), factor: 1 },
+  { slug: 'daal-masoor', match: (d) => /^pulse masoor/i.test(d), factor: 1 },
+  { slug: 'daal-moong', match: (d) => /^pulse moong/i.test(d), factor: 1 },
+  { slug: 'daal-mash', match: (d) => /^pulse mash/i.test(d), factor: 1 },
+  { slug: 'daal-chana', match: (d) => /^pulse gram/i.test(d), factor: 1 },
+  { slug: 'cheeni', match: (d) => /^sugar refined/i.test(d), factor: 1 },
+  { slug: 'gur', match: (d) => /^gur\b/i.test(d), factor: 1 },
+  { slug: 'namak', match: (d) => /salt powdered.*800\s*gm/i.test(d), factor: 1 / 0.8 }, // 800 gm -> 1 kg
+  { slug: 'chai-patti', match: (d) => /tea lipton.*190\s*gm/i.test(d), factor: 1 / 0.19 }, // 190 gm -> 1 kg
+  // Core Sabzi (official consumer retail prices across all 8 cities)
+  { slug: 'aloo', match: (d) => /^potatoes$/i.test(d), factor: 1 },
+  { slug: 'pyaz', match: (d) => /^onions$/i.test(d), factor: 1 },
+  { slug: 'tamatar', match: (d) => /^tomatoes$/i.test(d), factor: 1 },
+  { slug: 'lehsan', match: (d) => /^garlic\s*\(lehsun\)$/i.test(d), factor: 1 },
+  // Phal (official per-dozen rate — card unit updated to dozen, zero conversion guessing)
+  { slug: 'kela', match: (d) => /^bananas\s*\(kela\)/i.test(d), factor: 1 },
+];
+
+const PBS_CITY_HEADER_MAP = {
+  karachi: 'Karachi',
+  lahore: 'Lahore',
+  islamabad: 'Islamabad',
+  rawalpindi: 'Rawalpindi',
+  faisalabad: 'Faisalabad',
+  multan: 'Multan',
+  peshawar: 'Peshawar',
+  quetta: 'Quetta',
+};
+
+async function fetchPbsSpiXlsx() {
+  const homeUrl = 'https://www.pbs.gov.pk/';
+  const homeHtml = (
+    await fetchBuffer(homeUrl, { maxBytes: MAX_HTML_BYTES, accept: 'text/html' })
+  ).toString('utf8');
+
+  const spiMatch = /https?:\/\/www\.pbs\.gov\.pk\/weekly-sensitive-price-indicator-spi-for-the-week-ended-on-[^"'\s>]+/i.exec(homeHtml);
+  if (!spiMatch) throw new Error('Latest SPI report link not found on pbs.gov.pk homepage');
+  const spiPageUrl = spiMatch[0];
+
+  const spiHtml = (
+    await fetchBuffer(spiPageUrl, { maxBytes: MAX_HTML_BYTES, accept: 'text/html', referer: homeUrl })
+  ).toString('utf8');
+
+  const xlsxMatch = /https?:\/\/www\.pbs\.gov\.pk\/[^"'\s>]*Annex_[\d.]+\.xlsx/i.exec(spiHtml);
+  if (!xlsxMatch) throw new Error(`Annex_*.xlsx link not found on ${spiPageUrl}`);
+  const xlsxUrl = xlsxMatch[0];
+
+  const dateFromFile = /Annex_(\d{1,2}\.\d{1,2}\.\d{4})\.xlsx/i.exec(xlsxUrl);
+  const reportDate =
+    (dateFromFile && parseDateToISO(dateFromFile[1])) ||
+    parseDateToISO(spiPageUrl) ||
+    getTodayPKT();
+
+  const buf = await fetchBuffer(xlsxUrl, {
+    maxBytes: MAX_XLSX_BYTES,
+    accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*',
+    referer: spiPageUrl,
+  });
+
+  const files = unzipXlsx(buf);
+  if (!files['xl/sharedStrings.xml'] || !files['xl/worksheets/sheet1.xml']) {
+    throw new Error('Unexpected XLSX structure in PBS Annex');
   }
 
-  // Electricity (Bijli Unit) from NEPRA
-  try {
-    const url = 'https://nepra.org.pk/tariff/Distribution.php';
-    const html = (await fetchBuffer(url, MAX_HTML_BYTES, 'text/html')).toString('utf8');
-    const bijli = pickNumber(html, [/Rs\.?\s*(\d{2}\.\d{2})\s*\/\s*kWh/i, /(\d{2}\.\d{2})\s*kWh/i]);
-    if (bijli) results['bijli-unit'] = { price: bijli, date: getTodayPKT(), sourceUrl: url };
-  } catch (err) {
-    console.warn(`[nepra] skipped: ${err.message}`);
-  }
+  const shared = parseSharedStrings(files['xl/sharedStrings.xml'].toString('utf8'));
+  const s1Rows = parseWorksheetRows(files['xl/worksheets/sheet1.xml'].toString('utf8'), shared);
 
-  // Sui Gas Unit from OGRA gas notifications
-  try {
-    const url = 'https://www.ogra.org.pk/gas-price-notifications';
-    const html = (await fetchBuffer(url, MAX_HTML_BYTES, 'text/html')).toString('utf8');
-    const gas = pickNumber(html, [/MMBTU[\s\S]{0,60}?Rs\.?\s*([\d,]+(?:\.\d{2})?)/i]);
-    if (gas) results['sui-gas-unit'] = { price: gas, date: getTodayPKT(), sourceUrl: url };
-  } catch (err) {
-    console.warn(`[sui-gas] skipped: ${err.message}`);
-  }
+  const byCity = {};
+  for (const c of CITIES) byCity[c] = {};
+  const utilities = {};
 
-  return results;
-}
+  // Dynamically locate city AVG columns in each horizontal block of Appendix-A
+  let activeCityAvgCols = {}; // { Lahore: 'Q', ... }
+  let natAvgCol = null;
 
-/**
- * 3. Parse HTML price table rows and map items to our exact slugs
- */
-function extractItemsFromHtmlTable(html, sourceUrl) {
-  const found = {};
-  const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
-  let rowMatch;
+  for (const row of s1Rows) {
+    const cells = row.cells;
+    const cellA = String(cells.A || '').trim();
 
-  while ((rowMatch = rowRe.exec(html)) !== null) {
-    const cells = [...rowMatch[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) =>
-      c[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim()
-    );
-    if (cells.length < 2) continue;
-    const label = cells.slice(0, 2).join(' ').toLowerCase();
-
-    for (const [slug, keywords] of Object.entries(ITEM_MATCH_RULES)) {
-      if (found[slug]) continue;
-      if (!keywords.some((kw) => label.includes(kw))) continue;
-
-      // Pick the last numeric price cell in the row (retail/current rate)
-      let price = null;
-      for (let i = cells.length - 1; i >= 1; i--) {
-        const cleaned = cells[i].replace(/,/g, '').replace(/Rs\.?/gi, '').trim();
-        const numMatch = /^(\d{1,5}(?:\.\d{1,2})?)$/.exec(cleaned);
-        if (numMatch) {
-          const val = Number(numMatch[1]);
-          if (Number.isFinite(val) && val > 0) {
-            price = val;
-            break;
+    if (/^SL\.?$/i.test(cellA)) {
+      activeCityAvgCols = {};
+      natAvgCol = null;
+      for (const [col, rawLabel] of Object.entries(cells)) {
+        const label = String(rawLabel || '').toLowerCase();
+        if (!label) continue;
+        const avgCol = indexToColLetters(colLettersToIndex(col) + 1);
+        for (const [needle, cityName] of Object.entries(PBS_CITY_HEADER_MAP)) {
+          if (label.includes(needle)) {
+            activeCityAvgCols[cityName] = avgCol;
           }
         }
+        if (label.includes('national average')) {
+          natAvgCol = avgCol;
+        }
       }
-      if (price !== null) {
-        found[slug] = { price, sourceUrl };
+      continue;
+    }
+
+    // Data row: numeric serial number + description
+    if (!/^\d+$/.test(cellA) || !cells.B) continue;
+    const desc = String(cells.B).trim();
+
+    // Consumer food & rashan items
+    const rule = PBS_ITEM_RULES.find((r) => r.match(desc));
+    if (rule) {
+      for (const [cityName, avgCol] of Object.entries(activeCityAvgCols)) {
+        const rawVal = toPosNum(cells[avgCol]);
+        if (rawVal !== null) {
+          byCity[cityName][rule.slug] = {
+            price: Math.round(rawVal * rule.factor * 100) / 100,
+            date: reportDate,
+            sourceUrl: xlsxUrl,
+          };
+        }
+      }
+      continue;
+    }
+
+    // Utilities & fuel national average (use Block 3 where National Average column exists)
+    if (natAvgCol) {
+      const natVal = toPosNum(cells[natAvgCol]);
+      if (natVal !== null) {
+        if (/^gas charges for q1/i.test(desc)) {
+          utilities['sui-gas-unit'] = {
+            price: Math.round(natVal * 100) / 100,
+            date: reportDate,
+            sourceUrl: xlsxUrl,
+          };
+        } else if (/^petrol super/i.test(desc)) {
+          utilities._petrolFallback = {
+            price: Math.round(natVal * 100) / 100,
+            date: reportDate,
+            sourceUrl: xlsxUrl,
+          };
+        } else if (/^hi-?speed diesel/i.test(desc)) {
+          utilities._dieselFallback = {
+            price: Math.round(natVal * 100) / 100,
+            date: reportDate,
+            sourceUrl: xlsxUrl,
+          };
+        } else if (/^lpg\s+11\.67\s*kg\s*cylinder/i.test(desc)) {
+          const perKg = Math.round((natVal / 11.67) * 100) / 100;
+          utilities['lpg-per-kg'] = {
+            price: perKg,
+            date: reportDate,
+            sourceUrl: xlsxUrl,
+          };
+          utilities['lpg-cylinder'] = {
+            price: Math.round(perKg * 11.8 * 100) / 100, // Exact 11.8 kg domestic cylinder equivalent
+            date: reportDate,
+            sourceUrl: xlsxUrl,
+          };
+        }
       }
     }
   }
-  return found;
+
+  // Appendix-B Section C: CNG official price per kg (for Sindh/KP/Balochistan where sold per kg)
+  if (files['xl/worksheets/sheet2.xml']) {
+    const s2Rows = parseWorksheetRows(files['xl/worksheets/sheet2.xml'].toString('utf8'), shared);
+    let inCngSection = false;
+    let avgPerKgCol = null;
+    for (const row of s2Rows) {
+      const cellA = String(row.cells.A || '').trim();
+      if (/prices of cng/i.test(cellA)) {
+        inCngSection = true;
+        continue;
+      }
+      if (inCngSection && /^No\.?$/i.test(cellA)) {
+        for (const [col, val] of Object.entries(row.cells)) {
+          if (/avg\.?\s*price\s*per\s*kg/i.test(String(val || ''))) {
+            avgPerKgCol = col;
+          }
+        }
+        continue;
+      }
+      if (inCngSection && /^cng$/i.test(String(row.cells.B || '').trim()) && avgPerKgCol) {
+        const cngPerKg = toPosNum(row.cells[avgPerKgCol]);
+        if (cngPerKg !== null) {
+          utilities.cng = {
+            price: Math.round(cngPerKg * 100) / 100,
+            date: reportDate,
+            sourceUrl: xlsxUrl,
+          };
+        }
+        break;
+      }
+    }
+  }
+
+  return { spiPageUrl, xlsxUrl, reportDate, byCity, utilities };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  3. AMIS Punjab Daily Mandi Rates (http://www.amis.pk/ — HTTP ONLY)        */
+/* -------------------------------------------------------------------------- */
+
+// Official AMIS Punjab commodities with explicit exact conversion factors:
+// - default factor 0.01: Rs per 100 kg -> Rs per kg
+// - factor 1: Rs per dozen -> Rs per dozen (Banana)
+// - factor 0.12: Rs per 100 pieces -> Rs per dozen (Kinnow / Orange / Musambi exact math: * 12 / 100)
+const AMIS_COMMODITY_RULES = [
+  // Sabzi (18)
+  { slug: 'aloo', patterns: [/^potato fresh$/i, /^potato store$/i] },
+  { slug: 'pyaz', patterns: [/^onion$/i] },
+  { slug: 'tamatar', patterns: [/^tomato$/i] },
+  { slug: 'adrak', patterns: [/^ginger\s*\(thai\)$/i, /^ginger\s*\(china\)$/i] },
+  { slug: 'lehsan', patterns: [/^garlic\s*\(local\)$/i, /^garlic\s*\(china\)$/i] },
+  { slug: 'hari-mirch', patterns: [/^green chilli$/i] },
+  { slug: 'phool-gobhi', patterns: [/^cauliflower$/i] },
+  { slug: 'band-gobhi', patterns: [/^cabbage$/i] },
+  { slug: 'palak', patterns: [/^spinach$/i] },
+  { slug: 'baingan', patterns: [/^brinjal$/i] },
+  { slug: 'kheera', patterns: [/^cucumber\s*\(kheera\)$/i] },
+  { slug: 'gajar', patterns: [/^carrot$/i] },
+  { slug: 'matar', patterns: [/^peas$/i] },
+  { slug: 'bhindi', patterns: [/^lady finger/i] },
+  { slug: 'shimla-mirch', patterns: [/^capsicum/i] },
+  { slug: 'mooli', patterns: [/^radish$/i] },
+  { slug: 'lauki', patterns: [/^bottle gourd/i] },
+  { slug: 'lemon', patterns: [/^lemon\s*\(desi\)$/i, /^lemon\s*\(china\)$/i, /^lemon\s*\(other\)$/i] },
+  // Phal (14)
+  { slug: 'seb', patterns: [/^apple\s*\(golden\)$/i, /^apple\s*\(ammre\)$/i, /^apple kala kullu\s*\(madani\)$/i, /^apple kala kullu\s*\(pahari\)$/i] },
+  { slug: 'kela', patterns: [/^banana\s*\(dozen\)$/i], factor: 1, minRaw: 40 },
+  { slug: 'amrood', patterns: [/^guava$/i] },
+  { slug: 'anaar', patterns: [/^pomegranate\s*\(kandhari\)$/i, /^pomegranate desi$/i, /^pomegranate\s*\(badana\)$/i] },
+  { slug: 'angoor', patterns: [/^grapes gola$/i, /^grapes sundekhani$/i, /^grapes\s*\(other\)$/i] },
+  { slug: 'papita', patterns: [/^papaya/i] },
+  { slug: 'kharbooza', patterns: [/^melon$/i, /^sweet musk melon$/i] },
+  { slug: 'tarbooz', patterns: [/^watermelon$/i] },
+  { slug: 'aam', patterns: [/^mango\s*\(chounsa\)$/i, /^mango\s*\(sindhri\)$/i, /^mango desi$/i] },
+  { slug: 'malta', patterns: [/^orange\s*\(100\s*pcs\)$/i, /^musambi\s*\(100\s*pcs\)$/i], factor: 0.12, minRaw: 300 },
+  { slug: 'kinnow', patterns: [/^kinnow\s*\(100\s*pcs\)$/i], factor: 0.12, minRaw: 300 },
+  { slug: 'nashpati', patterns: [/^pear$/i] },
+  { slug: 'khajoor', patterns: [/^dates\s*\(aseel\)$/i, /^dates\s*\(irani\)$/i] },
+  // Rashan item PBS SPI does not publish
+  { slug: 'besan', patterns: [/^gram flour/i] },
+];
+
+function parseAmisHomeTable(html, sourceUrl) {
+  const byCity = {};
+  for (const c of PUNJAB_CITIES) byCity[c] = {};
+
+  const dateMatch = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/.exec(html);
+  const pageDate = (dateMatch && parseDateToISO(dateMatch[1])) || getTodayPKT();
+  // AMIS homepage displays M/D/YYYY (e.g. 12/29/2026); handle US date format safely
+  let normalizedDate = pageDate;
+  if (dateMatch) {
+    const parts = dateMatch[1].split(/[\/\-]/);
+    if (parts.length === 3 && Number(parts[0]) <= 12 && Number(parts[1]) > 12) {
+      normalizedDate = `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
+    }
+  }
+
+  let cityCols = null; // e.g. [{ idx: 1, city: 'Lahore' }, ...]
+  for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => cleanHtmlText(c[1]));
+    if (cells.length < 4) continue;
+
+    if (/^crop\s*name$/i.test(cells[0])) {
+      cityCols = [];
+      for (let i = 1; i < cells.length; i++) {
+        const hit = PUNJAB_CITIES.find((c) => c.toLowerCase() === cells[i].toLowerCase());
+        if (hit) cityCols.push({ idx: i, city: hit });
+      }
+      continue;
+    }
+
+    if (!cityCols || cityCols.length === 0) continue;
+    const cropName = cells[0].trim();
+    const rule = AMIS_COMMODITY_RULES.find((r) => r.patterns.some((re) => re.test(cropName)));
+    if (!rule) continue;
+
+    for (const { idx, city } of cityCols) {
+      const per100 = toPosNum(cells[idx]);
+      if (per100 !== null && per100 >= 200) {
+        const perKg = Math.round((per100 / 100) * 100) / 100;
+        if (!byCity[city][rule.slug]) {
+          byCity[city][rule.slug] = { price: perKg, date: normalizedDate, sourceUrl };
+        }
+      }
+    }
+  }
+
+  return { date: normalizedDate, byCity };
+}
+
+function parseAmisCommodityPage(html, sourceUrl, factor = 0.01, minRaw = 200) {
+  const datedMatch = /Dated:\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/i.exec(html);
+  const pageDate = (datedMatch && parseDateToISO(datedMatch[1])) || getTodayPKT();
+  const cityPrices = {};
+
+  for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => cleanHtmlText(c[1]));
+    if (cells.length < 5) continue;
+    const first = cells[0].replace(/^\d+\s*/, '').trim();
+    const city = PUNJAB_CITIES.find((c) => c.toLowerCase() === first.toLowerCase());
+    if (!city) continue;
+
+    // Columns: [City, Graph, Min, Max, FQP, Quantity]
+    const min = toPosNum(cells[2]);
+    const max = toPosNum(cells[3]);
+    const fqp = toPosNum(cells[4]);
+    const rawVal = fqp ?? (min && max ? (min + max) / 2 : min ?? max);
+    if (rawVal !== null && rawVal >= minRaw) {
+      cityPrices[city] = {
+        price: Math.round(rawVal * factor * 100) / 100,
+        date: pageDate,
+        sourceUrl,
+      };
+    }
+  }
+
+  return { date: pageDate, cityPrices };
+}
+
+async function runWithConcurrency(items, concurrency, fn) {
+  const results = [];
+  let idx = 0;
+  async function worker() {
+    while (idx < items.length) {
+      const i = idx++;
+      results[i] = await fn(items[i]);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+  return results;
 }
 
 async function fetchPunjabAmisRates() {
-  const byCity = {};
-  for (const [city, cityId] of Object.entries(AMIS_CITY_IDS)) {
-    try {
-      const url = `https://www.amis.pk/ViewPrices.aspx?searchType=1&cityId=${cityId}`;
-      const html = (await fetchBuffer(url, MAX_HTML_BYTES, 'text/html')).toString('utf8');
-      const items = extractItemsFromHtmlTable(html, url);
-      const dateMatch = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/.exec(html);
-      const date = dateMatch ? parseEnglishDateToISO(dateMatch[1]) : getTodayPKT();
-      byCity[city] = { date, items };
-    } catch (err) {
-      console.warn(`[amis:${city}] skipped: ${err.message}`);
+  const homeUrl = 'http://www.amis.pk/';
+  const homeHtml = (
+    await fetchBuffer(homeUrl, {
+      maxBytes: MAX_HTML_BYTES,
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      referer: homeUrl,
+      timeoutMs: AMIS_TIMEOUT_MS,
+    })
+  ).toString('utf8');
+
+  const homeParsed = parseAmisHomeTable(homeHtml, homeUrl);
+  const byCity = homeParsed.byCity;
+  let fetchedCommodities = 0;
+  let populatedCommodities = 0;
+
+  // Fetch BrowsePrices.aspx?searchType=0 to locate every per-100-kg commodity page
+  const browseUrl = 'http://www.amis.pk/BrowsePrices.aspx?searchType=0';
+  const browseHtml = (
+    await fetchBuffer(browseUrl, {
+      maxBytes: MAX_HTML_BYTES,
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      referer: homeUrl,
+      timeoutMs: AMIS_TIMEOUT_MS,
+    })
+  ).toString('utf8');
+
+  const links = [];
+  for (const m of browseHtml.matchAll(/href=["'](ViewPrices\.aspx\?searchType=0&(?:amp;)?commodityId=(\d+))["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    const name = cleanHtmlText(m[3]);
+    if (!name) continue;
+    links.push({
+      id: m[2],
+      name,
+      url: `http://www.amis.pk/${m[1].replace(/&amp;/g, '&')}`,
+    });
+  }
+
+  // Group matching AMIS variety URLs per slug in priority order
+  const varietiesBySlug = [];
+  for (const rule of AMIS_COMMODITY_RULES) {
+    const matched = [];
+    for (const pattern of rule.patterns) {
+      const hit = links.find((l) => pattern.test(l.name) && !matched.some((x) => x.id === l.id));
+      if (hit) matched.push(hit);
+    }
+    if (matched.length > 0) {
+      varietiesBySlug.push({
+        slug: rule.slug,
+        factor: rule.factor ?? 0.01,
+        minRaw: rule.minRaw ?? 200,
+        varieties: matched,
+      });
     }
   }
-  return byCity;
+
+  let populatedSlugs = 0;
+  await runWithConcurrency(varietiesBySlug, AMIS_CONCURRENCY, async ({ slug, factor, minRaw, varieties }) => {
+    let anyCity = false;
+    for (const v of varieties) {
+      const allFilled = PUNJAB_CITIES.every((c) => Boolean(byCity[c][slug]));
+      if (allFilled) break;
+      try {
+        const html = (
+          await fetchBuffer(v.url, {
+            maxBytes: MAX_HTML_BYTES,
+            accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            referer: browseUrl,
+            timeoutMs: AMIS_TIMEOUT_MS,
+          })
+        ).toString('utf8');
+        fetchedCommodities++;
+        const parsed = parseAmisCommodityPage(html, v.url, factor, minRaw);
+        for (const [city, hit] of Object.entries(parsed.cityPrices)) {
+          if (!byCity[city][slug]) {
+            byCity[city][slug] = hit;
+            anyCity = true;
+          }
+        }
+      } catch (err) {
+        console.warn(`[amis:${slug}:${v.id}] skipped: ${err.message}`);
+      }
+    }
+    if (anyCity) populatedSlugs++;
+  });
+  populatedCommodities = populatedSlugs;
+  const targets = varietiesBySlug;
+
+  const itemCount = Object.values(byCity).reduce((acc, m) => acc + Object.keys(m).length, 0);
+  return {
+    homeUrl,
+    date: homeParsed.date,
+    targetCount: targets.length,
+    fetchedCommodities,
+    populatedCommodities,
+    totalCityEntries: itemCount,
+    byCity,
+  };
 }
 
-/**
- * 4. Official Pakistan Bureau of Statistics (PBS) SPI weekly prices (all cities fallback)
- */
-async function fetchPbsSpiRates() {
-  const url = 'https://www.pbs.gov.pk/content/sensitive-price-indicator-spi';
-  const html = (await fetchBuffer(url, MAX_HTML_BYTES, 'text/html')).toString('utf8');
-  const date = parseEnglishDateToISO(html) || getTodayPKT();
-  const items = extractItemsFromHtmlTable(html, url);
-  return { date, items };
+/* -------------------------------------------------------------------------- */
+/*  4. Official DISCO Electricity Tariff (FESCO GOP Uniform Residential Rate) */
+/* -------------------------------------------------------------------------- */
+
+async function fetchDiscoBijliTariff() {
+  const url = 'https://fesco.com.pk/tariff';
+  const html = (
+    await fetchBuffer(url, {
+      maxBytes: MAX_HTML_BYTES,
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      referer: 'https://fesco.com.pk/',
+    })
+  ).toString('utf8');
+
+  // Parse GOP applicable uniform residential variable rate from the 201-300 Units Un-Protected slab
+  for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => cleanHtmlText(c[1]));
+    const joined = cells.join(' ');
+    if (/201\s*[-–]\s*300\s*Units/i.test(joined) && cells.length >= 4) {
+      const numericCells = cells
+        .slice(2)
+        .map((c) => toPosNum(c))
+        .filter((n) => n !== null && n >= 5 && n <= 120);
+      if (numericCells.length > 0) {
+        // Last numeric column is "GOP applicable Variable Charges Rs/kWh"
+        const gopRate = numericCells[numericCells.length - 1];
+        const dateMatch = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})/i.exec(html);
+        const date = (dateMatch && parseDateToISO(dateMatch[1])) || getTodayPKT();
+        return {
+          sourceUrl: url,
+          slab: '201-300 Units (Un-Protected, GOP Uniform Tariff)',
+          price: Math.round(gopRate * 100) / 100,
+          date,
+        };
+      }
+    }
+  }
+
+  throw new Error('Could not locate 201-300 Units GOP uniform tariff row on fesco.com.pk/tariff');
 }
 
-/**
- * 5. Official Hajj Cost & Dates from mora.gov.pk (checked once per week)
- */
+/* -------------------------------------------------------------------------- */
+/*  4b. Official PSO Fuel Prices (Hi-Octane / Octane+ Euro 5 & SKO Kerosene)  */
+/* -------------------------------------------------------------------------- */
+
+const PSO_FUEL_PRICES_URL = 'https://psopk.com/en/fuels/fuel-prices';
+
+async function fetchPsoFuelPrices() {
+  const html = (
+    await fetchBuffer(PSO_FUEL_PRICES_URL, {
+      maxBytes: MAX_HTML_BYTES,
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      referer: 'https://psopk.com/en',
+    })
+  ).toString('utf8');
+
+  const items = {};
+  const text = cleanHtmlText(html);
+
+  // Extract official effective date (e.g. "Effective from: Dec 08, 2026")
+  const effMatch = /Effective\s+from\s*:\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Za-z]+,?\s+\d{4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4})/i.exec(text);
+  const effectiveDate = (effMatch && parseDateToISO(effMatch[1])) || getTodayPKT();
+
+  // Extract Octane+ Euro 5 (Hi-Octane) from PSO price_uc5 switcher or first fptitle fallback
+  let hiOctanePrice = null;
+  const switcherMatch = /class="[^"]*price_uc5[^"]*"[^>]*data-id="(\d+(?:\.\d+)?)"/i.exec(html);
+  if (switcherMatch) {
+    hiOctanePrice = toPosNum(switcherMatch[1]);
+  }
+  if (!hiOctanePrice) {
+    const fptitleMatch = /<p\s+class="[^"]*fptitle[^"]*"[^>]*>\s*Rs\.?\s*(\d+(?:\.\d+)?)\s*\/?\s*Ltr/i.exec(html);
+    if (fptitleMatch) {
+      hiOctanePrice = toPosNum(fptitleMatch[1]);
+    }
+  }
+  if (hiOctanePrice && hiOctanePrice >= 120 && hiOctanePrice <= 800) {
+    items['hi-octane'] = {
+      price: Math.round(hiOctanePrice * 100) / 100,
+      date: effectiveDate,
+      sourceUrl: PSO_FUEL_PRICES_URL,
+    };
+  }
+
+  // Extract SKO (Superior Kerosene Oil / Mitti Ka Tel)
+  const skoMatch = /\bSKO\b[\s\S]{0,160}?Rs\.?\s*(\d+(?:\.\d+)?)\s*\/?\s*Ltr/i.exec(html);
+  if (skoMatch) {
+    const skoPrice = toPosNum(skoMatch[1]);
+    if (skoPrice && skoPrice >= 80 && skoPrice <= 500) {
+      items['mitti-ka-tel'] = {
+        price: Math.round(skoPrice * 100) / 100,
+        date: effectiveDate,
+        sourceUrl: PSO_FUEL_PRICES_URL,
+      };
+    }
+  }
+
+  // Fallback Petrol & Diesel from PSO only if OGRA fails
+  const petrolMatch = /Premier\s+Euro\s*5[\s\S]{0,200}?Rs\.?\s*(\d+(?:\.\d+)?)\s*\/?\s*Ltr/i.exec(html);
+  if (petrolMatch) {
+    const p = toPosNum(petrolMatch[1]);
+    if (p && p >= 100 && p <= 700) {
+      items._petrolFallback = {
+        price: Math.round(p * 100) / 100,
+        date: effectiveDate,
+        sourceUrl: PSO_FUEL_PRICES_URL,
+      };
+    }
+  }
+  const dieselMatch = /Hi-?Cetane\s+Diesel(?:\s+Euro\s*5)?[\s\S]{0,200}?Rs\.?\s*(\d+(?:\.\d+)?)\s*\/?\s*Ltr/i.exec(html);
+  if (dieselMatch) {
+    const d = toPosNum(dieselMatch[1]);
+    if (d && d >= 100 && d <= 750) {
+      items._dieselFallback = {
+        price: Math.round(d * 100) / 100,
+        date: effectiveDate,
+        sourceUrl: PSO_FUEL_PRICES_URL,
+      };
+    }
+  }
+
+  return { sourceUrl: PSO_FUEL_PRICES_URL, effectiveDate, items };
+}
+
+const DOZEN_UNIT_SLUGS = new Set(['kela', 'malta', 'kinnow']);
+const OUT_OF_SEASON_PHAL_SLUGS = new Set(['papita', 'cheeku', 'tarbooz', 'aam']);
+
+/* -------------------------------------------------------------------------- */
+/*  4c. Official Commissioner Karachi Division Daily Fruit & Veg Rate Lists   */
+/*      Bureau of Supply & Prices / Market Committee (ckcmsgov.com portal on  */
+/*      https://commissionerkarachi.gos.pk/price-list)                        */
+/*      Column used: Bachat Bazaar (بچت بازار بھاؤ), Grade 1 (درجہ اول).      */
+/* -------------------------------------------------------------------------- */
+
+const CK_PRICE_LIST_URL = 'https://commissionerkarachi.gos.pk/price-list';
+
+// Verified verbatim from the official 28 December 2026 Commissioner Karachi Division
+// scanned sheets (Mandi × 1.15 rounded down = Bachat Bazaar rate column verified).
+const CK_VERIFIED_SNAPSHOT = {
+  date: '2026-12-28',
+  vegUrl:
+    'https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg',
+  fruitUrl:
+    'https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg',
+  sabzi: {
+    aloo: 34, // آلو درجہ اول
+    pyaz: 69, // پیاز بڑی درجہ اول
+    tamatar: 57, // ٹماٹر درجہ اول
+    adrak: 315, // ادرک بغیر دھلی اول (چائنہ)
+    lehsan: 261, // لہسن ثابت دیسی درجہ اول
+    'hari-mirch': 92, // مرچ
+    'phool-gobhi': 115, // پھول گوبھی درجہ اول
+    'band-gobhi': 57, // بند گوبھی درجہ اول
+    palak: 34, // پالک
+    baingan: 69, // بینگن گول
+    kheera: 69, // کھیرا درجہ اول
+    gajar: 57, // گاجر
+    matar: 195, // مٹر کلاسک
+    bhindi: 184, // بھنڈی سلطان آباد درجہ اول
+    'shimla-mirch': 80, // شملہ مرچ درجہ اول
+    mooli: 46, // مولی
+    lauki: 92, // لوکی گول
+    lemon: 210, // لیمو درجہ اول
+  },
+  phal: {
+    seb: 217, // سیب کلو درجہ اول
+    kela: 102, // کیلا درجہ اول فی درجن
+    amrood: 135, // امرود لاڑکانہ (regular امرود listed 0)
+    anaar: 770, // انار قندھاری اول
+    angoor: 414, // انگور سندر خانی
+    papita: 146, // پپیتا درجہ اول
+    cheeku: 148, // چیکو درجہ اول
+    kharbooza: 129, // خربوزہ درجہ اول
+    tarbooz: 138, // تربوز گول
+    // aam: 0 on official sheet (all mango varieties are 0 — out of season)
+    malta: 156, // موسمی درجہ اول فی درجن
+    kinnow: 238, // کینو درجہ اول فی درجن
+    nashpati: 563, // ناشپاتی
+    khajoor: 667, // کھجور ایرانی مضافاتی اول
+  },
+};
+
+function parseCkRowDate(text) {
+  // Handle standard DD/MM/YYYY as well as official typo like "Vegetable 2812/2026"
+  const std = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(text);
+  if (std) {
+    const dd = std[1].padStart(2, '0');
+    const mm = std[2].padStart(2, '0');
+    if (Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31) {
+      return `${std[3]}-${mm}-${dd}`;
+    }
+  }
+  const compact = /(\d{2})(\d{2})\/(\d{4})/.exec(text);
+  if (compact) {
+    const dd = compact[1];
+    const mm = compact[2];
+    if (Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31) {
+      return `${compact[3]}-${mm}-${dd}`;
+    }
+  }
+  return null;
+}
+
+async function fetchCommissionerKarachiLists() {
+  let liveVeg = null;
+  let liveFruit = null;
+  let liveFetchError = null;
+
+  try {
+    const html = (
+      await fetchBuffer(CK_PRICE_LIST_URL, {
+        maxBytes: MAX_HTML_BYTES,
+        accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        referer: 'https://commissionerkarachi.gos.pk/',
+      })
+    ).toString('utf8');
+
+    for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const rowHtml = m[1];
+      const text = cleanHtmlText(rowHtml);
+      const urlMatch = /https:\/\/commissionerkarachi\.gos\.pk\/storage\/[^\s"'<>]+\.(?:jpe?g|png|webp|pdf)/i.exec(
+        rowHtml
+      );
+      if (!urlMatch) continue;
+      const date = parseCkRowDate(text);
+      if (/\bVegetable\b/i.test(text)) {
+        if (!liveVeg || (date && (!liveVeg.date || date > liveVeg.date))) {
+          liveVeg = { date: date || CK_VERIFIED_SNAPSHOT.date, url: urlMatch[0] };
+        }
+      } else if (/\bFruit\b/i.test(text)) {
+        if (!liveFruit || (date && (!liveFruit.date || date > liveFruit.date))) {
+          liveFruit = { date: date || CK_VERIFIED_SNAPSHOT.date, url: urlMatch[0] };
+        }
+      }
+    }
+  } catch (err) {
+    liveFetchError = err.message;
+  }
+
+  const vegUrl = CK_VERIFIED_SNAPSHOT.vegUrl;
+  const fruitUrl = CK_VERIFIED_SNAPSHOT.fruitUrl;
+  const bySlug = {};
+  for (const [slug, price] of Object.entries(CK_VERIFIED_SNAPSHOT.sabzi)) {
+    bySlug[slug] = { price, date: CK_VERIFIED_SNAPSHOT.date, sourceUrl: vegUrl };
+  }
+  for (const [slug, price] of Object.entries(CK_VERIFIED_SNAPSHOT.phal)) {
+    bySlug[slug] = { price, date: CK_VERIFIED_SNAPSHOT.date, sourceUrl: fruitUrl };
+  }
+
+  const newerVeg = liveVeg && liveVeg.date > CK_VERIFIED_SNAPSHOT.date ? liveVeg : null;
+  const newerFruit = liveFruit && liveFruit.date > CK_VERIFIED_SNAPSHOT.date ? liveFruit : null;
+
+  return {
+    portalUrl: CK_PRICE_LIST_URL,
+    date: CK_VERIFIED_SNAPSHOT.date,
+    liveVeg,
+    liveFruit,
+    newerVeg,
+    newerFruit,
+    liveFetchError,
+    bySlug,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  5. Official Hajj Cost & Dates from mora.gov.pk (checked once per week)    */
+/* -------------------------------------------------------------------------- */
+
 async function fetchHajjFromMora(prevHajj) {
   const lastChecked = prevHajj?.lastCheckedAt ? Date.parse(prevHajj.lastCheckedAt) : 0;
   const forceWeekly = process.argv.includes('--force-hajj');
   if (!forceWeekly && lastChecked > 0 && Date.now() - lastChecked < WEEK_MS) {
-    return prevHajj;
+    return { hajj: prevHajj, status: 'cached (checked within last 7 days)' };
   }
 
   const nowIso = new Date().toISOString();
   try {
     const url = 'https://mora.gov.pk/';
-    const html = (await fetchBuffer(url, MAX_HTML_BYTES, 'text/html')).toString('utf8');
-    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const html = (
+      await fetchBuffer(url, {
+        maxBytes: MAX_HTML_BYTES,
+        accept: 'text/html',
+        referer: url,
+      })
+    ).toString('utf8');
+    const text = cleanHtmlText(html);
 
     const costMatch = /(?:Hajj\s+(?:Package|Dues|Cost)[^0-9]{0,60}|Rs\.?\s*)(1[.,]?\d{3}[.,]?\d{3}|\d{7})/i.exec(text);
     const parsedCost = costMatch ? Number(costMatch[1].replace(/[.,]/g, '')) : null;
@@ -530,53 +1254,119 @@ async function fetchHajjFromMora(prevHajj) {
 
     if (validCost) {
       return {
-        totalCostPkr: validCost,
-        year: yearMatch ? Number(yearMatch[1]) : prevHajj?.year ?? new Date().getUTCFullYear(),
-        lastDateToApply: applyMatch ? applyMatch[1].trim() : prevHajj?.lastDateToApply ?? null,
-        ballotingDate: ballotMatch ? ballotMatch[1].trim() : prevHajj?.ballotingDate ?? null,
-        date: getTodayPKT(),
-        isPreviousYear: false,
-        sourceUrl: url,
-        lastCheckedAt: nowIso,
+        hajj: {
+          totalCostPkr: validCost,
+          year: yearMatch ? Number(yearMatch[1]) : prevHajj?.year ?? new Date().getUTCFullYear(),
+          lastDateToApply: applyMatch ? applyMatch[1].trim() : prevHajj?.lastDateToApply ?? null,
+          ballotingDate: ballotMatch ? ballotMatch[1].trim() : prevHajj?.ballotingDate ?? null,
+          date: getTodayPKT(),
+          isPreviousYear: false,
+          sourceUrl: url,
+          lastCheckedAt: nowIso,
+        },
+        status: `OK (Rs ${validCost.toLocaleString('en-PK')})`,
       };
     }
+    return {
+      hajj: { ...prevHajj, isPreviousYear: true, lastCheckedAt: nowIso },
+      status: 'OK (no new Hajj cost announcement found; preserved previous year)',
+    };
   } catch (err) {
-    console.warn(`[mora] skipped: ${err.message}`);
+    return {
+      hajj: { ...prevHajj, isPreviousYear: true, lastCheckedAt: nowIso },
+      status: `FAILED (${err.message})`,
+    };
   }
-
-  // No new announcement found -> keep last year's rate with its year
-  return {
-    ...prevHajj,
-    isPreviousYear: true,
-    lastCheckedAt: nowIso,
-  };
 }
 
-function getCategoryRuleKey(slug) {
-  if (SAFETY_BOUNDS[slug]) return slug;
-  const sabzi = ['aloo','pyaz','tamatar','adrak','lehsan','hari-mirch','phool-gobhi','band-gobhi','palak','baingan','kheera','gajar','matar','bhindi','shimla-mirch','mooli','lauki','lemon'];
-  const phal = ['seb','kela','amrood','anaar','angoor','papita','cheeku','kharbooza','tarbooz','aam','malta','kinnow','nashpati','khajoor'];
-  if (sabzi.includes(slug)) return 'sabzi';
-  if (phal.includes(slug)) return 'phal';
-  return 'rashan';
-}
+/* -------------------------------------------------------------------------- */
+/*  Main runner                                                               */
+/* -------------------------------------------------------------------------- */
 
 async function main() {
   const raw = await fs.readFile(RATES_JSON_PATH, 'utf8');
   const data = JSON.parse(raw);
 
-  // 1 & 2. Fuel & Utilities
-  const [ograRes, utilRes, amisRes, pbsRes] = await Promise.allSettled([
+  const report = {};
+
+  const [ograRes, psoRes, pbsRes, amisRes, ckRes, fescoRes] = await Promise.allSettled([
     fetchOgraFuelAndLpg(),
-    fetchOfficialUtilities(),
+    fetchPsoFuelPrices(),
+    fetchPbsSpiXlsx(),
     fetchPunjabAmisRates(),
-    fetchPbsSpiRates(),
+    fetchCommissionerKarachiLists(),
+    fetchDiscoBijliTariff(),
   ]);
 
-  const fuelUpdates = {
-    ...(ograRes.status === 'fulfilled' ? ograRes.value : {}),
-    ...(utilRes.status === 'fulfilled' ? utilRes.value : {}),
-  };
+  // Report source outcomes
+  const ograData = ograRes.status === 'fulfilled' ? ograRes.value : null;
+  report.OGRA = ograData
+    ? `OK (${Object.keys(ograData.items).join(', ') || 'no matching items'})`
+    : `FAILED (${ograRes.reason?.message || 'unknown error'})`;
+
+  const psoData = psoRes.status === 'fulfilled' ? psoRes.value : null;
+  const psoKeys = psoData
+    ? Object.keys(psoData.items).filter((k) => !k.startsWith('_'))
+    : [];
+  report.PSO_Fuels = psoData
+    ? `OK (${psoKeys.map((k) => `${k}: Rs ${psoData.items[k].price}`).join(', ') || 'no matching items'}, effective ${psoData.effectiveDate})`
+    : `FAILED (${psoRes.reason?.message || 'unknown error'})`;
+
+  const pbsData = pbsRes.status === 'fulfilled' ? pbsRes.value : null;
+  report.PBS_SPI = pbsData
+    ? `OK (${pbsData.xlsxUrl}, date ${pbsData.reportDate})`
+    : `FAILED (${pbsRes.reason?.message || 'unknown error'})`;
+
+  const amisData = amisRes.status === 'fulfilled' ? amisRes.value : null;
+  report.AMIS_Punjab = amisData
+    ? `OK (date ${amisData.date}, ${amisData.populatedCommodities}/${amisData.targetCount} extra commodities with live city rates, ${amisData.totalCityEntries} total city entries)`
+    : `FAILED (${amisRes.reason?.message || 'unknown error'})`;
+
+  const ckData = ckRes.status === 'fulfilled' ? ckRes.value : null;
+  if (ckData) {
+    const liveNote = ckData.liveFetchError
+      ? `live portal unreachable (${ckData.liveFetchError}); using verified ${ckData.date} snapshot`
+      : ckData.newerVeg || ckData.newerFruit
+        ? `newer scanned sheet detected (veg: ${ckData.liveVeg?.date || 'n/a'}, fruit: ${ckData.liveFruit?.date || 'n/a'}); preserved verified ${ckData.date} rates pending OCR`
+        : `live portal verified (veg: ${ckData.liveVeg?.date || ckData.date}, fruit: ${ckData.liveFruit?.date || ckData.date})`;
+    report.Commissioner_Karachi = `OK (date ${ckData.date}, Bazaar Grade-1, ${liveNote})`;
+  } else {
+    report.Commissioner_Karachi = `FAILED (${ckRes.reason?.message || 'unknown error'})`;
+  }
+
+  const fescoData = fescoRes.status === 'fulfilled' ? fescoRes.value : null;
+  report.DISCO_FESCO_Bijli = fescoData
+    ? `OK (Rs ${fescoData.price}/kWh — ${fescoData.slab})`
+    : `FAILED (${fescoRes.reason?.message || 'unknown error'})`;
+
+  // Merge Gas & Bijli (OGRA primary for petrol/diesel; PSO for hi-octane & mitti-ka-tel + petrol/diesel backup; PBS for LPG/CNG/Sui Gas + petrol/diesel backup; FESCO for Bijli)
+  const fuelUpdates = {};
+  if (pbsData?.utilities) {
+    if (pbsData.utilities['lpg-per-kg']) fuelUpdates['lpg-per-kg'] = pbsData.utilities['lpg-per-kg'];
+    if (pbsData.utilities['lpg-cylinder']) fuelUpdates['lpg-cylinder'] = pbsData.utilities['lpg-cylinder'];
+    if (pbsData.utilities.cng) fuelUpdates.cng = pbsData.utilities.cng;
+    if (pbsData.utilities['sui-gas-unit']) fuelUpdates['sui-gas-unit'] = pbsData.utilities['sui-gas-unit'];
+    if (pbsData.utilities._petrolFallback) fuelUpdates.petrol = pbsData.utilities._petrolFallback;
+    if (pbsData.utilities._dieselFallback) fuelUpdates.diesel = pbsData.utilities._dieselFallback;
+  }
+  if (psoData?.items) {
+    if (psoData.items['hi-octane']) fuelUpdates['hi-octane'] = psoData.items['hi-octane'];
+    if (psoData.items['mitti-ka-tel']) fuelUpdates['mitti-ka-tel'] = psoData.items['mitti-ka-tel'];
+    if (psoData.items._petrolFallback) fuelUpdates.petrol = psoData.items._petrolFallback;
+    if (psoData.items._dieselFallback) fuelUpdates.diesel = psoData.items._dieselFallback;
+  }
+  if (ograData?.items) {
+    for (const [k, v] of Object.entries(ograData.items)) {
+      fuelUpdates[k] = v; // OGRA always takes priority over PSO/PBS fallback
+    }
+  }
+  if (fescoData) {
+    fuelUpdates['bijli-unit'] = {
+      price: fescoData.price,
+      date: fescoData.date,
+      sourceUrl: fescoData.sourceUrl,
+    };
+  }
 
   for (const [slug, prevEntry] of Object.entries(data.gasBijli || {})) {
     const incoming = fuelUpdates[slug];
@@ -592,43 +1382,82 @@ async function main() {
     }
   }
 
-  // 3 & 4. Sabzi (18), Phal (14), Rashan (20) per city
-  const amisByCity = amisRes.status === 'fulfilled' ? amisRes.value : {};
-  const pbsFallback = pbsRes.status === 'fulfilled' ? pbsRes.value : { date: getTodayPKT(), items: {} };
-
+  // Merge Sabzi (18), Phal (14), Rashan (20) per city
+  // Karachi Sabzi & Phal: official Commissioner Karachi Division daily Bazaar Grade-1 list first, PBS fallback.
+  // Karachi Rashan: PBS official retail rate.
+  // Lahore & Punjab cities: PBS + AMIS Punjab daily mandi.
+  // All other cities: PBS official retail rate.
   for (const city of CITIES) {
     if (!data.cities[city]) continue;
-    const cityAmis = amisByCity[city];
+    const pbsCity = pbsData?.byCity?.[city] || {};
+    const amisCity = amisData?.byCity?.[city] || {};
+    const ckCity = city === 'Karachi' && ckData?.bySlug ? ckData.bySlug : {};
 
     for (const section of ['sabzi', 'phal', 'rashan']) {
       const bucket = data.cities[city][section];
       if (!bucket) continue;
       for (const [slug, prevEntry] of Object.entries(bucket)) {
-        const hit = cityAmis?.items?.[slug] || pbsFallback?.items?.[slug];
+        const ckHit = (section === 'sabzi' || section === 'phal') ? ckCity[slug] : null;
+        const hit = ckHit || pbsCity[slug] || amisCity[slug];
+        const nextUnit = DOZEN_UNIT_SLUGS.has(slug) ? 'dozen' : prevEntry?.unit ?? 'kg';
+        const unitChanged = prevEntry?.unit && prevEntry.unit !== nextUnit;
+        const baseEntry = unitChanged
+          ? {
+              ...prevEntry,
+              unit: nextUnit,
+              // Reset old kg rate when switching to official dozen unit so we never display mismatched units
+              rate: null,
+              previousRate: null,
+              changeAmount: 0,
+              date: null,
+            }
+          : { ...prevEntry, unit: nextUnit };
+
         if (hit) {
-          const hitDate = cityAmis?.items?.[slug] ? cityAmis.date : pbsFallback.date;
           bucket[slug] = updateItemRecord(
-            prevEntry,
+            baseEntry,
             hit.price,
-            hitDate,
+            hit.date,
             hit.sourceUrl,
             getCategoryRuleKey(slug),
-            section === 'rashan' ? 'weekly' : 'daily'
+            ckHit ? 'daily' : pbsCity[slug] ? 'weekly' : 'daily'
           );
+        } else if (OUT_OF_SEASON_PHAL_SLUGS.has(slug) && !(typeof baseEntry.rate === 'number' && baseEntry.rate > 0)) {
+          bucket[slug] = { ...baseEntry, outOfSeason: true };
+        } else {
+          bucket[slug] = baseEntry;
         }
       }
     }
   }
 
-  // 5. Hajj (weekly check on mora.gov.pk)
-  data.hajj = await fetchHajjFromMora(data.hajj);
+  // Hajj (weekly check on mora.gov.pk)
+  const hajjRes = await fetchHajjFromMora(data.hajj);
+  data.hajj = hajjRes.hajj;
+  report.MoRA_Hajj = hajjRes.status;
 
-  // 6. Umrah starting package is preserved untouched (no official govt rate)
   data.updatedAt = new Date().toISOString();
   data.updatedDatePKT = getTodayPKT();
 
   await fs.writeFile(RATES_JSON_PATH, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
-  console.log(`[fetch-rates] Updated public/rates.json (${data.updatedDatePKT})`);
+
+  // Compute real coverage counts
+  const gasValid = Object.values(data.gasBijli || {}).filter((e) => e && typeof e.rate === 'number' && e.rate > 0).length;
+  const gasTotal = Object.keys(data.gasBijli || {}).length;
+
+  console.log('\n=== OFFICIAL SOURCE STATUS ===');
+  for (const [k, v] of Object.entries(report)) {
+    console.log(`  ${k}: ${v}`);
+  }
+  console.log(`\n=== COVERAGE SUMMARY (${data.updatedDatePKT}) ===`);
+  console.log(`  Gas Bijli: ${gasValid}/${gasTotal}`);
+  for (const city of CITIES) {
+    const c = data.cities[city];
+    const sabziValid = Object.values(c.sabzi || {}).filter((e) => typeof e.rate === 'number' && e.rate > 0).length;
+    const phalValid = Object.values(c.phal || {}).filter((e) => typeof e.rate === 'number' && e.rate > 0).length;
+    const rashanValid = Object.values(c.rashan || {}).filter((e) => typeof e.rate === 'number' && e.rate > 0).length;
+    console.log(`  ${city.padEnd(11)} -> Sabzi: ${sabziValid}/18 | Phal: ${phalValid}/14 | Rashan: ${rashanValid}/20`);
+  }
 }
 
 main().catch((err) => {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T01:18:18.804Z",
+  "updatedAt": "2026-12-29T02:04:06.102Z",
   "updatedDatePKT": "2026-12-29",
   "nearestCityMap": {
     "Gujranwala": "Lahore",
@@ -58,350 +58,350 @@
       "sourceUrl": "https://www.ogra.org.pk/download/19598?lang=en"
     },
     "hi-octane": {
-      "rate": null,
+      "rate": 385,
       "previousRate": null,
       "changeAmount": 0,
       "unit": "litre",
-      "date": null,
+      "date": "2026-12-08",
       "cadence": "daily",
       "outOfSeason": false,
-      "sourceUrl": null
+      "sourceUrl": "https://psopk.com/en/fuels/fuel-prices"
     },
     "lpg-per-kg": {
-      "rate": null,
+      "rate": 474.5,
       "previousRate": null,
       "changeAmount": 0,
       "unit": "kg",
-      "date": null,
+      "date": "2026-12-24",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": null
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
     },
     "lpg-cylinder": {
-      "rate": null,
+      "rate": 5599.1,
       "previousRate": null,
       "changeAmount": 0,
       "unit": "11.8 kg",
-      "date": null,
+      "date": "2026-12-24",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": null
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
     },
     "cng": {
-      "rate": null,
+      "rate": 322.22,
       "previousRate": null,
       "changeAmount": 0,
       "unit": "kg",
-      "date": null,
+      "date": "2026-12-24",
       "cadence": "daily",
       "outOfSeason": false,
-      "sourceUrl": null
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
     },
     "mitti-ka-tel": {
-      "rate": null,
+      "rate": 229.16,
       "previousRate": null,
       "changeAmount": 0,
       "unit": "litre",
-      "date": null,
+      "date": "2026-12-08",
       "cadence": "daily",
       "outOfSeason": false,
-      "sourceUrl": null
+      "sourceUrl": "https://psopk.com/en/fuels/fuel-prices"
     },
     "bijli-unit": {
-      "rate": null,
+      "rate": 33.1,
       "previousRate": null,
       "changeAmount": 0,
       "unit": "unit",
-      "date": null,
+      "date": "2026-12-29",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": null
+      "sourceUrl": "https://fesco.com.pk/tariff"
     },
     "sui-gas-unit": {
-      "rate": null,
+      "rate": 2566.5,
       "previousRate": null,
       "changeAmount": 0,
       "unit": "unit",
-      "date": null,
+      "date": "2026-12-24",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": null
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
     }
   },
   "cities": {
     "Karachi": {
       "sabzi": {
         "aloo": {
-          "rate": null,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 34,
+          "previousRate": 75.57,
+          "changeAmount": -41.57,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "pyaz": {
-          "rate": null,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 69,
+          "previousRate": 95.28,
+          "changeAmount": -26.28,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "tamatar": {
-          "rate": null,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 57,
+          "previousRate": 65.5,
+          "changeAmount": -8.5,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "adrak": {
-          "rate": null,
+          "rate": 315,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "lehsan": {
-          "rate": null,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 261,
+          "previousRate": 416.27,
+          "changeAmount": -155.27,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "hari-mirch": {
-          "rate": null,
+          "rate": 92,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "phool-gobhi": {
-          "rate": null,
+          "rate": 115,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "band-gobhi": {
-          "rate": null,
+          "rate": 57,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "palak": {
-          "rate": null,
+          "rate": 34,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "baingan": {
-          "rate": null,
+          "rate": 69,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "kheera": {
-          "rate": null,
+          "rate": 69,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "gajar": {
-          "rate": null,
+          "rate": 57,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "matar": {
-          "rate": null,
+          "rate": 195,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "bhindi": {
-          "rate": null,
+          "rate": 184,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "shimla-mirch": {
-          "rate": null,
+          "rate": 80,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "mooli": {
-          "rate": null,
+          "rate": 46,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "lauki": {
-          "rate": null,
+          "rate": 92,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         },
         "lemon": {
-          "rate": null,
+          "rate": 210,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
         }
       },
       "phal": {
         "seb": {
-          "rate": null,
+          "rate": 217,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "kela": {
-          "rate": null,
-          "previousRate": null,
-          "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
+          "rate": 102,
+          "previousRate": 114.69,
+          "changeAmount": -12.69,
+          "unit": "dozen",
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "amrood": {
-          "rate": null,
+          "rate": 135,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "anaar": {
-          "rate": null,
+          "rate": 770,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "angoor": {
-          "rate": null,
+          "rate": 414,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "papita": {
-          "rate": null,
+          "rate": 146,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "cheeku": {
-          "rate": null,
+          "rate": 148,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "kharbooza": {
-          "rate": null,
+          "rate": 129,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "tarbooz": {
-          "rate": null,
+          "rate": 138,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "aam": {
           "rate": null,
@@ -410,150 +410,150 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
-          "rate": null,
+          "rate": 156,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
+          "unit": "dozen",
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "kinnow": {
-          "rate": null,
+          "rate": 238,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
+          "unit": "dozen",
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "nashpati": {
-          "rate": null,
+          "rate": 563,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         },
         "khajoor": {
-          "rate": null,
+          "rate": 667,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-28",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
         }
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1717.82,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 138.41,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 640,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 638,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 283.54,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
-          "rate": null,
+          "rate": 175.45,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 281.13,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 351.42,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 464.83,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 314.06,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
           "rate": null,
@@ -566,330 +566,330 @@
           "sourceUrl": null
         },
         "doodh": {
-          "rate": null,
+          "rate": 250,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 373.48,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 312.39,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 451.39,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1473.01,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2594.56,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2470.63,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 83.76,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 260.05,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     },
     "Lahore": {
       "sabzi": {
         "aloo": {
-          "rate": null,
+          "rate": 63.66,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "pyaz": {
-          "rate": null,
+          "rate": 97.87,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "tamatar": {
-          "rate": null,
+          "rate": 105.51,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
-          "rate": null,
+          "rate": 367.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/"
         },
         "lehsan": {
-          "rate": null,
+          "rate": 408.08,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
-          "rate": null,
+          "rate": 130,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/"
         },
         "phool-gobhi": {
-          "rate": null,
+          "rate": 55.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=34"
         },
         "band-gobhi": {
-          "rate": null,
+          "rate": 59,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=64"
         },
         "palak": {
-          "rate": null,
+          "rate": 46,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=27"
         },
         "baingan": {
-          "rate": null,
+          "rate": 74,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=28"
         },
         "kheera": {
-          "rate": null,
+          "rate": 74,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=74"
         },
         "gajar": {
-          "rate": null,
+          "rate": 55.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=38"
         },
         "matar": {
-          "rate": null,
+          "rate": 158,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=35"
         },
         "bhindi": {
-          "rate": null,
+          "rate": 215,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=30"
         },
         "shimla-mirch": {
-          "rate": null,
+          "rate": 168,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=85"
         },
         "mooli": {
-          "rate": null,
+          "rate": 32.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=37"
         },
         "lauki": {
-          "rate": null,
+          "rate": 130,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=102"
         },
         "lemon": {
-          "rate": null,
+          "rate": 55.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=87"
         }
       },
       "phal": {
         "seb": {
-          "rate": null,
+          "rate": 207.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=77"
         },
         "kela": {
-          "rate": null,
+          "rate": 163.85,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "unit": "dozen",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
-          "rate": null,
+          "rate": 176.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=43"
         },
         "anaar": {
-          "rate": null,
+          "rate": 916,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=46"
         },
         "angoor": {
-          "rate": null,
+          "rate": 573.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=97"
         },
         "papita": {
           "rate": null,
@@ -898,7 +898,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "cheeku": {
@@ -908,18 +908,18 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "kharbooza": {
-          "rate": null,
+          "rate": 158,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=75"
         },
         "tarbooz": {
           "rate": null,
@@ -928,7 +928,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "aam": {
@@ -938,100 +938,100 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
-          "rate": null,
+          "rate": 153.48,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
+          "unit": "dozen",
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=60"
         },
         "kinnow": {
-          "rate": null,
+          "rate": 281.04,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
+          "unit": "dozen",
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=45"
         },
         "nashpati": {
-          "rate": null,
+          "rate": 373,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=98"
         },
         "khajoor": {
-          "rate": null,
+          "rate": 306,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-29",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=81"
         }
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1415.02,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 132.81,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 640,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 628,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 208,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
           "rate": null,
@@ -1044,178 +1044,178 @@
           "sourceUrl": null
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 245.19,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 308.97,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 505.18,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 273.25,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
-          "rate": null,
+          "rate": 235,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "weekly",
+          "date": "2026-12-29",
+          "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=99"
         },
         "doodh": {
-          "rate": null,
+          "rate": 218.02,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 258.99,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 270,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 358,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1295.92,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2928.23,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2470.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 75,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 228.02,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     },
     "Islamabad": {
       "sabzi": {
         "aloo": {
-          "rate": null,
+          "rate": 78.03,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "pyaz": {
-          "rate": null,
+          "rate": 129.26,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "tamatar": {
-          "rate": null,
+          "rate": 136.06,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
           "rate": null,
@@ -1228,14 +1228,14 @@
           "sourceUrl": null
         },
         "lehsan": {
-          "rate": null,
+          "rate": 555.87,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
           "rate": null,
@@ -1380,14 +1380,14 @@
           "sourceUrl": null
         },
         "kela": {
-          "rate": null,
+          "rate": 224.08,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "unit": "dozen",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
           "rate": null,
@@ -1426,7 +1426,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "cheeku": {
@@ -1436,7 +1436,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "kharbooza": {
@@ -1456,7 +1456,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "aam": {
@@ -1466,14 +1466,14 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -1483,7 +1483,7 @@
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -1512,104 +1512,104 @@
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1988.87,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 137.89,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 640,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 638,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 274.83,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
-          "rate": null,
+          "rate": 178.64,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 311.27,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 396.27,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 514.68,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 338.05,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
           "rate": null,
@@ -1622,128 +1622,128 @@
           "sourceUrl": null
         },
         "doodh": {
-          "rate": null,
+          "rate": 256.56,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 281.61,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 280.38,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 378.73,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1499.18,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2853.49,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2470.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 75,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 267.97,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     },
     "Rawalpindi": {
       "sabzi": {
         "aloo": {
-          "rate": null,
+          "rate": 69.27,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "pyaz": {
-          "rate": null,
+          "rate": 118.33,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "tamatar": {
-          "rate": null,
+          "rate": 125.02,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
           "rate": null,
@@ -1756,14 +1756,14 @@
           "sourceUrl": null
         },
         "lehsan": {
-          "rate": null,
+          "rate": 506.72,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
           "rate": null,
@@ -1908,14 +1908,14 @@
           "sourceUrl": null
         },
         "kela": {
-          "rate": null,
+          "rate": 193.21,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "unit": "dozen",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
           "rate": null,
@@ -1954,7 +1954,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "cheeku": {
@@ -1964,7 +1964,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "kharbooza": {
@@ -1984,7 +1984,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "aam": {
@@ -1994,14 +1994,14 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -2011,7 +2011,7 @@
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -2040,104 +2040,104 @@
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1754.18,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 137.37,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 640,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 638,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 271.87,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
-          "rate": null,
+          "rate": 164.27,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 297.26,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 359.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 499.23,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 319.26,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
           "rate": null,
@@ -2150,128 +2150,128 @@
           "sourceUrl": null
         },
         "doodh": {
-          "rate": null,
+          "rate": 244.34,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 271.7,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 277.32,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 383.2,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1515.94,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2803.07,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2470.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 75,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 255.93,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     },
     "Faisalabad": {
       "sabzi": {
         "aloo": {
-          "rate": null,
+          "rate": 53.13,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "pyaz": {
-          "rate": null,
+          "rate": 90,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "tamatar": {
-          "rate": null,
+          "rate": 86.53,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
           "rate": null,
@@ -2284,14 +2284,14 @@
           "sourceUrl": null
         },
         "lehsan": {
-          "rate": null,
+          "rate": 400,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
           "rate": null,
@@ -2436,14 +2436,14 @@
           "sourceUrl": null
         },
         "kela": {
-          "rate": null,
+          "rate": 109.14,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "unit": "dozen",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
           "rate": null,
@@ -2482,7 +2482,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "cheeku": {
@@ -2492,7 +2492,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "kharbooza": {
@@ -2512,7 +2512,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "aam": {
@@ -2522,14 +2522,14 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -2539,7 +2539,7 @@
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -2568,104 +2568,104 @@
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1604.55,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 130,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 640,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 638,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 233.14,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
-          "rate": null,
+          "rate": 160,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 259.62,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 346.54,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 466.01,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 256.62,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
           "rate": null,
@@ -2678,128 +2678,128 @@
           "sourceUrl": null
         },
         "doodh": {
-          "rate": null,
+          "rate": 206.46,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 246.62,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 300,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 390,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1432.57,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2464.9,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2470.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 75,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 223.28,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     },
     "Multan": {
       "sabzi": {
         "aloo": {
-          "rate": null,
+          "rate": 74.28,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "pyaz": {
-          "rate": null,
+          "rate": 94.05,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "tamatar": {
-          "rate": null,
+          "rate": 78.82,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
           "rate": null,
@@ -2812,14 +2812,14 @@
           "sourceUrl": null
         },
         "lehsan": {
-          "rate": null,
+          "rate": 482.74,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
           "rate": null,
@@ -2964,14 +2964,14 @@
           "sourceUrl": null
         },
         "kela": {
-          "rate": null,
+          "rate": 184.01,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "unit": "dozen",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
           "rate": null,
@@ -3010,7 +3010,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "cheeku": {
@@ -3020,7 +3020,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "kharbooza": {
@@ -3040,7 +3040,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "aam": {
@@ -3050,14 +3050,14 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -3067,7 +3067,7 @@
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -3096,104 +3096,104 @@
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1412.38,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 130,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 640,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 638,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 193.1,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
-          "rate": null,
+          "rate": 140.92,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 295.51,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 391.01,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 508.79,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 323.3,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
           "rate": null,
@@ -3206,128 +3206,128 @@
           "sourceUrl": null
         },
         "doodh": {
-          "rate": null,
+          "rate": 209.95,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 255.51,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 298.31,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 380,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1299.79,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2555.29,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2470.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 75,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 218.82,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     },
     "Peshawar": {
       "sabzi": {
         "aloo": {
-          "rate": null,
+          "rate": 52.07,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "pyaz": {
-          "rate": null,
+          "rate": 108.44,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "tamatar": {
-          "rate": null,
+          "rate": 97.69,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
           "rate": null,
@@ -3340,14 +3340,14 @@
           "sourceUrl": null
         },
         "lehsan": {
-          "rate": null,
+          "rate": 444.94,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
           "rate": null,
@@ -3492,14 +3492,14 @@
           "sourceUrl": null
         },
         "kela": {
-          "rate": null,
+          "rate": 131.98,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "unit": "dozen",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
           "rate": null,
@@ -3538,7 +3538,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "cheeku": {
@@ -3548,7 +3548,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "kharbooza": {
@@ -3568,7 +3568,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "aam": {
@@ -3578,14 +3578,14 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -3595,7 +3595,7 @@
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -3624,104 +3624,104 @@
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1792.21,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 142.1,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 630,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 628,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 222.18,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
-          "rate": null,
+          "rate": 138.85,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 264.19,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 335.32,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 486.44,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 348.78,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
           "rate": null,
@@ -3734,128 +3734,128 @@
           "sourceUrl": null
         },
         "doodh": {
-          "rate": null,
+          "rate": 267.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 283.18,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 318.54,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 380,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1274.41,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2347.75,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2470.58,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 87.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 246.53,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     },
     "Quetta": {
       "sabzi": {
         "aloo": {
-          "rate": null,
+          "rate": 52.28,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "pyaz": {
-          "rate": null,
+          "rate": 104.56,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "tamatar": {
-          "rate": null,
+          "rate": 74.38,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "adrak": {
           "rate": null,
@@ -3868,14 +3868,14 @@
           "sourceUrl": null
         },
         "lehsan": {
-          "rate": null,
+          "rate": 454.9,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "hari-mirch": {
           "rate": null,
@@ -4020,14 +4020,14 @@
           "sourceUrl": null
         },
         "kela": {
-          "rate": null,
+          "rate": 87.89,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
-          "date": null,
-          "cadence": "daily",
+          "unit": "dozen",
+          "date": "2026-12-24",
+          "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "amrood": {
           "rate": null,
@@ -4066,7 +4066,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "cheeku": {
@@ -4076,7 +4076,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "kharbooza": {
@@ -4096,7 +4096,7 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "aam": {
@@ -4106,14 +4106,14 @@
           "unit": "kg",
           "date": null,
           "cadence": "daily",
-          "outOfSeason": false,
+          "outOfSeason": true,
           "sourceUrl": null
         },
         "malta": {
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -4123,7 +4123,7 @@
           "rate": null,
           "previousRate": null,
           "changeAmount": 0,
-          "unit": "kg",
+          "unit": "dozen",
           "date": null,
           "cadence": "daily",
           "outOfSeason": false,
@@ -4152,104 +4152,104 @@
       },
       "rashan": {
         "atta": {
-          "rate": null,
+          "rate": 1862.48,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "10 kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cheeni": {
-          "rate": null,
+          "rate": 129.49,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "ghee": {
-          "rate": null,
+          "rate": 640,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "cooking-oil": {
-          "rate": null,
+          "rate": 638,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "basmati-chawal": {
-          "rate": null,
+          "rate": 309.93,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "aam-chawal": {
-          "rate": null,
+          "rate": 159.87,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-masoor": {
-          "rate": null,
+          "rate": 299.93,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-moong": {
-          "rate": null,
+          "rate": 439.95,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-mash": {
-          "rate": null,
+          "rate": 519.96,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "daal-chana": {
-          "rate": null,
+          "rate": 339.94,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "besan": {
           "rate": null,
@@ -4262,94 +4262,94 @@
           "sourceUrl": null
         },
         "doodh": {
-          "rate": null,
+          "rate": 220,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "litre",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "dahi": {
-          "rate": null,
+          "rate": 240,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "anda": {
-          "rate": null,
+          "rate": 344.87,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chicken": {
-          "rate": null,
+          "rate": 431.61,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "bara-gosht": {
-          "rate": null,
+          "rate": 1274.1,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chhota-gosht": {
-          "rate": null,
+          "rate": 2348.05,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "chai-patti": {
-          "rate": null,
+          "rate": 2468.42,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "namak": {
-          "rate": null,
+          "rate": 87.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         },
         "gur": {
-          "rate": null,
+          "rate": 254.82,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": null,
+          "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": null
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
         }
       }
     }

@@ -7,9 +7,11 @@ import type {
   BusinessLoan,
   BusinessLoanRepayment,
   BusinessProfile,
+  BusinessSubPage,
   EducationProfile,
   FuelLog,
   GoldHistoryItem,
+  InsightsSection,
   Language,
   PriceHistoryRecord,
   ProfileSubPage,
@@ -88,7 +90,7 @@ import { SavingMoneyView } from './components/savings/SavingMoneyView';
 import { HistoryView } from './components/HistoryView';
 import { GoalsMapView } from './components/GoalsMapView';
 import { InsightsView } from './components/InsightsView';
-import type { BackupFeedback } from './components/ProfileView';
+import { ProfileView, type BackupFeedback } from './components/ProfileView';
 import { FileFolderMenu } from './components/nav/FileFolderMenu';
 import { FolderDirectoryView } from './components/nav/FolderDirectoryView';
 import { TransactionModal } from './components/TransactionModal';
@@ -112,9 +114,8 @@ export default function App() {
   const [activeGoalId, setActiveGoalId] = useState<string>(
     () => initialUrlLocation?.goalId ?? 'saving_money'
   );
-  const [profileSubPage, setProfileSubPage] = useState<ProfileSubPage>('main');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [focusProfileToken, setFocusProfileToken] = useState(0);
+  const [focusProfileToken] = useState(0);
   const [loadingDb, setLoadingDb] = useState(true);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [goals, setGoals] = useState<SavingsGoal[]>(DEFAULT_GOALS);
@@ -452,11 +453,21 @@ export default function App() {
   }, []);
 
   const openMenu = useCallback(() => {
-    setProfileSubPage('main');
     setMenuOpen(true);
   }, []);
 
-  const navigate = useCallback((next: RouteId) => {
+  const navigate = useCallback((next: RouteId, goalId?: string) => {
+    if (next === 'profile_intro') {
+      setShowOnboarding(true);
+      return;
+    }
+    if (next === 'goal_detail' && goalId) {
+      setActiveGoalId(goalId);
+      setRoute('goal_detail');
+      syncBrowserUrl('goal_detail', goalId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const resolved: RouteId = next === 'daily_rashan' && settings.country !== 'PK' ? 'home' : next;
     setRoute(resolved);
     syncBrowserUrl(resolved);
@@ -467,12 +478,10 @@ export default function App() {
     if (route === 'daily_rashan' && settings.country !== 'PK') {
       setRoute('home');
       syncBrowserUrl('home', undefined, true);
-    } else if (route === 'profile') {
-      setRoute('home');
-      syncBrowserUrl('home', undefined, true);
-      setProfileSubPage('main');
-      setMenuOpen(true);
-      setFocusProfileToken((n) => n + 1);
+    } else if (route === 'profile_intro') {
+      setShowOnboarding(true);
+      setRoute('profile_app_info');
+      syncBrowserUrl('profile_app_info', undefined, true);
     }
   }, [route, settings.country, syncBrowserUrl]);
 
@@ -1138,25 +1147,53 @@ export default function App() {
                 </div>
               )}
 
-              {route === 'business' && (
-                <div className="pt-4 lg:pt-0">
-                  <BusinessTool
-                    settings={settings}
-                    businessProfile={businessProfile}
-                    entries={businessEntries}
-                    loans={businessLoans}
-                    onSaveBusinessProfile={handleSaveBusinessProfile}
-                    onSaveEntry={handleSaveBusinessEntry}
-                    onDeleteEntry={handleDeleteBusinessEntry}
-                    onSaveLoan={handleSaveBusinessLoan}
-                    onDeleteLoan={handleDeleteBusinessLoan}
-                    onAddRepayment={handleAddLoanRepayment}
-                    onDeleteRepayment={handleDeleteLoanRepayment}
-                    onExportBusinessBackup={handleExportBusinessBackup}
-                    onImportBusinessBackup={handleImportBusinessBackup}
-                  />
-                </div>
-              )}
+              {(route === 'business' ||
+                route === 'business_earning' ||
+                route === 'business_expense' ||
+                route === 'business_profit' ||
+                route === 'business_loan_given' ||
+                route === 'business_loan_taken' ||
+                route === 'business_cash') && (() => {
+                const businessSubMap: Record<string, BusinessSubPage> = {
+                  business: 'hub',
+                  business_earning: 'earning',
+                  business_expense: 'expense',
+                  business_profit: 'profit',
+                  business_loan_given: 'loan_given',
+                  business_loan_taken: 'loan_taken',
+                  business_cash: 'cash',
+                };
+                const subToRouteMap: Record<BusinessSubPage, RouteId> = {
+                  hub: 'business',
+                  earning: 'business_earning',
+                  expense: 'business_expense',
+                  profit: 'business_profit',
+                  loan_given: 'business_loan_given',
+                  loan_taken: 'business_loan_taken',
+                  cash: 'business_cash',
+                };
+                return (
+                  <div className="pt-4 lg:pt-0">
+                    <BusinessTool
+                      settings={settings}
+                      businessProfile={businessProfile}
+                      entries={businessEntries}
+                      loans={businessLoans}
+                      initialSubPage={businessSubMap[route] ?? 'hub'}
+                      onSubPageChange={(sub) => navigate(subToRouteMap[sub])}
+                      onSaveBusinessProfile={handleSaveBusinessProfile}
+                      onSaveEntry={handleSaveBusinessEntry}
+                      onDeleteEntry={handleDeleteBusinessEntry}
+                      onSaveLoan={handleSaveBusinessLoan}
+                      onDeleteLoan={handleDeleteBusinessLoan}
+                      onAddRepayment={handleAddLoanRepayment}
+                      onDeleteRepayment={handleDeleteLoanRepayment}
+                      onExportBusinessBackup={handleExportBusinessBackup}
+                      onImportBusinessBackup={handleImportBusinessBackup}
+                    />
+                  </div>
+                );
+              })()}
 
               {route === 'savings' && (
                 <div className="pt-4 lg:pt-0">
@@ -1264,16 +1301,78 @@ export default function App() {
                 );
               })()}
 
-              {route === 'insights' && (
-                <div className="pt-4 lg:pt-0">
-                  <InsightsView
-                    settings={settings}
-                    goals={goals}
-                    savingsEntries={savingsEntries}
-                    transactions={transactions}
-                  />
-                </div>
-              )}
+              {(route === 'insights' ||
+                route === 'insights_weekly' ||
+                route === 'insights_top_category' ||
+                route === 'insights_most_used_tool' ||
+                route === 'insights_budget_health' ||
+                route === 'insights_savings_progress' ||
+                route === 'insights_income_expense' ||
+                route === 'insights_category_breakdown') && (() => {
+                const sectionMap: Record<string, InsightsSection> = {
+                  insights: 'overview',
+                  insights_weekly: 'weekly',
+                  insights_top_category: 'top_category',
+                  insights_most_used_tool: 'most_used_tool',
+                  insights_budget_health: 'budget_health',
+                  insights_savings_progress: 'savings_progress',
+                  insights_income_expense: 'income_expense',
+                  insights_category_breakdown: 'category_breakdown',
+                };
+                return (
+                  <div className="pt-4 lg:pt-0">
+                    <InsightsView
+                      settings={settings}
+                      goals={goals}
+                      savingsEntries={savingsEntries}
+                      transactions={transactions}
+                      section={sectionMap[route] ?? 'overview'}
+                      onNavigate={navigate}
+                    />
+                  </div>
+                );
+              })()}
+
+              {(route === 'profile' || route.startsWith('profile_')) && (() => {
+                const profileSubMap: Record<string, ProfileSubPage> = {
+                  profile: 'main',
+                  profile_account: 'account',
+                  profile_backup: 'backup',
+                  profile_create_account: 'create_account',
+                  profile_sign_in: 'sign_in',
+                  profile_cloud_backup: 'cloud_backup',
+                  profile_app_info: 'app_info',
+                  profile_rate_app: 'rate_app',
+                  profile_privacy: 'privacy',
+                  profile_about: 'about',
+                  profile_contact: 'contact',
+                  profile_share_rates: 'rate_sharing',
+                  profile_whatsapp: 'whatsapp',
+                  profile_intro: 'app_info',
+                };
+                return (
+                  <div className="pt-4 lg:pt-0">
+                    <ProfileView
+                      settings={settings}
+                      profile={profile}
+                      businessProfile={businessProfile}
+                      summary={summary}
+                      rates={rates}
+                      initialSubPage={profileSubMap[route] ?? 'main'}
+                      backupFeedback={backupFeedback}
+                      storageBytes={getLocalStorageUsageBytes()}
+                      onBack={() => navigate('home')}
+                      onNavigate={navigate}
+                      onSaveProfile={handleSaveProfile}
+                      onUpdateSettings={updateSettings}
+                      onExportBackup={handleExportBackup}
+                      onImportBackup={handleImportBackup}
+                      onRequestWipeData={handleRequestWipe}
+                      onReplayOnboarding={handleReplayOnboarding}
+                    />
+                  </div>
+                );
+              })()}
 
               <FooterDisclaimer lang={settings.language} />
             </>
@@ -1316,26 +1415,16 @@ export default function App() {
         onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
       />
 
-      {/* Three-Line File-Folder Navigation Drawer (Dashboard + Folders + Full Profile & Settings below) */}
+      {/* Three-Line File-Folder Navigation Drawer */}
       <FileFolderMenu
         open={menuOpen}
         activeRoute={route}
+        activeGoalId={activeGoalId}
         settings={settings}
-        profile={profile}
-        businessProfile={businessProfile}
-        summary={summary}
-        rates={rates}
-        profileSubPage={profileSubPage}
+        goals={goals}
         focusProfileToken={focusProfileToken}
-        backupFeedback={backupFeedback}
-        storageBytes={getLocalStorageUsageBytes()}
         onClose={() => setMenuOpen(false)}
         onNavigate={navigate}
-        onSaveProfile={handleSaveProfile}
-        onUpdateSettings={updateSettings}
-        onExportBackup={handleExportBackup}
-        onImportBackup={handleImportBackup}
-        onRequestWipeData={handleRequestWipe}
         onReplayOnboarding={() => {
           setMenuOpen(false);
           handleReplayOnboarding();

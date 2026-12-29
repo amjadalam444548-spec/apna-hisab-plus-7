@@ -77,7 +77,7 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
 
   // Phal (14 unique items)
   { id: 'phal_seb', slug: 'seb', category: 'phal', nameEn: 'Seb', nameUr: 'سیب', unit: 'kg' },
-  { id: 'phal_kela', slug: 'kela', category: 'phal', nameEn: 'Kela', nameUr: 'کیلا', unit: 'kg' },
+  { id: 'phal_kela', slug: 'kela', category: 'phal', nameEn: 'Kela', nameUr: 'کیلا', unit: 'dozen' },
   { id: 'phal_amrood', slug: 'amrood', category: 'phal', nameEn: 'Amrood', nameUr: 'امرود', unit: 'kg' },
   { id: 'phal_anaar', slug: 'anaar', category: 'phal', nameEn: 'Anaar', nameUr: 'انار', unit: 'kg' },
   { id: 'phal_angoor', slug: 'angoor', category: 'phal', nameEn: 'Angoor', nameUr: 'انگور', unit: 'kg' },
@@ -86,8 +86,8 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
   { id: 'phal_kharbooza', slug: 'kharbooza', category: 'phal', nameEn: 'Kharbooza', nameUr: 'خربوزہ', unit: 'kg' },
   { id: 'phal_tarbooz', slug: 'tarbooz', category: 'phal', nameEn: 'Tarbooz', nameUr: 'تربوز', unit: 'kg' },
   { id: 'phal_aam', slug: 'aam', category: 'phal', nameEn: 'Aam', nameUr: 'آم', unit: 'kg' },
-  { id: 'phal_malta', slug: 'malta', category: 'phal', nameEn: 'Malta', nameUr: 'مالٹا', unit: 'kg' },
-  { id: 'phal_kinnow', slug: 'kinnow', category: 'phal', nameEn: 'Kinnow', nameUr: 'کینو', unit: 'kg' },
+  { id: 'phal_malta', slug: 'malta', category: 'phal', nameEn: 'Malta', nameUr: 'مالٹا', unit: 'dozen' },
+  { id: 'phal_kinnow', slug: 'kinnow', category: 'phal', nameEn: 'Kinnow', nameUr: 'کینو', unit: 'dozen' },
   { id: 'phal_nashpati', slug: 'nashpati', category: 'phal', nameEn: 'Nashpati', nameUr: 'ناشپاتی', unit: 'kg' },
   { id: 'phal_khajoor', slug: 'khajoor', category: 'phal', nameEn: 'Khajoor', nameUr: 'کھجور', unit: 'kg' },
 
@@ -247,6 +247,13 @@ export function buildOfficialGasBijliRates(
   return result;
 }
 
+const OUT_OF_SEASON_PHAL_IDS = new Set([
+  'phal_papita',
+  'phal_cheeku',
+  'phal_tarbooz',
+  'phal_aam',
+]);
+
 export function resolveRashanRate(
   itemId: string,
   city: RashanCity,
@@ -255,16 +262,18 @@ export function resolveRashanRate(
   const record = ratesByCity[city]?.[itemId];
   if (
     !record ||
-    record.outOfSeason ||
     typeof record.price !== 'number' ||
     !Number.isFinite(record.price) ||
-    record.price <= 0
+    record.price <= 0 ||
+    record.outOfSeason
   ) {
-    const outOfSeason = Boolean(record?.outOfSeason);
+    const outOfSeason =
+      Boolean(record?.outOfSeason) ||
+      OUT_OF_SEASON_PHAL_IDS.has(itemId);
     return {
       available: false,
       outOfSeason,
-      priceText: outOfSeason ? 'Not Available / Out of Season' : 'Not Available',
+      priceText: outOfSeason ? 'Mausam Nahi Hai' : 'Not Available',
       dateText: formatRashanDate(record?.date),
       cadence: record?.cadence ?? null,
       deltaAmount: null,
