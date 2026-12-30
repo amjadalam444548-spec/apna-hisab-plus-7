@@ -89,10 +89,189 @@ html[lang="en"] body {
   scrollbar-width: none;
 }
 
+@keyframes ahp-splash-logo-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ahp-splash-text-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ahp-splash-accent-in {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ahp-splash-ring-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  65% {
+    opacity: 0.7;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+}
+
+@keyframes ahp-splash-ambient-drift {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@keyframes ahp-splash-corner-drift {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.09);
+  }
+}
+
+@keyframes ahp-splash-progress-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.ahp-splash-root {
+  background: linear-gradient(165deg, #fffdf9 0%, #faf6ee 50%, #eef7f2 100%);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 550ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 550ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.ahp-splash-exiting {
+  opacity: 0;
+  transform: scale(1.015);
+}
+
+.ahp-splash-ambient-green {
+  background: radial-gradient(circle, rgba(8, 122, 67, 0.11) 0%, rgba(8, 122, 67, 0.03) 48%, transparent 72%);
+  animation: ahp-splash-ambient-drift 5.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-ambient-orange {
+  background: radial-gradient(circle, rgba(255, 122, 0, 0.11) 0%, rgba(255, 122, 0, 0.03) 45%, transparent 72%);
+  animation: ahp-splash-corner-drift 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-ambient-soft {
+  background: radial-gradient(circle, rgba(30, 122, 76, 0.08) 0%, transparent 70%);
+  animation: ahp-splash-corner-drift 5.6s ease-in-out infinite reverse;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-ring {
+  opacity: 0;
+  animation: ahp-splash-ring-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-logo {
+  opacity: 0;
+  animation: ahp-splash-logo-in 850ms cubic-bezier(0.22, 1, 0.36, 1) 60ms forwards;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-title {
+  opacity: 0;
+  animation: ahp-splash-text-in 750ms cubic-bezier(0.22, 1, 0.36, 1) 280ms forwards;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-accent {
+  opacity: 0;
+  animation: ahp-splash-accent-in 700ms cubic-bezier(0.22, 1, 0.36, 1) 460ms forwards;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-tagline {
+  opacity: 0;
+  animation: ahp-splash-text-in 750ms cubic-bezier(0.22, 1, 0.36, 1) 580ms forwards;
+  will-change: transform, opacity;
+}
+
+.ahp-splash-progress {
+  transform: scaleX(0);
+  animation: ahp-splash-progress-fill 3950ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .ahp-splash-root {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .ahp-splash-logo,
+  .ahp-splash-title,
+  .ahp-splash-accent,
+  .ahp-splash-tagline,
+  .ahp-splash-ring,
+  .ahp-splash-ambient-green,
+  .ahp-splash-ambient-orange,
+  .ahp-splash-ambient-soft {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ahp-splash-ambient-green {
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .ahp-splash-ring {
+    opacity: 0.35 !important;
+  }
+
+  .ahp-splash-track {
+    opacity: 0 !important;
   }
 }

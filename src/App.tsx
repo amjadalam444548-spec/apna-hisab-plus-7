@@ -63,6 +63,7 @@ import {
   shouldCheckDieselRate,
 } from './services/rates/rates';
 import { ApnaHisabLogo } from './core/components/ApnaHisabLogo';
+import { SplashScreen } from './core/components/SplashScreen';
 import { FooterDisclaimer } from './core/components/FooterDisclaimer';
 import { OnboardingScreens } from './core/components/onboarding/OnboardingScreens';
 import { hasCompletedOnboarding, markOnboardingCompleted } from './core/config/onboarding';
@@ -110,6 +111,10 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState<boolean>(
     () => !initialUrlLocation && !hasCompletedOnboarding()
   );
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+  const [splashExiting, setSplashExiting] = useState<boolean>(false);
+  const handleSplashExitStart = useCallback(() => setSplashExiting(true), []);
+  const handleSplashComplete = useCallback(() => setShowSplash(false), []);
   const [activeGoalId, setActiveGoalId] = useState<string>(
     () => initialUrlLocation?.goalId ?? 'saving_money'
   );
@@ -944,9 +949,18 @@ export default function App() {
   }, [navigate, settings.language, showToast]);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] text-[#171717] w-full overflow-x-hidden">
+    <div
+      className={`min-h-screen text-[#171717] w-full overflow-x-hidden ${
+        showSplash ? 'h-screen overflow-hidden bg-[#FFF8F0]' : 'bg-[#F5F5F5]'
+      }`}
+    >
       {/* Centered 430px Mobile-App Screen Container */}
-      <div className="app-shell-430 flex flex-col">
+      <div
+        aria-hidden={showSplash}
+        className={`app-shell-430 flex flex-col ${
+          showSplash && showOnboarding ? 'invisible' : ''
+        }`}
+      >
         {/* Main Content Area */}
         <main className="flex-1 min-w-0 px-3 pt-0 pb-8">
           <div className="w-full">
@@ -1416,11 +1430,19 @@ export default function App() {
       />
 
       {/* Five-Screen First-Visit Introduction (Always English, Replayable from Profile & Settings) */}
-      {showOnboarding && (
+      {showOnboarding && (!showSplash || splashExiting) && (
         <OnboardingScreens
           lang="en"
           onComplete={handleFinishOnboarding}
           onSkip={handleFinishOnboarding}
+        />
+      )}
+
+      {/* Branded Startup Splash Screen (shown on every open and refresh) */}
+      {showSplash && (
+        <SplashScreen
+          onExitStart={handleSplashExitStart}
+          onComplete={handleSplashComplete}
         />
       )}
       <Analytics />
