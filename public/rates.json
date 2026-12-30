@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T01:55:38.393Z",
+  "updatedAt": "2026-12-30T12:38:53.993Z",
   "updatedDatePKT": "2026-12-30",
   "nearestCityMap": {
     "Gujranwala": "Lahore",
@@ -136,272 +136,272 @@
           "previousRate": 75.57,
           "changeAmount": -41.57,
           "unit": "kg",
-          "date": "2026-12-28",
-          "cadence": "weekly",
+          "date": "2026-12-30",
+          "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "pyaz": {
           "rate": 69,
           "previousRate": 95.28,
           "changeAmount": -26.28,
           "unit": "kg",
-          "date": "2026-12-28",
-          "cadence": "weekly",
+          "date": "2026-12-30",
+          "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "tamatar": {
-          "rate": 57,
-          "previousRate": 65.5,
-          "changeAmount": -8.5,
+          "rate": 69,
+          "previousRate": 57,
+          "changeAmount": 12,
           "unit": "kg",
-          "date": "2026-12-28",
-          "cadence": "weekly",
+          "date": "2026-12-30",
+          "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "adrak": {
           "rate": 315,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "lehsan": {
           "rate": 261,
           "previousRate": 416.27,
           "changeAmount": -155.27,
           "unit": "kg",
-          "date": "2026-12-28",
-          "cadence": "weekly",
+          "date": "2026-12-30",
+          "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "hari-mirch": {
           "rate": 92,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "phool-gobhi": {
           "rate": 115,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "band-gobhi": {
-          "rate": 57,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 46,
+          "previousRate": 57,
+          "changeAmount": -11,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "palak": {
           "rate": 34,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "baingan": {
           "rate": 69,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "kheera": {
           "rate": 69,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "gajar": {
           "rate": 57,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "matar": {
           "rate": 195,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "bhindi": {
           "rate": 184,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "shimla-mirch": {
-          "rate": 80,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 103,
+          "previousRate": 80,
+          "changeAmount": 23,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "mooli": {
           "rate": 46,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "lauki": {
-          "rate": 92,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 69,
+          "previousRate": 92,
+          "changeAmount": -23,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
         "lemon": {
           "rate": 210,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/1zWE1FxFIyYHRb6Pt6QHT71HAFI6AiDoxJsmrKh8.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         }
       },
       "phal": {
         "seb": {
-          "rate": 217,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 208,
+          "previousRate": 217,
+          "changeAmount": -9,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "kela": {
-          "rate": 102,
-          "previousRate": 114.69,
-          "changeAmount": -12.69,
+          "rate": 104,
+          "previousRate": 102,
+          "changeAmount": 2,
           "unit": "dozen",
-          "date": "2026-12-28",
-          "cadence": "weekly",
+          "date": "2026-12-30",
+          "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "amrood": {
-          "rate": 135,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 144,
+          "previousRate": 135,
+          "changeAmount": 9,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "anaar": {
-          "rate": 770,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 782,
+          "previousRate": 770,
+          "changeAmount": 12,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "angoor": {
-          "rate": 414,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 402,
+          "previousRate": 414,
+          "changeAmount": -12,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "papita": {
-          "rate": 146,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 148,
+          "previousRate": 146,
+          "changeAmount": 2,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "cheeku": {
           "rate": 148,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "kharbooza": {
-          "rate": 129,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 139,
+          "previousRate": 129,
+          "changeAmount": 10,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "tarbooz": {
-          "rate": 138,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 150,
+          "previousRate": 138,
+          "changeAmount": 12,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "aam": {
           "rate": null,
@@ -418,20 +418,20 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "kinnow": {
-          "rate": 238,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 220,
+          "previousRate": 238,
+          "changeAmount": -18,
           "unit": "dozen",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
         "nashpati": {
           "rate": 563,
@@ -448,10 +448,10 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/OGtduUcXzgPg5XMeq6PXx8pdQoMHcDlVmksLLnHT.jpg"
+          "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         }
       },
       "rashan": {
@@ -3300,21 +3300,21 @@
     "Peshawar": {
       "sabzi": {
         "aloo": {
-          "rate": 60,
-          "previousRate": 52.07,
-          "changeAmount": 7.93,
+          "rate": 80,
+          "previousRate": 60,
+          "changeAmount": 20,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
         },
         "pyaz": {
-          "rate": 70,
-          "previousRate": 108.44,
-          "changeAmount": -38.44,
+          "rate": 80,
+          "previousRate": 70,
+          "changeAmount": 10,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3324,7 +3324,7 @@
           "previousRate": 85,
           "changeAmount": 10,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3334,7 +3334,7 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3344,17 +3344,17 @@
           "previousRate": 444.94,
           "changeAmount": -44.94,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
         },
         "hari-mirch": {
-          "rate": 140,
-          "previousRate": 90,
-          "changeAmount": 50,
+          "rate": 130,
+          "previousRate": 140,
+          "changeAmount": -10,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3364,7 +3364,7 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3390,11 +3390,11 @@
           "sourceUrl": null
         },
         "baingan": {
-          "rate": 100,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 110,
+          "previousRate": 100,
+          "changeAmount": 10,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3404,7 +3404,7 @@
           "previousRate": 80,
           "changeAmount": 10,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3444,7 +3444,7 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
@@ -3474,7 +3474,7 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
           "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
