@@ -58,7 +58,7 @@ const SUPPORTED_BUSINESS_BACKUP_VERSIONS = new Set<number>([1]);
 const VALID_KARATS = new Set<GoldKarat>([24, 22, 21, 18, 14, 9]);
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  language: 'ur',
+  language: 'en',
   country: 'PK',
   city: 'Karachi',
   currency: 'PKR',

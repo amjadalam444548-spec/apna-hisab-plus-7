@@ -343,20 +343,43 @@ async function fetchFromSarafaAssociation() {
     throw new Error('APGJSA Sarafa attribution missing');
   }
 
-  const descMatch = /24K\s+Rs\.?\s*([\d,]+)\s+per\s+tola(?:\s*\(([A-Za-z]+)(?:&#x27;|')s\s+announced\s+rate\))?,?\s*22K\s+Rs\.?\s*([\d,]+)/i.exec(
+  const descMatch = /24K\s+Rs\.?\s*([\d,]+)\s+per\s+tola(?:\s*\(([^)]*)\))?\s*,?\s*22K\s+Rs\.?\s*([\d,]+)/i.exec(
     html
   );
-  if (!descMatch) {
+
+  let price24k = null;
+  let price22k = null;
+  let weekday = '';
+
+  if (descMatch) {
+    price24k = Number(descMatch[1].replace(/,/g, ''));
+    const parenNote = descMatch[2] || '';
+    const weekdayMatch = /([A-Za-z]+)(?:&#x27;|')s\s+announced\s+rate/i.exec(parenNote);
+    if (weekdayMatch) weekday = weekdayMatch[1];
+    price22k = Number(descMatch[3].replace(/,/g, ''));
+  } else {
+    const faq24Match = /announced\s+gold\s+price\s+in\s+Pakistan\s+is\s+Rs\.?\s*([\d,]+)\s+per\s+tola\s+for\s+24K/i.exec(
+      html
+    );
+    const faq22Match = /22K\s+gold\s+is\s+Rs\.?\s*([\d,]+)\s+per\s+tola/i.exec(html);
+    if (faq24Match && faq22Match) {
+      price24k = Number(faq24Match[1].replace(/,/g, ''));
+      price22k = Number(faq22Match[1].replace(/,/g, ''));
+    }
+  }
+
+  if (!price24k || !price22k) {
     throw new Error('APGJSA 24K/22K per tola rate not found');
   }
 
-  const price24k = Number(descMatch[1].replace(/,/g, ''));
-  const weekday = descMatch[2] || '';
-  const price22k = Number(descMatch[3].replace(/,/g, ''));
-
   const modMatch = /"dateModified":\s*"(\d{4}-\d{2}-\d{2})T/i.exec(html);
   const pageDate = modMatch ? modMatch[1] : null;
-  const effectiveDate = (weekday && resolvePreviousWeekdayISO(weekday, pageDate)) || pageDate;
+  const announcedDateMatch =
+    /All Pakistan Gems and Jewellers Sarafa Association\s+for\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(html) ||
+    /Gold\s+price\s+in\s+Pakistan\s+today,\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(html);
+  const explicitDate = announcedDateMatch ? parseEnglishDateToISO(announcedDateMatch[1]) : null;
+  const effectiveDate =
+    (weekday && resolvePreviousWeekdayISO(weekday, pageDate)) || explicitDate || pageDate;
 
   return {
     gold24kPerTola: price24k,

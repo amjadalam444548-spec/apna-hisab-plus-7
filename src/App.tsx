@@ -51,7 +51,6 @@ import {
 } from './services/calculations/savingsAccounting';
 import { getTranslations, isRtlLanguage, LANGUAGE_OPTIONS } from './core/config/i18n';
 import {
-  detectBrowserLanguage,
   detectCountryByIp,
   getCountryConfig,
 } from './core/config/countries';
@@ -216,23 +215,8 @@ export default function App() {
     }
   }, [settings, showToast]);
 
-  // First-visit independent browser language + IP-based country detection (no GPS)
+  // First-visit IP-based country detection (no GPS); never overrides default English language
   useEffect(() => {
-    const hasSavedSettings = (() => {
-      try {
-        return Boolean(localStorage.getItem('ahp_settings_v1'));
-      } catch {
-        return false;
-      }
-    })();
-
-    if (!hasSavedSettings) {
-      const detectedLang = detectBrowserLanguage();
-      setSettings((prev) =>
-        prev.manualLanguageSelected ? prev : { ...prev, language: detectedLang }
-      );
-    }
-
     if (settings.countryDetected || settings.manualCountrySelected) return;
 
     let cancelled = false;
