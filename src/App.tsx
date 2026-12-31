@@ -83,6 +83,7 @@ import { HajjZakatTool } from './features/hajj/HajjZakatTool';
 import { CurrencyExchangeTool } from './features/rates/tools/CurrencyExchangeTool';
 import { DieselTool } from './features/rates/tools/DieselTool';
 import { DailyRashanTool } from './features/rates/tools/DailyRashanTool';
+import { isOwnerMode } from './core/config/owner';
 import { EducationTool } from './features/money-management/savings/EducationTool';
 import { GoalDetailView } from './features/money-management/goals/GoalDetailView';
 import { MyMapsView } from './features/money-management/maps/MyMapsView';
@@ -457,14 +458,14 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const resolved: RouteId = next === 'daily_rashan' && settings.country !== 'PK' ? 'home' : next;
+    const resolved: RouteId = next === 'daily_rashan' && (!isOwnerMode() || settings.country !== 'PK') ? 'home' : next;
     setRoute(resolved);
     syncBrowserUrl(resolved);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [settings.country, syncBrowserUrl]);
 
   useEffect(() => {
-    if (route === 'daily_rashan' && settings.country !== 'PK') {
+    if (route === 'daily_rashan' && (!isOwnerMode() || settings.country !== 'PK')) {
       setRoute('home');
       syncBrowserUrl('home', undefined, true);
     } else if (route === 'profile_intro') {
@@ -1046,7 +1047,7 @@ export default function App() {
                 />
               )}
 
-              {route === 'daily_rashan' && settings.country === 'PK' && (
+              {route === 'daily_rashan' && isOwnerMode() && settings.country === 'PK' && (
                 <DailyRashanTool
                   settings={settings}
                   rates={rates}
