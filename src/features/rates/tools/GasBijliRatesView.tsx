@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import {
   formatCadenceLabel,
-  RASHAN_CITY_PROVINCE,
   resolveRashanRate,
   type RashanCity,
   type RashanItem,
@@ -162,8 +161,6 @@ export function GasBijliRatesView({
   onToggleFavorite,
 }: GasBijliRatesViewProps) {
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
-  const province = RASHAN_CITY_PROVINCE[selectedCity];
-  const cityProvinceText = `${selectedCity}, ${province}`;
 
   return (
     <section className="space-y-2.5">
@@ -174,7 +171,7 @@ export function GasBijliRatesView({
             Gas Bijli ke Rates
           </h1>
           <p className="text-[11.5px] font-medium text-[#4B5563] mt-0.5 leading-snug">
-            Aaj ke taza mandi bhav <span aria-hidden="true">·</span> {items.length} Items
+            Qaumi reference rates <span aria-hidden="true">·</span> {items.length} Items
           </p>
         </div>
 
@@ -184,17 +181,17 @@ export function GasBijliRatesView({
         </span>
       </div>
 
-      {/* Banner: Gas, Bijli, Behtareen Maloomat (dynamically displays selected city & province) */}
+      {/* Banner: National Reference Rates (identical across cities) */}
       <div className="relative rounded-2xl bg-gradient-to-r from-[#E6F7E8] via-[#F2FBF0] to-[#E5F4E6] border border-[#CFEAD2] px-3 py-2.5 flex items-center gap-2.5 overflow-hidden shadow-sm">
         <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0">
           <Fuel className="w-5 h-5 text-[#119B4A]" strokeWidth={2.2} />
         </div>
         <div className="min-w-0 flex-1 pr-14">
           <p className="text-[13px] font-extrabold text-[#0E6A33] leading-snug truncate">
-            Gas, Bijli, Behtareen Maloomat
+            Pakistan National Reference Rates
           </p>
           <p className="text-[10.5px] text-[#3B5E46] leading-snug mt-0.5 truncate">
-            Aaj ke rates {cityProvinceText} ke hisaab se
+            Tamam shehron ke liye yaksan · OGRA, PSO, PBS &amp; DISCO ref.
           </p>
         </div>
         <img
@@ -310,6 +307,7 @@ export function GasBijliRatesView({
                         }`}
                       >
                         {sourceMeta.label}
+                        {record?.notificationId ? ` · #${record.notificationId}` : ''}
                       </p>
                       <div className="mt-1 flex items-center justify-between gap-1">
                         <span className="inline-flex items-center gap-1 text-[9.5px] text-[#6B7280] tabular-nums whitespace-nowrap">

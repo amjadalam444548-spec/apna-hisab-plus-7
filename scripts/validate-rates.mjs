@@ -454,6 +454,42 @@ function validateCommodityEntry(label, section, slug, entry, prevEntry, ctx) {
   if (!host) {
     errors.push(`${label}: missing or invalid sourceUrl "${String(entry.sourceUrl)}"`);
   }
+
+  // Comparison integrity: previousRate & changeAmount must align arithmetically and not cross incompatible bases
+  if (
+    typeof entry.previousRate === 'number' &&
+    Number.isFinite(entry.previousRate) &&
+    entry.previousRate > 0 &&
+    typeof entry.changeAmount === 'number' &&
+    Number.isFinite(entry.changeAmount)
+  ) {
+    const expectedDelta = Math.round((entry.rate - entry.previousRate) * 100) / 100;
+    if (Math.abs(expectedDelta - entry.changeAmount) > 0.05) {
+      errors.push(
+        `${label}: inconsistent delta math (rate ${entry.rate} - previousRate ${entry.previousRate} = ${expectedDelta}, got changeAmount ${entry.changeAmount})`
+      );
+    }
+  } else if (
+    typeof entry.changeAmount === 'number' &&
+    entry.changeAmount !== 0 &&
+    (entry.previousRate === null || entry.previousRate === undefined)
+  ) {
+    errors.push(`${label}: non-zero changeAmount (${entry.changeAmount}) without previousRate`);
+  }
+
+  if (prevEntry && typeof prevEntry === 'object' && typeof entry.previousRate === 'number' && entry.previousRate > 0) {
+    const prevHost = parseHttpUrlHost(prevEntry.sourceUrl);
+    const samePreviousBasis =
+      (!prevHost || !host || prevHost === host) &&
+      (!prevEntry.unit || prevEntry.unit === entry.unit) &&
+      (!prevEntry.cadence || !entry.cadence || prevEntry.cadence === entry.cadence) &&
+      (!prevEntry.priceType || !entry.priceType || prevEntry.priceType === entry.priceType);
+    if (!samePreviousBasis && entry.previousRate === prevEntry.rate) {
+      errors.push(
+        `${label}: cross-source/cross-cadence comparison rejected (${prevHost || 'unknown'}/${prevEntry.cadence || 'unknown'} vs ${host || 'unknown'}/${entry.cadence || 'unknown'})`
+      );
+    }
+  }
 }
 
 /**

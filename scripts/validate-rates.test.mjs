@@ -15,6 +15,7 @@ import {
 } from './validate-rates.mjs';
 import { createRateRecord, createUnavailableRateRecord } from './lib/rateSchema.mjs';
 import { getTodayPktISO } from './lib/pktDate.mjs';
+import { updateItemRecord } from './fetch-rates.mjs';
 
 const execFileAsync = promisify(execFile);
 const VALIDATE_SCRIPT = path.resolve(process.cwd(), 'scripts', 'validate-rates.mjs');
@@ -520,3 +521,81 @@ test('12. CLI protects existing valid production file on invalid/empty/timestamp
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('13. Phase 3: updateItemRecord prevents cross-source, cross-unit, cross-cadence, and cross-priceType deltas while computing matching-basis deltas cleanly', () => {
+  const ckUrl = 'https://commissionerkarachi.gos.pk/storage/price-lists/test.jpg';
+  const pbsUrl = 'https://www.pbs.gov.pk/wp-content/uploads/2026/Annex_24.12.2026.xlsx';
+
+  // Same source, same unit, same cadence, same priceType across advancing dates -> real delta
+  const prevSame = {
+    rate: 80,
+    previousRate: null,
+    changeAmount: 0,
+    unit: 'kg',
+    date: '2026-12-29',
+    cadence: 'daily',
+    sourceUrl: ckUrl,
+    priceType: 'bachat_bazaar_retail',
+  };
+  const nextSame = updateItemRecord(prevSame, 86, '2026-12-30', ckUrl, 'sabzi', 'daily', false, {
+    priceType: 'bachat_bazaar_retail',
+  });
+  assert.equal(nextSame.previousRate, 80);
+  assert.equal(nextSame.changeAmount, 6);
+
+  // Cross-source (PBS SPI -> Commissioner Karachi): must NOT compute -41.57 style delta
+  const prevPbs = {
+    rate: 75.57,
+    previousRate: 74,
+    changeAmount: 1.57,
+    unit: 'kg',
+    date: '2026-12-24',
+    cadence: 'weekly',
+    sourceUrl: pbsUrl,
+    priceType: 'retail_survey',
+  };
+  const nextCk = updateItemRecord(prevPbs, 55, '2026-12-30', ckUrl, 'sabzi', 'daily', false, {
+    priceType: 'bachat_bazaar_retail',
+  });
+  assert.equal(nextCk.rate, 55);
+  assert.equal(nextCk.previousRate, null);
+  assert.equal(nextCk.changeAmount, 0);
+
+  // Same host but different priceType (wholesale_mandi vs bachat_bazaar_retail) -> reset delta
+  const nextMixedType = updateItemRecord(prevSame, 72, '2026-12-30', ckUrl, 'sabzi', 'daily', false, {
+    priceType: 'wholesale_mandi',
+  });
+  assert.equal(nextMixedType.previousRate, null);
+  assert.equal(nextMixedType.changeAmount, 0);
+
+  // Same host but different cadence (weekly vs daily) -> reset delta
+  const nextMixedCadence = updateItemRecord(prevSame, 75, '2026-12-30', ckUrl, 'sabzi', 'weekly', false, {
+    priceType: 'bachat_bazaar_retail',
+  });
+  assert.equal(nextMixedCadence.previousRate, null);
+  assert.equal(nextMixedCadence.changeAmount, 0);
+
+  // Validation rejects cross-source comparison carrying prevEntry rate as previousRate
+  const prevJson = makeValidRatesJson();
+  prevJson.cities.Karachi.sabzi.aloo = makeValidEntry({
+    rate: 75.57,
+    unit: 'kg',
+    cadence: 'weekly',
+    sourceUrl: pbsUrl,
+    priceType: 'retail_survey',
+  });
+  const badCross = makeValidRatesJson();
+  badCross.cities.Karachi.sabzi.aloo = makeValidEntry({
+    rate: 55,
+    previousRate: 75.57,
+    changeAmount: -20.57,
+    unit: 'kg',
+    cadence: 'daily',
+    sourceUrl: ckUrl,
+    priceType: 'bachat_bazaar_retail',
+  });
+  const crossRes = validateRatesJson(badCross, { previousData: prevJson, referenceNow: REF_MS });
+  assert.equal(crossRes.valid, false);
+  assert.ok(crossRes.errors.some((e) => e.includes('cross-source/cross-cadence comparison rejected')));
+});
+

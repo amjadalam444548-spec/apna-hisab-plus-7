@@ -13,6 +13,7 @@ export interface RateCardItem {
   value: string;
   unit: string;
   updatedAt: string;
+  isStale?: boolean;
   icon: LucideIcon;
   onClick: () => void;
 }
@@ -179,6 +180,16 @@ export function BalanceHeroCard({
               <p className="text-[9px] text-[#6B7280] truncate leading-tight mt-0.5">
                 {card.unit}
               </p>
+              {card.updatedAt && (
+                <p
+                  className={`text-[8.5px] truncate leading-tight mt-0.5 tabular-nums ${
+                    card.isStale ? 'font-semibold text-[#B45309]' : 'text-[#6B7280]'
+                  }`}
+                  title={card.updatedAt}
+                >
+                  {card.updatedAt}
+                </p>
+              )}
             </button>
           );
         })}

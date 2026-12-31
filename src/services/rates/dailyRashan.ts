@@ -88,6 +88,7 @@ export interface RashanRateRecord {
   priceType?: 'bachat_bazaar_retail' | 'wholesale_mandi' | 'retail_survey';
   wholesalePrice?: number | null;
   ocrConfidence?: number;
+  notificationId?: string;
   packSize?: string;
   surveyPackSize?: string;
   note?: string;
@@ -340,8 +341,10 @@ export function buildOfficialGasBijliRates(
         price: Math.round(petrolEntry.value * 100) / 100,
         currency: 'PKR',
         date: extractEffectiveIsoDate(petrolEntry.sourceUpdatedAt),
+        cadence: 'daily',
         sourceUrl: petrolEntry.sourceUrl,
         sourceName: petrolEntry.sourceName,
+        notificationId: petrolEntry.notificationId,
         sourceClassification,
         dataStatus: isStale ? 'stale' : isOfficialUrl ? 'official' : 'private',
         isOfficial: isOfficialUrl,
@@ -362,8 +365,10 @@ export function buildOfficialGasBijliRates(
         price: Math.round(dieselEntry.value * 100) / 100,
         currency: 'PKR',
         date: extractEffectiveIsoDate(dieselEntry.sourceUpdatedAt),
+        cadence: 'daily',
         sourceUrl: dieselEntry.sourceUrl,
         sourceName: dieselEntry.sourceName,
+        notificationId: dieselEntry.notificationId,
         sourceClassification,
         dataStatus: isStale ? 'stale' : isOfficialUrl ? 'official' : 'private',
         isOfficial: isOfficialUrl,
@@ -478,20 +483,20 @@ export function resolveRashanRate(
 
   let deltaAmount: number | null = null;
   let deltaDirection: 'up' | 'down' | 'flat' | null = null;
+  const hasValidPrevious =
+    typeof record.previousPrice === 'number' &&
+    Number.isFinite(record.previousPrice) &&
+    record.previousPrice > 0;
   if (
+    hasValidPrevious &&
     typeof record.changeAmount === 'number' &&
-    Number.isFinite(record.changeAmount) &&
-    (record.changeAmount !== 0 || (typeof record.previousPrice === 'number' && record.previousPrice > 0))
+    Number.isFinite(record.changeAmount)
   ) {
     const diff = Math.round(record.changeAmount * 100) / 100;
     deltaAmount = Math.abs(diff);
     deltaDirection = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
-  } else if (
-    typeof record.previousPrice === 'number' &&
-    Number.isFinite(record.previousPrice) &&
-    record.previousPrice > 0
-  ) {
-    const diff = Math.round((record.price - record.previousPrice) * 100) / 100;
+  } else if (hasValidPrevious) {
+    const diff = Math.round((record.price - record.previousPrice!) * 100) / 100;
     deltaAmount = Math.abs(diff);
     deltaDirection = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
   }
@@ -511,9 +516,11 @@ function buildCategoryShareText(
   heading: string,
   city: RashanCity,
   items: RashanItem[],
-  ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> = RASHAN_RATES_BY_CITY
+  ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> = RASHAN_RATES_BY_CITY,
+  scopeLabel?: string
 ): string {
   const province = RASHAN_CITY_PROVINCE[city];
+  const headerLocation = scopeLabel ?? `${city}, ${province}`;
   const uniqueItems = deduplicateRashanItems(items);
   const lines = uniqueItems.map((item) => {
     const r = resolveRashanRate(item.id, city, ratesByCity);
@@ -533,7 +540,7 @@ function buildCategoryShareText(
   });
 
   return [
-    `${heading} — ${city}, ${province}`,
+    `${heading} — ${headerLocation}`,
     'Apna Hisab Plus (Daily Rashan)',
     '',
     ...lines,
@@ -563,7 +570,13 @@ export function buildGasBijliShareText(
   items: RashanItem[] = RASHAN_ITEMS.filter((i) => i.category === 'gas_bijli'),
   ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> = RASHAN_RATES_BY_CITY
 ): string {
-  return buildCategoryShareText('Gas Bijli ke Rates', city, items, ratesByCity);
+  return buildCategoryShareText(
+    'Gas Bijli ke Rates',
+    city,
+    items,
+    ratesByCity,
+    'Pakistan National Reference Rates'
+  );
 }
 
 export function loadSavedRashanCity(): RashanCity {

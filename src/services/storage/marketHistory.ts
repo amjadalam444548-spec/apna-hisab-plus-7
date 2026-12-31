@@ -702,12 +702,64 @@ export function buildDailyReportRows(
     });
 }
 
+class HttpFetchError extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`HTTP ${status}`);
+    this.status = status;
+  }
+}
+
+const CDN_MISSING_DATES_KEY = 'ahp_cdn_missing_dates_v1';
+const CDN_MISSING_TTL_MS = 24 * 60 * 60 * 1000;
+
+function readKnownMissingCdnDates(): Record<string, number> {
+  if (typeof window === 'undefined' || !window.localStorage) return {};
+  try {
+    const raw = window.localStorage.getItem(CDN_MISSING_DATES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, number>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const cutoff = Date.now() - CDN_MISSING_TTL_MS;
+    const pruned: Record<string, number> = {};
+    for (const [k, ts] of Object.entries(parsed)) {
+      if (typeof ts === 'number' && ts > cutoff) pruned[k] = ts;
+    }
+    return pruned;
+  } catch {
+    return {};
+  }
+}
+
+function markMissingCdnDate(cacheKey: string): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    const map = readKnownMissingCdnDates();
+    map[cacheKey] = Date.now();
+    // Cap storage footprint to latest 120 missing keys
+    const entries = Object.entries(map)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 120);
+    window.localStorage.setItem(CDN_MISSING_DATES_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getUpperBoundCdnDate(latestPublishedDate: string | null): string {
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  if (latestPublishedDate && latestPublishedDate <= todayUtc) {
+    return latestPublishedDate;
+  }
+  return latestPublishedDate ?? todayUtc;
+}
+
 async function fetchJsonWithTimeout(url: string, timeoutMs = 7000): Promise<unknown> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new HttpFetchError(res.status);
     return await res.json();
   } finally {
     window.clearTimeout(timer);
@@ -721,18 +773,20 @@ async function runBatched<T>(items: T[], batchSize: number, fn: (item: T) => Pro
   }
 }
 
+export interface LivePriceSnapshotInput {
+  value: number;
+  date?: string;
+  sourceName: string;
+  sourceUrl?: string;
+}
+
 /**
  * Incrementally backfill up to 30 real historical daily INTERNATIONAL MID-MARKET USD/PKR rates
- * from jsDelivr Currency API.
- *
- * STRICT SEPARATION:
- * - Never overwrites international mid-market history with SBP interbank mirror or open-market prices.
- * - Stores local SBP-attributed mirror / open-market snapshots in separate storage keys using their
- *   true effective date (never silently substituting today's date).
- * - Preserves all previously stored records without deleting legacy history.
+ * from jsDelivr Currency API, bounded by @latest published date to avoid future-date 404 requests.
  */
 export async function syncUsdPkrHistory30d(
-  livePrice?: { value: number; date?: string; sourceName: string; sourceUrl?: string }
+  livePrice?: LivePriceSnapshotInput,
+  extraSnapshots: LivePriceSnapshotInput[] = []
 ): Promise<{
   records: PriceHistoryRecord[];
   currencySeries: PartitionedCurrencyHistory;
@@ -744,10 +798,41 @@ export async function syncUsdPkrHistory30d(
       .filter((r) => classifyCurrencyHistoryRecord(r) === 'international_mid_market')
       .map((r) => r.date)
   );
-  const targetDates = getLastNDatesISO(30, getTodayPktISO());
-  const missingDates = targetDates.filter((d) => !existingMidDates.has(d));
   const fetchedMidMarket: PriceHistoryRecord[] = [];
   let failedCount = 0;
+  let latestPublishedDate: string | null = null;
+
+  // Step 1: Query @latest first so we know the exact latest published CDN date
+  try {
+    const latestData = (await fetchJsonWithTimeout(
+      'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json'
+    )) as { date?: string; usd?: { pkr?: number } };
+    latestPublishedDate = extractValidIsoDate(latestData?.date);
+    const latestPkr = Number(latestData?.usd?.pkr);
+    if (latestPublishedDate && Number.isFinite(latestPkr) && latestPkr > 0 && !existingMidDates.has(latestPublishedDate)) {
+      fetchedMidMarket.push({
+        id: `usd_pkr:${latestPublishedDate}`,
+        asset: 'usd_pkr',
+        date: latestPublishedDate,
+        price: latestPkr,
+        sourceName: 'Fawazahmed0 Currency API (Intl. Mid-Market FX)',
+        sourceUrl: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${latestPublishedDate}/v1/currencies/usd.min.json`,
+        fetchedAt: Date.now(),
+        isLive: true,
+      });
+      existingMidDates.add(latestPublishedDate);
+    }
+  } catch {
+    failedCount += 1;
+  }
+
+  // Step 2: Backfill up to 30 published historical dates up to upperBoundDate (never unpublished future PKT dates)
+  const missingCdnCache = readKnownMissingCdnDates();
+  const upperBoundDate = getUpperBoundCdnDate(latestPublishedDate);
+  const targetDates = getLastNDatesISO(30, upperBoundDate);
+  const missingDates = targetDates.filter(
+    (d) => !existingMidDates.has(d) && !missingCdnCache[`usd:${d}`]
+  );
 
   if (missingDates.length > 0) {
     await runBatched(missingDates, 6, async (dateStr) => {
@@ -769,14 +854,16 @@ export async function syncUsdPkrHistory30d(
             isLive: true,
           });
         }
-      } catch {
-        failedCount += 1;
+      } catch (err) {
+        if (err instanceof HttpFetchError && err.status === 404) {
+          markMissingCdnDate(`usd:${dateStr}`);
+        } else {
+          failedCount += 1;
+        }
       }
     });
   }
 
-  // Only write mid-market records into the shared usd_pkr historical store if that date is NOT already
-  // a legacy SBP/interbank record — preserving existing legacy data untouched.
   const existingByDate = new Map(existing.map((r) => [r.date, r]));
   const safeMidToSave = fetchedMidMarket.filter((rec) => {
     const prev = existingByDate.get(rec.date);
@@ -788,35 +875,38 @@ export async function syncUsdPkrHistory30d(
     await dbApi.savePriceHistoryBatch(safeMidToSave);
   }
 
-  // Route live snapshot strictly to its matching category key (never mixing into mid-market FX!)
-  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
-    const effDate = extractValidIsoDate(livePrice.date);
-    if (effDate) {
-      const cls = classifyCurrencyHistoryRecord({
-        sourceName: livePrice.sourceName,
-        sourceUrl: livePrice.sourceUrl,
-      });
-      const rec: PriceHistoryRecord = {
-        id: `usd_pkr:${cls}:${effDate}`,
-        asset: 'usd_pkr',
-        date: effDate,
-        price: livePrice.value,
-        sourceName: livePrice.sourceName,
-        sourceUrl: livePrice.sourceUrl,
-        fetchedAt: Date.now(),
-        isLive: true,
-      };
-      if (cls === 'sbp_interbank_mirror') {
-        upsertSeparatedRecord(SEPARATED_USD_INTERBANK_KEY, rec);
-      } else if (cls === 'open_market_buy') {
-        upsertSeparatedRecord(SEPARATED_USD_OPEN_BUY_KEY, rec);
-      } else if (cls === 'open_market_sell') {
-        upsertSeparatedRecord(SEPARATED_USD_OPEN_SELL_KEY, rec);
-      } else if (cls === 'international_mid_market') {
-        const prev = existingByDate.get(effDate);
-        if (!prev || classifyCurrencyHistoryRecord(prev) === 'international_mid_market') {
-          await dbApi.savePriceHistoryBatch([{ ...rec, id: `usd_pkr:${effDate}` }]);
-        }
+  const snapshotsToRoute: LivePriceSnapshotInput[] = [
+    ...(livePrice ? [livePrice] : []),
+    ...extraSnapshots,
+  ];
+  for (const snap of snapshotsToRoute) {
+    if (!snap || !Number.isFinite(snap.value) || snap.value <= 0) continue;
+    const effDate = extractValidIsoDate(snap.date);
+    if (!effDate) continue;
+    const cls = classifyCurrencyHistoryRecord({
+      sourceName: snap.sourceName,
+      sourceUrl: snap.sourceUrl,
+    });
+    const rec: PriceHistoryRecord = {
+      id: `usd_pkr:${cls}:${effDate}`,
+      asset: 'usd_pkr',
+      date: effDate,
+      price: snap.value,
+      sourceName: snap.sourceName,
+      sourceUrl: snap.sourceUrl,
+      fetchedAt: Date.now(),
+      isLive: true,
+    };
+    if (cls === 'sbp_interbank_mirror') {
+      upsertSeparatedRecord(SEPARATED_USD_INTERBANK_KEY, rec);
+    } else if (cls === 'open_market_buy') {
+      upsertSeparatedRecord(SEPARATED_USD_OPEN_BUY_KEY, rec);
+    } else if (cls === 'open_market_sell') {
+      upsertSeparatedRecord(SEPARATED_USD_OPEN_SELL_KEY, rec);
+    } else if (cls === 'international_mid_market') {
+      const prev = existingByDate.get(effDate);
+      if (!prev || classifyCurrencyHistoryRecord(prev) === 'international_mid_market') {
+        await dbApi.savePriceHistoryBatch([{ ...rec, id: `usd_pkr:${effDate}` }]);
       }
     }
   }
@@ -837,17 +927,12 @@ export async function syncUsdPkrHistory30d(
 
 /**
  * Incrementally backfill up to 30 real historical daily INTERNATIONAL Gold (XAU) spot prices
- * from jsDelivr Currency API.
- *
- * STRICT SEPARATION:
- * - Never overwrites international XAU spot history with Pakistan local Sarafa / APGJSA-mirror prices.
- * - Routes local Sarafa / Karachi Board snapshots to separate storage keys using their true
- *   effective date (never silently substituting today's date).
- * - Preserves all previously stored legacy records untouched.
+ * from jsDelivr Currency API, bounded by @latest published date to avoid future-date 404 requests.
  */
 export async function syncGoldHistory30d(
   asset: 'gold_pkr_tola' | 'gold_usd_gram',
-  livePrice?: { value: number; date?: string; sourceName: string; sourceUrl?: string }
+  livePrice?: LivePriceSnapshotInput,
+  extraSnapshots: LivePriceSnapshotInput[] = []
 ): Promise<{
   records: PriceHistoryRecord[];
   goldSeries: PartitionedGoldHistory;
@@ -859,10 +944,44 @@ export async function syncGoldHistory30d(
       .filter((r) => classifyGoldHistoryRecord(r) === 'international_xau_spot')
       .map((r) => r.date)
   );
-  const targetDates = getLastNDatesISO(30, getTodayPktISO());
-  const missingDates = targetDates.filter((d) => !existingSpotDates.has(d));
   const fetchedSpot: PriceHistoryRecord[] = [];
   let failedCount = 0;
+  let latestPublishedDate: string | null = null;
+
+  // Step 1: Query @latest first so we only request published CDN dates
+  try {
+    const latestData = (await fetchJsonWithTimeout(
+      'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.min.json'
+    )) as { date?: string; xau?: { pkr?: number; usd?: number } };
+    latestPublishedDate = extractValidIsoDate(latestData?.date);
+    const latestVal =
+      asset === 'gold_pkr_tola'
+        ? (Number(latestData?.xau?.pkr) / TROY_OUNCE_TO_GRAMS) * TOLA_TO_GRAMS
+        : Number(latestData?.xau?.usd) / TROY_OUNCE_TO_GRAMS;
+    if (latestPublishedDate && Number.isFinite(latestVal) && latestVal > 0 && !existingSpotDates.has(latestPublishedDate)) {
+      fetchedSpot.push({
+        id: `${asset}:${latestPublishedDate}`,
+        asset,
+        date: latestPublishedDate,
+        price: latestVal,
+        sourceName: 'Fawazahmed0 Metals Reference (Intl. Spot XAU)',
+        sourceUrl: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${latestPublishedDate}/v1/currencies/xau.min.json`,
+        fetchedAt: Date.now(),
+        isLive: true,
+      });
+      existingSpotDates.add(latestPublishedDate);
+    }
+  } catch {
+    failedCount += 1;
+  }
+
+  // Step 2: Backfill remaining historical dates up to upperBoundDate, skipping confirmed HTTP 404 tags
+  const missingCdnCache = readKnownMissingCdnDates();
+  const upperBoundDate = getUpperBoundCdnDate(latestPublishedDate);
+  const targetDates = getLastNDatesISO(30, upperBoundDate);
+  const missingDates = targetDates.filter(
+    (d) => !existingSpotDates.has(d) && !missingCdnCache[`xau:${d}`]
+  );
 
   if (missingDates.length > 0) {
     await runBatched(missingDates, 6, async (dateStr) => {
@@ -887,13 +1006,16 @@ export async function syncGoldHistory30d(
             isLive: true,
           });
         }
-      } catch {
-        failedCount += 1;
+      } catch (err) {
+        if (err instanceof HttpFetchError && err.status === 404) {
+          markMissingCdnDate(`xau:${dateStr}`);
+        } else {
+          failedCount += 1;
+        }
       }
     });
   }
 
-  // Only save XAU spot records where we won't clobber a legacy non-spot record
   const existingByDate = new Map(existing.map((r) => [r.date, r]));
   const safeSpotToSave = fetchedSpot.filter((rec) => {
     const prev = existingByDate.get(rec.date);
@@ -905,33 +1027,36 @@ export async function syncGoldHistory30d(
     await dbApi.savePriceHistoryBatch(safeSpotToSave);
   }
 
-  // Route local Sarafa / Karachi Board snapshots strictly into separated local storage keys
-  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
-    const effDate = extractValidIsoDate(livePrice.date);
-    if (effDate) {
-      const cls = classifyGoldHistoryRecord({
-        sourceName: livePrice.sourceName,
-        sourceUrl: livePrice.sourceUrl,
-      });
-      const rec: PriceHistoryRecord = {
-        id: `${asset}:${cls}:${effDate}`,
-        asset,
-        date: effDate,
-        price: livePrice.value,
-        sourceName: livePrice.sourceName,
-        sourceUrl: livePrice.sourceUrl,
-        fetchedAt: Date.now(),
-        isLive: true,
-      };
-      if (asset === 'gold_pkr_tola' && cls === 'local_sarafa_mirror') {
-        upsertSeparatedRecord(SEPARATED_GOLD_LOCAL_KEY, rec);
-      } else if (asset === 'gold_pkr_tola' && cls === 'local_karachi_board') {
-        upsertSeparatedRecord(SEPARATED_GOLD_BOARD_KEY, rec);
-      } else if (cls === 'international_xau_spot') {
-        const prev = existingByDate.get(effDate);
-        if (!prev || classifyGoldHistoryRecord(prev) === 'international_xau_spot') {
-          await dbApi.savePriceHistoryBatch([{ ...rec, id: `${asset}:${effDate}` }]);
-        }
+  const snapshotsToRoute: LivePriceSnapshotInput[] = [
+    ...(livePrice ? [livePrice] : []),
+    ...extraSnapshots,
+  ];
+  for (const snap of snapshotsToRoute) {
+    if (!snap || !Number.isFinite(snap.value) || snap.value <= 0) continue;
+    const effDate = extractValidIsoDate(snap.date);
+    if (!effDate) continue;
+    const cls = classifyGoldHistoryRecord({
+      sourceName: snap.sourceName,
+      sourceUrl: snap.sourceUrl,
+    });
+    const rec: PriceHistoryRecord = {
+      id: `${asset}:${cls}:${effDate}`,
+      asset,
+      date: effDate,
+      price: snap.value,
+      sourceName: snap.sourceName,
+      sourceUrl: snap.sourceUrl,
+      fetchedAt: Date.now(),
+      isLive: true,
+    };
+    if (asset === 'gold_pkr_tola' && cls === 'local_sarafa_mirror') {
+      upsertSeparatedRecord(SEPARATED_GOLD_LOCAL_KEY, rec);
+    } else if (asset === 'gold_pkr_tola' && cls === 'local_karachi_board') {
+      upsertSeparatedRecord(SEPARATED_GOLD_BOARD_KEY, rec);
+    } else if (cls === 'international_xau_spot') {
+      const prev = existingByDate.get(effDate);
+      if (!prev || classifyGoldHistoryRecord(prev) === 'international_xau_spot') {
+        await dbApi.savePriceHistoryBatch([{ ...rec, id: `${asset}:${effDate}` }]);
       }
     }
   }

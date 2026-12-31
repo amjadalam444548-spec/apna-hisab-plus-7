@@ -115,6 +115,8 @@ export function GoldTool({
 
   const sarafa24 = rates.goldSarafa24kPkrPerTola ?? null;
   const sarafa22 = rates.goldSarafa22kPkrPerTola ?? null;
+  const karachiBoard24 = rates.goldKarachiBoard24kPerTola ?? null;
+  const worldSpotXau = rates.goldSpotUsdPerOz ?? null;
   const fxToCurrency = getUsdToCurrencyRate(rates, currency);
   const usdEntry = rates.usdToPkr ?? null;
   const usdClassLabel = usdEntry
@@ -157,6 +159,17 @@ export function GoldTool({
     setHistoryLoading(true);
     setHistoryError(null);
     try {
+      const extraGoldSnapshots =
+        currency === 'PKR' && karachiBoard24 && karachiBoard24.value > 0
+          ? [
+              {
+                value: karachiBoard24.value,
+                date: karachiBoard24.sourceUpdatedAt,
+                sourceName: karachiBoard24.sourceName || 'Karachi Sarafa Board (Mirror)',
+                sourceUrl: karachiBoard24.sourceUrl,
+              },
+            ]
+          : [];
       const result = await syncGoldHistory30d(
         assetKey,
         liveUnitPrice24kForHistory > 0 && sarafa24
@@ -166,14 +179,15 @@ export function GoldTool({
               sourceName: sarafa24.sourceName || 'Sarafa / APGJSA-attributed Mirror',
               sourceUrl: sarafa24.sourceUrl,
             }
-          : undefined
+          : undefined,
+        extraGoldSnapshots
       );
       setGoldSeries(result.goldSeries);
       setHistoryError(result.error);
     } finally {
       setHistoryLoading(false);
     }
-  }, [assetKey, liveUnitPrice24kForHistory, sarafa24]);
+  }, [assetKey, currency, karachiBoard24, liveUnitPrice24kForHistory, sarafa24]);
 
   useEffect(() => {
     let active = true;
@@ -356,28 +370,48 @@ export function GoldTool({
         }
         errorText={null}
         referenceExtra={
-          sarafa24 && sarafa24.value > 0 && currency === 'PKR' ? (
+          (sarafa24 && sarafa24.value > 0 && currency === 'PKR') || (worldSpotXau && worldSpotXau.value > 0) ? (
             <div className="border-t border-[#E8F5EC] pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777777] tabular-nums">
-              <span>
-                22K / Tola ({sarafa22 && sarafa22.value > 0 ? 'Reported' : 'Derived'}):{' '}
-                <strong className="text-[#171717]">
-                  {formatMoney(
-                    sarafa22 && sarafa22.value > 0 ? sarafa22.value : sarafa24.value * (22 / 24),
-                    'PKR'
+              {sarafa24 && sarafa24.value > 0 && currency === 'PKR' && (
+                <>
+                  <span>
+                    22K / Tola ({sarafa22 && sarafa22.value > 0 ? 'Reported' : 'Derived'}):{' '}
+                    <strong className="text-[#171717]">
+                      {formatMoney(
+                        sarafa22 && sarafa22.value > 0 ? sarafa22.value : sarafa24.value * (22 / 24),
+                        'PKR'
+                      )}
+                    </strong>
+                  </span>
+                  {karachiBoard24 && karachiBoard24.value > 0 && (
+                    <span>
+                      Karachi Board 24K:{' '}
+                      <strong className="text-[#0B7A43]">
+                        {formatMoney(karachiBoard24.value, 'PKR')}
+                      </strong>
+                    </span>
                   )}
-                </strong>
-              </span>
-              {fxToCurrency > 0 && (
+                  {fxToCurrency > 0 && (
+                    <span>
+                      USD/PKR ({usdClassLabel}): <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
+                    </span>
+                  )}
+                  <span>
+                    1g 24K (Derived):{' '}
+                    <strong className="text-[#171717]">
+                      {rate24kPerGram > 0 ? formatMoney(rate24kPerGram, currency) : '—'}
+                    </strong>
+                  </span>
+                </>
+              )}
+              {worldSpotXau && worldSpotXau.value > 0 && (
                 <span>
-                  USD/PKR ({usdClassLabel}): <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
+                  Intl. XAU Spot (USD/oz):{' '}
+                  <strong className="text-[#171717]">
+                    ${worldSpotXau.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </strong>
                 </span>
               )}
-              <span>
-                1g 24K (Derived):{' '}
-                <strong className="text-[#171717]">
-                  {rate24kPerGram > 0 ? formatMoney(rate24kPerGram, currency) : '—'}
-                </strong>
-              </span>
             </div>
           ) : null
         }
@@ -465,7 +499,9 @@ export function GoldTool({
 
                 {isPK && (
                   <div>
-                    <p className="text-[11px] font-semibold text-[#777777] mb-1">{t.city}</p>
+                    <p className="text-[11px] font-semibold text-[#777777] mb-1">
+                      {isUr ? 'محفوظ ریکارڈ کا شہر' : 'Saved Log City Label'}
+                    </p>
                     <div className="flex items-center gap-1 p-1 bg-[#E8F5EC] rounded-xl">
                       {(['Karachi', 'Lahore'] as const).map((city) => (
                         <button
@@ -482,6 +518,11 @@ export function GoldTool({
                         </button>
                       ))}
                     </div>
+                    <p className="text-[10px] text-[#777777] mt-1">
+                      {isUr
+                        ? 'صرف محفوظ حساب کے لیے — لائیو سونا ریٹ قومی مرر کے مطابق ہے۔'
+                        : 'Tags saved history only — live rate follows national Sarafa mirror.'}
+                    </p>
                   </div>
                 )}
               </div>

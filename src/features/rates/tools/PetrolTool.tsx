@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowLeft, Fuel, RefreshCw, Save, Trash2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ExternalLink, FileText, Fuel, RefreshCw, Save, Trash2 } from 'lucide-react';
 import type { AppSettings, FuelLog, PriceHistoryRecord, RatesState } from '../../../core/types/types';
 import { getTranslations } from '../../../core/config/i18n';
 import { getCountryConfig } from '../../../core/config/countries';
 import { formatMoney, generateId, getTodayISO } from '../../../services/calculations/accounting';
-import { formatRelativeTime } from '../../../services/rates/rates';
+import { formatRelativeTime, getOgraPdfUrl } from '../../../services/rates/rates';
 import {
   classifySourceName,
   computePriceReportStats,
@@ -244,10 +244,37 @@ export function PetrolTool({
                   {liveOgra.sourceUpdatedAt ? formatDateDDMMYYYY(liveOgra.sourceUpdatedAt) : '—'}
                 </strong>
               </span>
-              <span>
-                {isUr ? 'تازہ نوٹیفکیشن:' : 'Records:'}{' '}
-                <strong className="text-[#171717]">{historyRecords.length}</strong>
-              </span>
+              {(() => {
+                const notifId =
+                  liveOgra.notificationId ||
+                  [...historyRecords].reverse().find((r) => r.notificationId)?.notificationId;
+                const pdfUrl = getOgraPdfUrl(notifId) || liveOgra.sourceUrl;
+                return (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {notifId && (
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#0B7A43]">
+                        <FileText className="w-3.5 h-3.5" />
+                        OGRA #{notifId}
+                      </span>
+                    )}
+                    {pdfUrl && (
+                      <a
+                        href={pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#0B7A43] font-semibold underline hover:text-[#086B3C]"
+                      >
+                        <span>OGRA PDF</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                    <span>
+                      {isUr ? 'ریکارڈ:' : 'Records:'}{' '}
+                      <strong className="text-[#171717]">{historyRecords.length}</strong>
+                    </span>
+                  </div>
+                );
+              })()}
             </div>
           ) : !isPK ? (
             <div className="flex items-start gap-2.5 rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-3 text-xs text-[#777777]">

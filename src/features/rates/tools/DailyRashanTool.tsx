@@ -40,6 +40,7 @@ import {
   type RashanCategoryId,
   type RashanCity,
   type RashanItem,
+  type RashanRateRecord,
 } from '../../../services/rates/dailyRashan';
 import {
   buildRatesByCityFromJson,
@@ -257,16 +258,27 @@ export function DailyRashanTool({
     });
   }, [activeCategory, activeItemsCatalog, activeTab, favorites, normalizedQuery]);
 
-  // All 4 tabs (Sabzi, Phal, Rashan, Gas Bijli) read from public/rates.json — Petrol & Diesel match Homepage top 3
+  // All 4 tabs read from public/rates.json — Petrol & Diesel prefer fresher verified live rates matching Homepage/Petrol/Diesel
   const apiRatesByCity = useMemo(() => {
     const fromJson = buildRatesByCityFromJson(ratesJson);
-    const fallbackFuel = buildOfficialGasBijliRates(rates);
+    const liveFuel = buildOfficialGasBijliRates(rates);
+    const shouldPreferLiveFuel = (
+      jsonRec: RashanRateRecord | undefined,
+      liveRec: RashanRateRecord | undefined
+    ): boolean => {
+      if (!liveRec || typeof liveRec.price !== 'number' || liveRec.price <= 0) return false;
+      if (!jsonRec || typeof jsonRec.price !== 'number' || jsonRec.price <= 0) return true;
+      if (jsonRec.isStale && !liveRec.isStale) return true;
+      if (!jsonRec.isStale && liveRec.isStale) return false;
+      if (liveRec.date && (!jsonRec.date || liveRec.date >= jsonRec.date)) return true;
+      return false;
+    };
     for (const city of RASHAN_CITIES) {
-      if (!fromJson[city].util_petrol?.price && fallbackFuel[city].util_petrol?.price) {
-        fromJson[city].util_petrol = fallbackFuel[city].util_petrol;
+      if (shouldPreferLiveFuel(fromJson[city].util_petrol, liveFuel[city].util_petrol)) {
+        fromJson[city].util_petrol = liveFuel[city].util_petrol;
       }
-      if (!fromJson[city].util_diesel?.price && fallbackFuel[city].util_diesel?.price) {
-        fromJson[city].util_diesel = fallbackFuel[city].util_diesel;
+      if (shouldPreferLiveFuel(fromJson[city].util_diesel, liveFuel[city].util_diesel)) {
+        fromJson[city].util_diesel = liveFuel[city].util_diesel;
       }
     }
     return fromJson;
@@ -294,6 +306,7 @@ export function DailyRashanTool({
     : isPhalCategoryOpen
       ? 'Phal ke Rates'
       : 'Sabzi ke Rates';
+  const shareScopeLabel = isGasBijliCategoryOpen ? 'Pakistan National' : selectedCity;
   const shareButtonLabel = isGasBijliCategoryOpen
     ? 'Share Gas Bijli rates'
     : isPhalCategoryOpen
@@ -326,7 +339,7 @@ export function DailyRashanTool({
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `${shareHeading} — ${selectedCity}`,
+          title: `${shareHeading} — ${shareScopeLabel}`,
           text: activeShareText,
         });
         return;
@@ -878,7 +891,7 @@ export function DailyRashanTool({
           <div className="w-full max-w-sm rounded-2xl bg-white border border-[#E5DFCD] shadow-xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 id="category-share-title" className="text-sm font-extrabold text-[#171717]">
-                {shareHeading} ({selectedCity})
+                {shareHeading} ({shareScopeLabel})
               </h3>
               <button
                 type="button"

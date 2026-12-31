@@ -72,15 +72,15 @@ export function ToolCardGrid({
               key={tool.id}
               type="button"
               onClick={tool.onClick}
-              className="group bg-white border border-[#E5E7EB] hover:border-[#1E7A4C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7A4C] rounded-xl p-2.5 text-start active:scale-[0.99] transition-colors transition-transform flex items-start gap-2.5 min-w-0 cursor-pointer"
+              className="group bg-white border border-[#E5E7EB] hover:border-[#1E7A4C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E7A4C] rounded-xl p-2 sm:p-2.5 text-start active:scale-[0.99] transition-colors transition-transform flex items-start gap-2 sm:gap-2.5 min-w-0 cursor-pointer"
             >
-              <span className="w-9 h-9 rounded-full bg-[#E8F5F0] text-[#1E7A4C] flex items-center justify-center shrink-0 mt-0.5">
-                <Icon className="w-[18px] h-[18px]" strokeWidth={2.1} />
+              <span className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#E8F5F0] text-[#1E7A4C] flex items-center justify-center shrink-0 mt-0.5">
+                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" strokeWidth={2.1} />
               </span>
 
               <div className="flex-1 min-w-0 space-y-0.5">
                 <div className="flex items-center justify-between gap-1">
-                  <h2 className="text-[12.5px] font-bold text-[#171717] leading-tight truncate">
+                  <h2 className="text-[12px] sm:text-[12.5px] font-bold text-[#171717] leading-tight truncate">
                     {tool.title}
                   </h2>
                   {hasProgress && (
@@ -89,7 +89,7 @@ export function ToolCardGrid({
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-[#6B7280] leading-snug truncate">
+                <p className="text-[10px] text-[#6B7280] leading-[1.25] line-clamp-2 break-words">
                   {tool.subtitle}
                 </p>
                 <p className="text-[11px] font-bold text-[#1E7A4C] tabular-nums pt-0.5 truncate">

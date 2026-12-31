@@ -66,7 +66,12 @@ export function DollarTool({
   }, [onRefreshRates]);
 
   const usdEntry = targetCurrency === 'PKR' ? rates.usdToPkr : null;
-  const meta = targetCurrency === 'PKR' ? (rates.usdToPkr ?? rates.fxMeta) : (rates.fxMeta ?? rates.usdToPkr);
+  const openBuy = targetCurrency === 'PKR' ? (rates.usdOpenMarketBuy ?? null) : null;
+  const openSell = targetCurrency === 'PKR' ? (rates.usdOpenMarketSell ?? null) : null;
+  const meta =
+    targetCurrency === 'PKR'
+      ? (rates.usdToPkr ?? rates.fxMeta)
+      : (rates.fxMidMarketMeta ?? rates.fxMeta);
   const fxRate = getUsdToCurrencyRate(rates, targetCurrency);
   const rateClass =
     meta && fxRate > 0 ? classifySourceName(meta.sourceName, meta.sourceUrl) : 'unavailable';
@@ -78,6 +83,28 @@ export function DollarTool({
     setHistoryError(null);
     try {
       const entry = rates.usdToPkr;
+      const openExtras = [
+        ...(openBuy && openBuy.value > 0
+          ? [
+              {
+                value: openBuy.value,
+                date: openBuy.sourceUpdatedAt,
+                sourceName: openBuy.sourceName || 'Open-Market Buy',
+                sourceUrl: openBuy.sourceUrl,
+              },
+            ]
+          : []),
+        ...(openSell && openSell.value > 0
+          ? [
+              {
+                value: openSell.value,
+                date: openSell.sourceUpdatedAt,
+                sourceName: openSell.sourceName || 'Open-Market Sell',
+                sourceUrl: openSell.sourceUrl,
+              },
+            ]
+          : []),
+      ];
       const result = await syncUsdPkrHistory30d(
         entry && !entry.isStale
           ? {
@@ -86,14 +113,15 @@ export function DollarTool({
               sourceName: entry.sourceName,
               sourceUrl: entry.sourceUrl,
             }
-          : undefined
+          : undefined,
+        openExtras
       );
       setCurrencySeries(result.currencySeries);
       setHistoryError(result.error);
     } finally {
       setHistoryLoading(false);
     }
-  }, [rates.usdToPkr, targetCurrency]);
+  }, [openBuy, openSell, rates.usdToPkr, targetCurrency]);
 
   useEffect(() => {
     if (targetCurrency !== 'PKR') return;
@@ -259,36 +287,58 @@ export function DollarTool({
         }
         errorText={rates.error?.includes('Exchange') ? rates.error : null}
         referenceExtra={
-          <div className="border-t border-[#E8F5EC] pt-2.5 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-2 min-w-0">
-              <p className="text-[10px] font-semibold text-[#777777] truncate">1 USD → {targetCurrency}</p>
-              <p className="text-xs font-bold text-[#0B7A43] tabular-nums mt-0.5 truncate">
-                {fxRate > 0 ? fxRate.toFixed(fxRate >= 100 ? 2 : 4) : '—'}
-              </p>
+          <div className="border-t border-[#E8F5EC] pt-2.5 space-y-2">
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-2 min-w-0">
+                <p className="text-[10px] font-semibold text-[#777777] truncate">1 USD → {targetCurrency}</p>
+                <p className="text-xs font-bold text-[#0B7A43] tabular-nums mt-0.5 truncate">
+                  {fxRate > 0 ? fxRate.toFixed(fxRate >= 100 ? 2 : 4) : '—'}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-2 min-w-0">
+                <p className="text-[10px] font-semibold text-[#777777] truncate">1 {targetCurrency} → USD</p>
+                <p className="text-xs font-bold text-[#171717] tabular-nums mt-0.5 truncate">
+                  {fxRate > 0 ? `$${(1 / fxRate).toFixed(5)}` : '—'}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-2 min-w-0">
+                <label htmlFor="target-currency" className="block text-[10px] font-semibold text-[#777777] truncate">
+                  {t.currency}
+                </label>
+                <select
+                  id="target-currency"
+                  value={targetCurrency}
+                  onChange={(e) => setTargetCurrency(e.target.value as Currency)}
+                  className="w-full text-xs font-bold text-[#0B7A43] bg-transparent focus:outline-none mt-0.5"
+                >
+                  {CURRENCY_LIST.filter((c) => c.code !== 'USD').map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} ({c.symbol})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-2 min-w-0">
-              <p className="text-[10px] font-semibold text-[#777777] truncate">1 {targetCurrency} → USD</p>
-              <p className="text-xs font-bold text-[#171717] tabular-nums mt-0.5 truncate">
-                {fxRate > 0 ? `$${(1 / fxRate).toFixed(5)}` : '—'}
-              </p>
-            </div>
-            <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] p-2 min-w-0">
-              <label htmlFor="target-currency" className="block text-[10px] font-semibold text-[#777777] truncate">
-                {t.currency}
-              </label>
-              <select
-                id="target-currency"
-                value={targetCurrency}
-                onChange={(e) => setTargetCurrency(e.target.value as Currency)}
-                className="w-full text-xs font-bold text-[#0B7A43] bg-transparent focus:outline-none mt-0.5"
-              >
-                {CURRENCY_LIST.filter((c) => c.code !== 'USD').map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code} ({c.symbol})
-                  </option>
-                ))}
-              </select>
-            </div>
+            {targetCurrency === 'PKR' && ((openBuy && openBuy.value > 0) || (openSell && openSell.value > 0)) && (
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-[#E8F5EC]/70 border border-[#C4E2D2] p-2 min-w-0">
+                  <p className="text-[10px] font-semibold text-[#525252] truncate">
+                    {isUr ? 'اوپن مارکیٹ خرید' : 'Open-Market Buy (Private Aggregator)'}
+                  </p>
+                  <p className="text-xs font-bold text-[#0B7A43] tabular-nums mt-0.5">
+                    {openBuy && openBuy.value > 0 ? `PKR ${openBuy.value.toFixed(2)}` : t.unavailable}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#E8F5EC]/70 border border-[#C4E2D2] p-2 min-w-0">
+                  <p className="text-[10px] font-semibold text-[#525252] truncate">
+                    {isUr ? 'اوپن مارکیٹ فروخت' : 'Open-Market Sell (Private Aggregator)'}
+                  </p>
+                  <p className="text-xs font-bold text-[#171717] tabular-nums mt-0.5">
+                    {openSell && openSell.value > 0 ? `PKR ${openSell.value.toFixed(2)}` : t.unavailable}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         }
         showAnalyticsAndHistory={targetCurrency === 'PKR'}

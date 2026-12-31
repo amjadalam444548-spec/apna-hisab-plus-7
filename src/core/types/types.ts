@@ -294,6 +294,10 @@ export interface RateEntry<T = number> {
   isManual: boolean;
   isStale?: boolean;
   disclaimer?: string;
+  sourceClassification?: string;
+  dataStatus?: string;
+  notificationId?: string;
+  unavailableReason?: string;
 }
 
 export type PriceAssetKey =
@@ -329,11 +333,15 @@ export interface DieselCheckMeta {
 
 export interface RatesState {
   usdToPkr: RateEntry<number> | null;
+  usdOpenMarketBuy?: RateEntry<number> | null;
+  usdOpenMarketSell?: RateEntry<number> | null;
   fxRatesByCode: Record<string, number>;
   fxMeta: RateEntry<number> | null;
+  fxMidMarketMeta?: RateEntry<number> | null;
   goldSpotUsdPerOz: RateEntry<number> | null;
   goldSarafa24kPkrPerTola?: RateEntry<number> | null;
   goldSarafa22kPkrPerTola?: RateEntry<number> | null;
+  goldKarachiBoard24kPerTola?: RateEntry<number> | null;
   petrolPkr: RateEntry<number> | null;
   dieselPkr: RateEntry<number> | null;
   dieselCheck?: DieselCheckMeta | null;

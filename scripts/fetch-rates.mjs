@@ -290,6 +290,22 @@ export function updateItemRecord(
       : {};
 
   const nextSourceUrl = sourceUrl || base.sourceUrl;
+  const prevHost = getUrlHostname(prevObj.sourceUrl);
+  const nextHost = getUrlHostname(nextSourceUrl);
+  const prevUnit = prevObj.unit ?? base.unit ?? 'kg';
+  const nextUnit = extra.unit ?? base.unit ?? 'kg';
+  const prevCadence = prevObj.cadence ?? null;
+  const nextCadence = cadence ?? prevCadence ?? null;
+  const prevPriceType = prevObj.priceType ?? null;
+  const nextPriceType = extra.priceType ?? null;
+
+  const sameHost = Boolean(prevHost && nextHost && prevHost === nextHost);
+  const sameUnit = prevUnit === nextUnit;
+  const sameCadence = !prevCadence || !nextCadence || prevCadence === nextCadence;
+  const samePriceType = !prevPriceType || !nextPriceType || prevPriceType === nextPriceType;
+  const comparableBasis = hasValidPrevRate && sameHost && sameUnit && sameCadence && samePriceType;
+  const advancingDate = Boolean(prevObj.date && effectiveDate && effectiveDate > prevObj.date);
+
   const incomingIsStale = extra.isStale === true || extra.dataStatus === 'stale';
   const nextIsOfficial =
     typeof extra.isOfficial === 'boolean'
@@ -316,21 +332,35 @@ export function updateItemRecord(
     }
   }
 
+  let nextPreviousRate = null;
+  let nextChangeAmount = 0;
+  if (comparableBasis) {
+    if (advancingDate && rounded !== base.rate) {
+      // Strictly same source host, unit, cadence, and priceType across advancing dates
+      nextPreviousRate = base.rate;
+      nextChangeAmount = Math.round((rounded - base.rate) * 100) / 100;
+    } else if (rounded === base.rate && (!advancingDate || prevObj.date === effectiveDate)) {
+      // Unchanged re-run on same source/unit/cadence/priceType keeps valid same-source delta
+      nextPreviousRate = prevObj.previousRate ?? null;
+      nextChangeAmount =
+        typeof prevObj.changeAmount === 'number' && Number.isFinite(prevObj.changeAmount)
+          ? prevObj.changeAmount
+          : 0;
+    }
+  }
+
   const merged = {
     ...base,
     ...extra,
     rate: rounded,
     date: effectiveDate,
+    cadence: nextCadence ?? base.cadence,
     outOfSeason: false,
     sourceUrl: nextSourceUrl,
     isStale: incomingIsStale,
     dataStatus: nextDataStatus,
-    ...(base.rate !== null && rounded !== base.rate
-      ? {
-          previousRate: base.rate,
-          changeAmount: Math.round((rounded - base.rate) * 100) / 100,
-        }
-      : {}),
+    previousRate: nextPreviousRate,
+    changeAmount: nextChangeAmount,
   };
 
   // Clear obsolete unavailableReason on successful fresh recovery unless explicitly supplied
