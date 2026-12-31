@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T12:38:53.993Z",
-  "updatedDatePKT": "2026-12-30",
+  "updatedAt": "2026-12-31T00:17:17.826Z",
+  "updatedDatePKT": "2026-12-31",
   "nearestCityMap": {
     "Gujranwala": "Lahore",
     "Sialkot": "Lahore",
@@ -45,7 +45,10 @@
       "date": "2026-12-25",
       "cadence": "daily",
       "outOfSeason": false,
-      "sourceUrl": "https://www.ogra.org.pk/download/19598?lang=en"
+      "sourceUrl": "https://www.ogra.org.pk/download/19598?lang=en",
+      "dataStatus": "stale",
+      "isStale": true,
+      "unavailableReason": "OGRA notification extraction unavailable for petrol"
     },
     "diesel": {
       "rate": 314,
@@ -55,7 +58,10 @@
       "date": "2026-12-25",
       "cadence": "daily",
       "outOfSeason": false,
-      "sourceUrl": "https://www.ogra.org.pk/download/19598?lang=en"
+      "sourceUrl": "https://www.ogra.org.pk/download/19598?lang=en",
+      "dataStatus": "stale",
+      "isStale": true,
+      "unavailableReason": "OGRA notification extraction unavailable for diesel"
     },
     "hi-octane": {
       "rate": 385,
@@ -65,7 +71,11 @@
       "date": "2026-12-08",
       "cadence": "daily",
       "outOfSeason": false,
-      "sourceUrl": "https://psopk.com/en/fuels/fuel-prices"
+      "sourceUrl": "https://psopk.com/en/fuels/fuel-prices",
+      "sourceClassification": "official",
+      "dataStatus": "official",
+      "isOfficial": true,
+      "isStale": false
     },
     "lpg-per-kg": {
       "rate": 474.5,
@@ -75,7 +85,14 @@
       "date": "2026-12-24",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+      "sourceClassification": "derived",
+      "dataStatus": "derived",
+      "isOfficial": false,
+      "isDerived": true,
+      "surveyPackSize": "11.67 kg cylinder",
+      "note": "Derived from PBS 11.67 kg survey cylinder (÷11.67); not OGRA notified LPG price",
+      "isStale": false
     },
     "lpg-cylinder": {
       "rate": 5599.1,
@@ -85,7 +102,15 @@
       "date": "2026-12-24",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+      "sourceClassification": "derived",
+      "dataStatus": "derived",
+      "isOfficial": false,
+      "isDerived": true,
+      "surveyPackSize": "11.67 kg cylinder",
+      "packSize": "11.8 kg",
+      "note": "Derived from PBS 11.67 kg survey cylinder converted to 11.8 kg equivalent; not OGRA notified LPG price",
+      "isStale": false
     },
     "cng": {
       "rate": 322.22,
@@ -93,9 +118,13 @@
       "changeAmount": 0,
       "unit": "kg",
       "date": "2026-12-24",
-      "cadence": "daily",
+      "cadence": "weekly",
       "outOfSeason": false,
-      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+      "sourceClassification": "official",
+      "dataStatus": "official",
+      "isOfficial": true,
+      "isStale": false
     },
     "mitti-ka-tel": {
       "rate": 229.16,
@@ -105,7 +134,11 @@
       "date": "2026-12-08",
       "cadence": "daily",
       "outOfSeason": false,
-      "sourceUrl": "https://psopk.com/en/fuels/fuel-prices"
+      "sourceUrl": "https://psopk.com/en/fuels/fuel-prices",
+      "sourceClassification": "official",
+      "dataStatus": "official",
+      "isOfficial": true,
+      "isStale": false
     },
     "bijli-unit": {
       "rate": 33.1,
@@ -115,17 +148,26 @@
       "date": "2026-12-30",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": "https://fesco.com.pk/tariff"
+      "sourceUrl": "https://fesco.com.pk/tariff",
+      "sourceClassification": "official",
+      "dataStatus": "official",
+      "isOfficial": true,
+      "isStale": false
     },
     "sui-gas-unit": {
       "rate": 2566.5,
       "previousRate": null,
       "changeAmount": 0,
-      "unit": "unit",
+      "unit": "MMBTU",
       "date": "2026-12-24",
       "cadence": "monthly",
       "outOfSeason": false,
-      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+      "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+      "sourceClassification": "official",
+      "dataStatus": "official",
+      "isOfficial": true,
+      "note": "PBS SPI Q1 gas charges per MMBTU",
+      "isStale": false
     }
   },
   "cities": {
@@ -137,7 +179,7 @@
           "changeAmount": -41.57,
           "unit": "kg",
           "date": "2026-12-30",
-          "cadence": "daily",
+          "cadence": "weekly",
           "outOfSeason": false,
           "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
@@ -147,7 +189,7 @@
           "changeAmount": -26.28,
           "unit": "kg",
           "date": "2026-12-30",
-          "cadence": "daily",
+          "cadence": "weekly",
           "outOfSeason": false,
           "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
@@ -157,7 +199,7 @@
           "changeAmount": 12,
           "unit": "kg",
           "date": "2026-12-30",
-          "cadence": "daily",
+          "cadence": "weekly",
           "outOfSeason": false,
           "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
@@ -177,7 +219,7 @@
           "changeAmount": -155.27,
           "unit": "kg",
           "date": "2026-12-30",
-          "cadence": "daily",
+          "cadence": "weekly",
           "outOfSeason": false,
           "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/eRoZVCzEzvDZ1yRo1aDoE8nIKW4NjIEOhleLE6mh.jpg"
         },
@@ -329,7 +371,7 @@
           "changeAmount": 2,
           "unit": "dozen",
           "date": "2026-12-30",
-          "cadence": "daily",
+          "cadence": "weekly",
           "outOfSeason": false,
           "sourceUrl": "https://commissionerkarachi.gos.pk/storage/price-lists/7zeWhEeml1YcoaoLnWZpEkDkW0hWZtE9L8bP0gRO.jpg"
         },
@@ -463,7 +505,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 138.41,
@@ -473,7 +521,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 640,
@@ -483,7 +537,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 638,
@@ -493,7 +553,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 283.54,
@@ -503,7 +569,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": 175.45,
@@ -513,7 +585,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-masoor": {
           "rate": 281.13,
@@ -523,7 +601,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 351.42,
@@ -533,7 +617,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 464.83,
@@ -543,7 +633,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 314.06,
@@ -553,7 +649,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": null,
@@ -573,7 +675,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 373.48,
@@ -583,7 +691,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 312.39,
@@ -593,7 +707,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 451.39,
@@ -603,7 +723,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1473.01,
@@ -613,7 +739,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2594.56,
@@ -623,7 +755,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2470.63,
@@ -633,7 +771,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 83.76,
@@ -643,7 +787,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 260.05,
@@ -653,7 +803,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     },
@@ -667,7 +823,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "pyaz": {
           "rate": 97.87,
@@ -677,7 +839,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "tamatar": {
           "rate": 105.51,
@@ -687,17 +855,29 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "adrak": {
-          "rate": 357.5,
-          "previousRate": 367.5,
+          "rate": 347.5,
+          "previousRate": 357.5,
           "changeAmount": -10,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/"
+          "sourceUrl": "http://www.amis.pk/",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lehsan": {
           "rate": 408.08,
@@ -707,137 +887,221 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "hari-mirch": {
           "rate": 130,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/"
+          "sourceUrl": "http://www.amis.pk/",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "phool-gobhi": {
           "rate": 55.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=34"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=34",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "band-gobhi": {
           "rate": 59,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=64"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=64",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "palak": {
           "rate": 46,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=27"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=27",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "baingan": {
           "rate": 83,
           "previousRate": 74,
           "changeAmount": 9,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=28"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=28",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kheera": {
           "rate": 74,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=74"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=74",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "gajar": {
           "rate": 55.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=38"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=38",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "matar": {
           "rate": 158,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=35"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=35",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "bhindi": {
           "rate": 215,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=30"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=30",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "shimla-mirch": {
-          "rate": 177,
-          "previousRate": 168,
-          "changeAmount": 9,
+          "rate": 185.5,
+          "previousRate": 177,
+          "changeAmount": 8.5,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=85"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=85",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "mooli": {
           "rate": 32.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=37"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=37",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lauki": {
           "rate": 130,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=102"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=102",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lemon": {
-          "rate": 55.5,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 51,
+          "previousRate": 55.5,
+          "changeAmount": -4.5,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=87"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=87",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "phal": {
@@ -846,10 +1110,16 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=77"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=77",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kela": {
           "rate": 163.85,
@@ -859,37 +1129,61 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "amrood": {
           "rate": 176.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=43"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=43",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "anaar": {
           "rate": 922.5,
           "previousRate": 916,
           "changeAmount": 6.5,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=46"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=46",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "angoor": {
           "rate": 573.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=97"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=97",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "papita": {
           "rate": null,
@@ -916,10 +1210,16 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=75"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=75",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "tarbooz": {
           "rate": null,
@@ -946,40 +1246,64 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=60"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=60",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kinnow": {
           "rate": 281.04,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=45"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=45",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "nashpati": {
-          "rate": 380,
-          "previousRate": 373,
-          "changeAmount": 7,
+          "rate": 390,
+          "previousRate": 380,
+          "changeAmount": 10,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=98"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=98",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "khajoor": {
           "rate": 306,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=81"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=81",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "rashan": {
@@ -991,7 +1315,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 132.81,
@@ -1001,7 +1331,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 640,
@@ -1011,7 +1347,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 628,
@@ -1021,7 +1363,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 208,
@@ -1031,7 +1379,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": null,
@@ -1051,7 +1405,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 308.97,
@@ -1061,7 +1421,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 505.18,
@@ -1071,7 +1437,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 273.25,
@@ -1081,17 +1453,29 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": 235,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=99"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=99",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "doodh": {
           "rate": 218.02,
@@ -1101,7 +1485,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 258.99,
@@ -1111,7 +1501,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 270,
@@ -1121,7 +1517,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 358,
@@ -1131,7 +1533,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1295.92,
@@ -1141,7 +1549,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2928.23,
@@ -1151,7 +1565,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2470.58,
@@ -1161,7 +1581,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 75,
@@ -1171,7 +1597,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 228.02,
@@ -1181,7 +1613,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     },
@@ -1195,7 +1633,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "pyaz": {
           "rate": 129.26,
@@ -1205,7 +1649,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "tamatar": {
           "rate": 136.06,
@@ -1215,7 +1665,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "adrak": {
           "rate": null,
@@ -1235,7 +1691,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "hari-mirch": {
           "rate": null,
@@ -1387,7 +1849,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "amrood": {
           "rate": null,
@@ -1519,7 +1987,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 137.89,
@@ -1529,7 +2003,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 640,
@@ -1539,7 +2019,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 638,
@@ -1549,7 +2035,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 274.83,
@@ -1559,7 +2051,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": 178.64,
@@ -1569,7 +2067,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-masoor": {
           "rate": 311.27,
@@ -1579,7 +2083,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 396.27,
@@ -1589,7 +2099,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 514.68,
@@ -1599,7 +2115,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 338.05,
@@ -1609,7 +2131,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": null,
@@ -1629,7 +2157,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 281.61,
@@ -1639,7 +2173,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 280.38,
@@ -1649,7 +2189,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 378.73,
@@ -1659,7 +2205,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1499.18,
@@ -1669,7 +2221,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2853.49,
@@ -1679,7 +2237,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2470.58,
@@ -1689,7 +2253,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 75,
@@ -1699,7 +2269,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 267.97,
@@ -1709,7 +2285,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     },
@@ -1723,7 +2305,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "pyaz": {
           "rate": 118.33,
@@ -1733,7 +2321,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "tamatar": {
           "rate": 125.02,
@@ -1743,17 +2337,29 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "adrak": {
           "rate": 363,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lehsan": {
           "rate": 506.72,
@@ -1763,87 +2369,141 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "hari-mirch": {
-          "rate": 118.5,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 122.5,
+          "previousRate": 118.5,
+          "changeAmount": 4,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "phool-gobhi": {
           "rate": 61.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "band-gobhi": {
-          "rate": 70.5,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 61.5,
+          "previousRate": 70.5,
+          "changeAmount": -9,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "palak": {
           "rate": 34,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "baingan": {
-          "rate": 61.5,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 75,
+          "previousRate": 61.5,
+          "changeAmount": 13.5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kheera": {
           "rate": 70.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "gajar": {
           "rate": 57,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "matar": {
-          "rate": 150,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 159.5,
+          "previousRate": 150,
+          "changeAmount": 9.5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "bhindi": {
           "rate": null,
@@ -1856,44 +2516,68 @@
           "sourceUrl": null
         },
         "shimla-mirch": {
-          "rate": 159.5,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 163.5,
+          "previousRate": 159.5,
+          "changeAmount": 4,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "mooli": {
-          "rate": 25,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 29.5,
+          "previousRate": 25,
+          "changeAmount": 4.5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lauki": {
           "rate": 122.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lemon": {
           "rate": 52.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "phal": {
@@ -1902,10 +2586,16 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kela": {
           "rate": 193.21,
@@ -1915,47 +2605,77 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "amrood": {
           "rate": 166,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "anaar": {
-          "rate": 848,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 857,
+          "previousRate": 848,
+          "changeAmount": 9,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "angoor": {
           "rate": 248,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "papita": {
           "rate": 248,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "cheeku": {
           "rate": null,
@@ -1998,44 +2718,68 @@
           "sourceUrl": null
         },
         "malta": {
-          "rate": 111.36,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 115.92,
+          "previousRate": 111.36,
+          "changeAmount": 4.56,
           "unit": "dozen",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kinnow": {
           "rate": 265.92,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "nashpati": {
           "rate": 357,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "khajoor": {
           "rate": 295.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "rashan": {
@@ -2047,7 +2791,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 137.37,
@@ -2057,7 +2807,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 640,
@@ -2067,7 +2823,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 638,
@@ -2077,7 +2839,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 271.87,
@@ -2087,7 +2855,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": 164.27,
@@ -2097,7 +2871,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-masoor": {
           "rate": 297.26,
@@ -2107,7 +2887,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 359.58,
@@ -2117,7 +2903,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 499.23,
@@ -2127,7 +2919,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 319.26,
@@ -2137,17 +2935,29 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": 230,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=6",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "doodh": {
           "rate": 244.34,
@@ -2157,7 +2967,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 271.7,
@@ -2167,7 +2983,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 277.32,
@@ -2177,7 +2999,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 383.2,
@@ -2187,7 +3015,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1515.94,
@@ -2197,7 +3031,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2803.07,
@@ -2207,7 +3047,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2470.58,
@@ -2217,7 +3063,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 75,
@@ -2227,7 +3079,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 255.93,
@@ -2237,7 +3095,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     },
@@ -2251,7 +3115,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "pyaz": {
           "rate": 90,
@@ -2261,7 +3131,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "tamatar": {
           "rate": 86.53,
@@ -2271,17 +3147,29 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "adrak": {
-          "rate": 387.5,
-          "previousRate": 380,
-          "changeAmount": 7.5,
+          "rate": 380,
+          "previousRate": 387.5,
+          "changeAmount": -7.5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lehsan": {
           "rate": 400,
@@ -2291,87 +3179,141 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "hari-mirch": {
-          "rate": 102.5,
-          "previousRate": 97.5,
-          "changeAmount": 5,
+          "rate": 95,
+          "previousRate": 102.5,
+          "changeAmount": -7.5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "phool-gobhi": {
-          "rate": 52.5,
-          "previousRate": 42.5,
-          "changeAmount": 10,
+          "rate": 42.5,
+          "previousRate": 52.5,
+          "changeAmount": -10,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "band-gobhi": {
           "rate": 32.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "palak": {
-          "rate": 47.5,
-          "previousRate": 45,
-          "changeAmount": 2.5,
+          "rate": 45,
+          "previousRate": 47.5,
+          "changeAmount": -2.5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "baingan": {
           "rate": 67.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kheera": {
-          "rate": 77.5,
-          "previousRate": 72.5,
-          "changeAmount": 5,
+          "rate": 72.5,
+          "previousRate": 77.5,
+          "changeAmount": -5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "gajar": {
-          "rate": 57.5,
-          "previousRate": 52.5,
-          "changeAmount": 5,
+          "rate": 52.5,
+          "previousRate": 57.5,
+          "changeAmount": -5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "matar": {
-          "rate": 185,
-          "previousRate": 175,
-          "changeAmount": 10,
+          "rate": 175,
+          "previousRate": 185,
+          "changeAmount": -10,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "bhindi": {
           "rate": null,
@@ -2388,40 +3330,64 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "mooli": {
-          "rate": 37.5,
-          "previousRate": 32.5,
-          "changeAmount": 5,
+          "rate": 27.5,
+          "previousRate": 37.5,
+          "changeAmount": -10,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lauki": {
           "rate": 87.5,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lemon": {
           "rate": 72.5,
           "previousRate": 77.5,
           "changeAmount": -5,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "phal": {
@@ -2430,10 +3396,16 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kela": {
           "rate": 109.14,
@@ -2443,47 +3415,77 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "amrood": {
           "rate": 85,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "anaar": {
-          "rate": 775,
-          "previousRate": 725,
-          "changeAmount": 50,
+          "rate": 725,
+          "previousRate": 775,
+          "changeAmount": -50,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "angoor": {
           "rate": 285,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "papita": {
-          "rate": 185,
-          "previousRate": null,
-          "changeAmount": 0,
+          "rate": 105,
+          "previousRate": 185,
+          "changeAmount": -80,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "cheeku": {
           "rate": null,
@@ -2500,10 +3502,16 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "tarbooz": {
           "rate": null,
@@ -2530,10 +3538,16 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "dozen",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kinnow": {
           "rate": null,
@@ -2560,10 +3574,16 @@
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "rashan": {
@@ -2575,7 +3595,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 130,
@@ -2585,7 +3611,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 640,
@@ -2595,7 +3627,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 638,
@@ -2605,7 +3643,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 233.14,
@@ -2615,7 +3659,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": 160,
@@ -2625,7 +3675,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-masoor": {
           "rate": 259.62,
@@ -2635,7 +3691,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 346.54,
@@ -2645,7 +3707,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 466.01,
@@ -2655,7 +3723,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 256.62,
@@ -2665,17 +3739,29 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": 236.25,
           "previousRate": null,
           "changeAmount": 0,
           "unit": "kg",
-          "date": "2026-12-29",
+          "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=2",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "doodh": {
           "rate": 206.46,
@@ -2685,7 +3771,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 246.62,
@@ -2695,7 +3787,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 300,
@@ -2705,7 +3803,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 390,
@@ -2715,7 +3819,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1432.57,
@@ -2725,7 +3835,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2464.9,
@@ -2735,7 +3851,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2470.58,
@@ -2745,7 +3867,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 75,
@@ -2755,7 +3883,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 223.28,
@@ -2765,7 +3899,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     },
@@ -2779,7 +3919,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "pyaz": {
           "rate": 94.05,
@@ -2789,7 +3935,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "tamatar": {
           "rate": 78.82,
@@ -2799,7 +3951,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "adrak": {
           "rate": 290,
@@ -2809,7 +3967,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lehsan": {
           "rate": 482.74,
@@ -2819,7 +3983,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "hari-mirch": {
           "rate": 77.5,
@@ -2829,7 +3999,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "phool-gobhi": {
           "rate": 67.5,
@@ -2839,7 +4015,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=34"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "band-gobhi": {
           "rate": 37.5,
@@ -2849,7 +4031,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=64"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "palak": {
           "rate": 33.5,
@@ -2859,7 +4047,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=27"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "baingan": {
           "rate": 47.5,
@@ -2869,7 +4063,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=28"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kheera": {
           "rate": 72.5,
@@ -2879,7 +4079,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=74"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "gajar": {
           "rate": 47.5,
@@ -2889,7 +4095,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=38"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "matar": {
           "rate": 175,
@@ -2899,7 +4111,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=35"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "bhindi": {
           "rate": 215,
@@ -2909,7 +4127,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=30"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "shimla-mirch": {
           "rate": 115,
@@ -2919,7 +4143,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=85"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "mooli": {
           "rate": 30,
@@ -2929,7 +4159,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=37"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lauki": {
           "rate": 77.5,
@@ -2939,7 +4175,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=102"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "lemon": {
           "rate": 57.5,
@@ -2949,7 +4191,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=87"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "phal": {
@@ -2961,7 +4209,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=41"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kela": {
           "rate": 184.01,
@@ -2971,7 +4225,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "amrood": {
           "rate": 145,
@@ -2981,7 +4241,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=43"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "anaar": {
           "rate": 515,
@@ -2991,7 +4257,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=46"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "angoor": {
           "rate": 390,
@@ -3001,7 +4273,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=96"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "papita": {
           "rate": 225,
@@ -3011,7 +4289,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=124"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "cheeku": {
           "rate": null,
@@ -3031,7 +4315,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=75"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "tarbooz": {
           "rate": null,
@@ -3061,7 +4351,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=60"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "kinnow": {
           "rate": 348,
@@ -3071,7 +4367,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=45"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "nashpati": {
           "rate": null,
@@ -3091,7 +4393,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=141"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         }
       },
       "rashan": {
@@ -3103,7 +4411,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 130,
@@ -3113,7 +4427,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 640,
@@ -3123,7 +4443,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 638,
@@ -3133,7 +4459,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 193.1,
@@ -3143,7 +4475,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": 140.92,
@@ -3153,7 +4491,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-masoor": {
           "rate": 295.51,
@@ -3163,7 +4507,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 391.01,
@@ -3173,7 +4523,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 508.79,
@@ -3183,7 +4539,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 323.3,
@@ -3193,7 +4555,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": 242.5,
@@ -3203,7 +4571,13 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=0&commodityId=99"
+          "sourceUrl": "http://www.amis.pk/ViewPrices.aspx?searchType=1&commodityId=7",
+          "sourceName": "AMIS Punjab (Wholesale Mandi)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "wholesale_mandi",
+          "isStale": false
         },
         "doodh": {
           "rate": 209.95,
@@ -3213,7 +4587,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 255.51,
@@ -3223,7 +4603,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 298.31,
@@ -3233,7 +4619,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 380,
@@ -3243,7 +4635,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1299.79,
@@ -3253,7 +4651,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2555.29,
@@ -3263,7 +4667,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2470.58,
@@ -3273,7 +4683,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 75,
@@ -3283,7 +4699,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 218.82,
@@ -3293,7 +4715,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     },
@@ -3307,7 +4735,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "pyaz": {
           "rate": 80,
@@ -3317,7 +4750,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "tamatar": {
           "rate": 95,
@@ -3327,7 +4765,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "adrak": {
           "rate": 400,
@@ -3337,7 +4780,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "lehsan": {
           "rate": 400,
@@ -3347,7 +4795,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "hari-mirch": {
           "rate": 130,
@@ -3357,7 +4810,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "phool-gobhi": {
           "rate": 30,
@@ -3367,7 +4825,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "band-gobhi": {
           "rate": 40,
@@ -3397,7 +4860,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "kheera": {
           "rate": 90,
@@ -3407,7 +4875,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "gajar": {
           "rate": 60,
@@ -3447,7 +4920,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         },
         "mooli": {
           "rate": null,
@@ -3477,7 +4955,12 @@
           "date": "2026-12-30",
           "cadence": "daily",
           "outOfSeason": false,
-          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1"
+          "sourceUrl": "https://zarat.kp.gov.pk/districts/view_district/1",
+          "sourceName": "KP Zarat (District Market Rates)",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "isStale": false
         }
       },
       "phal": {
@@ -3499,7 +4982,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "amrood": {
           "rate": null,
@@ -3631,7 +5120,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 142.1,
@@ -3641,7 +5136,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 630,
@@ -3651,7 +5152,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 628,
@@ -3661,7 +5168,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 222.18,
@@ -3671,7 +5184,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": 138.85,
@@ -3681,7 +5200,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-masoor": {
           "rate": 264.19,
@@ -3691,7 +5216,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 335.32,
@@ -3701,7 +5232,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 486.44,
@@ -3711,7 +5248,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 348.78,
@@ -3721,7 +5264,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": null,
@@ -3741,7 +5290,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 283.18,
@@ -3751,7 +5306,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 318.54,
@@ -3761,7 +5322,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 380,
@@ -3771,7 +5338,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1274.41,
@@ -3781,7 +5354,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2347.75,
@@ -3791,7 +5370,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2470.58,
@@ -3801,7 +5386,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 87.5,
@@ -3811,7 +5402,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 246.53,
@@ -3821,7 +5418,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     },
@@ -3835,7 +5438,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "pyaz": {
           "rate": 104.56,
@@ -3845,7 +5454,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "tamatar": {
           "rate": 74.38,
@@ -3855,7 +5470,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "adrak": {
           "rate": null,
@@ -3875,7 +5496,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "hari-mirch": {
           "rate": null,
@@ -4027,7 +5654,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "amrood": {
           "rate": null,
@@ -4159,7 +5792,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cheeni": {
           "rate": 129.49,
@@ -4169,7 +5808,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "ghee": {
           "rate": 640,
@@ -4179,7 +5824,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "cooking-oil": {
           "rate": 638,
@@ -4189,7 +5840,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "basmati-chawal": {
           "rate": 309.93,
@@ -4199,7 +5856,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "aam-chawal": {
           "rate": 159.87,
@@ -4209,7 +5872,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-masoor": {
           "rate": 299.93,
@@ -4219,7 +5888,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-moong": {
           "rate": 439.95,
@@ -4229,7 +5904,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-mash": {
           "rate": 519.96,
@@ -4239,7 +5920,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "daal-chana": {
           "rate": 339.94,
@@ -4249,7 +5936,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "besan": {
           "rate": null,
@@ -4269,7 +5962,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "dahi": {
           "rate": 240,
@@ -4279,7 +5978,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "anda": {
           "rate": 344.87,
@@ -4289,7 +5994,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chicken": {
           "rate": 431.61,
@@ -4299,7 +6010,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "bara-gosht": {
           "rate": 1274.1,
@@ -4309,7 +6026,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chhota-gosht": {
           "rate": 2348.05,
@@ -4319,7 +6042,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "chai-patti": {
           "rate": 2468.42,
@@ -4329,7 +6058,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "namak": {
           "rate": 87.5,
@@ -4339,7 +6074,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         },
         "gur": {
           "rate": 254.82,
@@ -4349,7 +6090,13 @@
           "date": "2026-12-24",
           "cadence": "weekly",
           "outOfSeason": false,
-          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx"
+          "sourceUrl": "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_24.12.2026.xlsx",
+          "sourceName": "PBS Weekly SPI Retail Survey",
+          "sourceClassification": "official",
+          "dataStatus": "official",
+          "isOfficial": true,
+          "priceType": "retail_survey",
+          "isStale": false
         }
       }
     }
