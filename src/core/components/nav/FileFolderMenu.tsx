@@ -32,6 +32,7 @@ interface FileFolderMenuProps {
   settings: AppSettings;
   goals: SavingsGoal[];
   focusProfileToken: number;
+  isOwner?: boolean;
   onClose: () => void;
   onNavigate: (route: RouteId, goalId?: string) => void;
   onReplayOnboarding?: () => void;
@@ -48,6 +49,7 @@ export function FileFolderMenu({
   settings,
   goals,
   focusProfileToken,
+  isOwner = false,
   onClose,
   onNavigate,
   onReplayOnboarding,
@@ -180,7 +182,9 @@ export function FileFolderMenu({
 
   const renderStandardFolder = (folder: NavFolderDef) => {
     const visibleChildren = folder.children.filter(
-      (child) => !child.pakistanOnly || settings.country === 'PK'
+      (child) =>
+        (!child.pakistanOnly || settings.country === 'PK') &&
+        (!child.ownerOnly || Boolean(isOwner))
     );
     const isMulti = visibleChildren.length > 1;
     const isOpen = !!expanded[folder.id];

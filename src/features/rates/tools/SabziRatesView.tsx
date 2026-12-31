@@ -350,7 +350,7 @@ export function SabziRatesView({
                           {resolved.priceText}
                         </span>
                         <span className="text-[9.5px] font-medium text-[#6B7280] ml-1">
-                          / {item.unit}
+                          / {record?.unit || item.unit}
                         </span>
                       </p>
                       {sourceLabel && (

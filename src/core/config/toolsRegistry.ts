@@ -8,7 +8,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { RouteId } from '../types/types';
-import { isOwnerMode } from './owner';
 
 export interface ToolRegistryEntry {
   id: RouteId;
@@ -19,18 +18,19 @@ export interface ToolRegistryEntry {
   subtitleEn: string;
   subtitleUr: string;
   pakistanOnly?: boolean;
+  ownerOnly?: boolean;
 }
 
 /**
  * Declarative registry for the homepage tools:
- * 1. DAILY RASHAN — Pakistan only (replaces Business on the Home page, hidden for public users)
+ * 1. DAILY RASHAN — Pakistan only & verified Owner only
  * 2. GOLD — Sona
  * 3. PETROL — Petrol
  * 4. DOLLAR — Currency (+ Currency Exchange)
  * 5. DIESEL — High Speed Diesel (HSD) Price Tracker
  * 6. HAJJ WA ZAKAT — Islamic Calculators
  */
-export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = ([
+export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = [
   {
     id: 'daily_rashan',
     row: 1,
@@ -40,6 +40,7 @@ export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = ([
     subtitleEn: 'Daily essentials',
     subtitleUr: 'روزمرہ راشن',
     pakistanOnly: true,
+    ownerOnly: true,
   },
   {
     id: 'gold',
@@ -86,10 +87,4 @@ export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = ([
     subtitleEn: 'Zakat, Fitrana, Qurbani',
     subtitleUr: 'زکوٰۃ، فطرانہ، قربانی',
   },
-] as ToolRegistryEntry[]).filter((entry) => {
-  if (entry.id === 'daily_rashan' && !isOwnerMode()) {
-    return false;
-  }
-  return true;
-});
-
+];

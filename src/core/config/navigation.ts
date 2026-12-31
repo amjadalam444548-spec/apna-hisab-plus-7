@@ -39,7 +39,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { RouteId } from '../types/types';
-import { isOwnerMode } from './owner';
 
 export interface NavItemDef {
   route: RouteId;
@@ -49,6 +48,7 @@ export interface NavItemDef {
   descriptionUr: string;
   icon: LucideIcon;
   pakistanOnly?: boolean;
+  ownerOnly?: boolean;
 }
 
 export interface NavFolderDef {
@@ -119,7 +119,7 @@ export const NAVIGATION_FOLDERS: NavFolderDef[] = [
     labelUr: 'ریٹ اپڈیٹ',
     descriptionEn: 'Official Gold, Dollar, Petrol, Diesel, Rashan & Currency rates',
     descriptionUr: 'سونا، ڈالر، پیٹرول، ڈیزل، راشن اور کرنسی کے تازہ ریٹس',
-    children: ([
+    children: [
       {
         route: 'gold',
         labelEn: 'Gold',
@@ -160,6 +160,7 @@ export const NAVIGATION_FOLDERS: NavFolderDef[] = [
         descriptionUr: 'سبزی، پھل، آٹا، چینی، گیس اور بجلی کے روزانہ ریٹس',
         icon: ShoppingBasket,
         pakistanOnly: true,
+        ownerOnly: true,
       },
       {
         route: 'currency_exchange',
@@ -169,12 +170,7 @@ export const NAVIGATION_FOLDERS: NavFolderDef[] = [
         descriptionUr: '12 عالمی کرنسیوں کے ریٹس کا موازنہ کریں',
         icon: CircleDollarSign,
       },
-    ] as NavItemDef[]).filter((child) => {
-      if (child.route === 'daily_rashan' && !isOwnerMode()) {
-        return false;
-      }
-      return true;
-    }),
+    ],
   },
   {
     id: 'hajj_umrah',

@@ -70,6 +70,7 @@ export interface RashanRateRecord {
   itemId: string;
   city: RashanCity;
   price: number | null;
+  unit?: string;
   previousPrice?: number | null;
   changeAmount?: number;
   currency: 'PKR';

@@ -1,31 +1,25 @@
 /**
- * Apna Hisab Plus Owner Authentication Helper
- * Provides a secure, private owner-only access mechanism for temporarily hidden or restricted internal tools.
+ * Apna Hisab Plus — Verified Owner Access Helper
+ *
+ * Owner access MUST be verified through Firebase Authentication (server-issued token)
+ * rather than URL query parameters or editable localStorage flags.
  */
+export {
+  OWNER_EMAIL,
+  isVerifiedOwnerUser,
+  signInOwnerWithGoogle,
+  signOutOwner,
+  subscribeToOwnerAuth,
+} from '../../services/rates/firestoreRates';
 
-export function isOwnerMode(): boolean {
-  if (typeof window === 'undefined') return false;
+const LEGACY_OWNER_STORAGE_KEY = 'ahp_owner_unlocked';
+
+/** Clears any obsolete localStorage owner flag left over from earlier builds. */
+export function clearLegacyOwnerFlag(): void {
+  if (typeof window === 'undefined') return;
   try {
-    const urlParams = new URLSearchParams(window.location.search);
-    const ownerKey =
-      urlParams.get('owner_key') ||
-      urlParams.get('owner_token') ||
-      urlParams.get('owner') ||
-      urlParams.get('owner_mode');
-
-    // Secure owner unlock keys known only to the repository owner
-    if (
-      ownerKey === 'ahp_secure_owner_2026' ||
-      ownerKey === 'apna_hisab_owner' ||
-      ownerKey === 'true' ||
-      ownerKey === '1'
-    ) {
-      localStorage.setItem('ahp_owner_unlocked', 'true');
-      return true;
-    }
-
-    return localStorage.getItem('ahp_owner_unlocked') === 'true';
+    window.localStorage.removeItem(LEGACY_OWNER_STORAGE_KEY);
   } catch {
-    return false;
+    // Ignore storage errors
   }
 }

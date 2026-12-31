@@ -48,6 +48,7 @@ import {
   loadRatesJson,
   type RatesJsonPayload,
 } from '../../../services/rates/ratesJson';
+import { fetchFirestoreRates } from '../../../services/rates/firestoreRates';
 import { RashanRatesView } from './RashanRatesView';
 import { SabziRatesView } from './SabziRatesView';
 import { PhalRatesView } from './PhalRatesView';
@@ -163,7 +164,21 @@ export function DailyRashanTool({
   const [shareOpen, setShareOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [ratesJson, setRatesJson] = useState<RatesJsonPayload | null>(() => getCachedRatesJson());
+  const [firestoreRates, setFirestoreRates] = useState<Record<string, Record<string, RashanRateRecord>> | null>(null);
   const cityRef = useRef<HTMLDivElement>(null);
+
+  // Load Firestore rates from collection "rates" with fallback
+  useEffect(() => {
+    let active = true;
+    void fetchFirestoreRates().then((data) => {
+      if (active && data) {
+        setFirestoreRates(data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Load latest rates.json (updated 3x daily by GitHub Actions) and check live Gold/Dollar
   useEffect(() => {
@@ -219,11 +234,13 @@ export function DailyRashanTool({
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const [freshJson] = await Promise.all([
+      const [freshJson, freshFirestore] = await Promise.all([
         loadRatesJson(true),
+        fetchFirestoreRates(),
         onRefreshRates?.(true),
       ]);
       if (freshJson) setRatesJson(freshJson);
+      setFirestoreRates(freshFirestore);
     } finally {
       window.setTimeout(() => setRefreshing(false), 300);
     }
@@ -258,7 +275,7 @@ export function DailyRashanTool({
     });
   }, [activeCategory, activeItemsCatalog, activeTab, favorites, normalizedQuery]);
 
-  // All 4 tabs read from public/rates.json — Petrol & Diesel prefer fresher verified live rates matching Homepage/Petrol/Diesel
+  // Reads from Firestore collection "rates" with fallback to rates.json
   const apiRatesByCity = useMemo(() => {
     const fromJson = buildRatesByCityFromJson(ratesJson);
     const liveFuel = buildOfficialGasBijliRates(rates);
@@ -281,8 +298,20 @@ export function DailyRashanTool({
         fromJson[city].util_diesel = liveFuel[city].util_diesel;
       }
     }
+    if (firestoreRates) {
+      for (const city of RASHAN_CITIES) {
+        const cityFs = firestoreRates[city];
+        if (cityFs) {
+          for (const [itemId, rec] of Object.entries(cityFs)) {
+            if (rec && typeof rec.price === 'number' && rec.price > 0) {
+              fromJson[city][itemId] = rec;
+            }
+          }
+        }
+      }
+    }
     return fromJson;
-  }, [ratesJson, rates]);
+  }, [ratesJson, rates, firestoreRates]);
   const sourceNotice: string | null = null;
 
   const isSearchingOnHome = activeTab === 'home' && normalizedQuery.length > 0;
@@ -367,7 +396,8 @@ export function DailyRashanTool({
     const cadenceLabel = formatCadenceLabel(resolved.cadence);
     const isFav = favorites.includes(item.id);
     const cat = CATEGORY_MAP[item.category];
-    const unitDisplay = item.id === 'util_sui_gas_unit' ? 'MMBTU' : item.unit;
+    const unitDisplay =
+      record?.unit || (item.id === 'util_sui_gas_unit' ? 'MMBTU' : item.unit);
     const url = String(record?.sourceUrl ?? '').toLowerCase();
     const sourceTag = !resolved.available
       ? null

@@ -64,6 +64,12 @@ interface ProfileViewProps {
   backupFeedback?: BackupFeedback | null;
   storageBytes: number;
   embedded?: boolean;
+  isOwner?: boolean;
+  ownerEmail?: string | null;
+  ownerAuthBusy?: boolean;
+  ownerAuthError?: string | null;
+  onOwnerSignIn?: () => void;
+  onOwnerSignOut?: () => void;
   onBack: () => void;
   onNavigate?: (route: RouteId) => void;
   onSaveProfile: (profile: UserProfile) => void;
@@ -86,6 +92,12 @@ export function ProfileView({
   backupFeedback,
   storageBytes,
   embedded = false,
+  isOwner = false,
+  ownerEmail = null,
+  ownerAuthBusy = false,
+  ownerAuthError = null,
+  onOwnerSignIn,
+  onOwnerSignOut,
   onBack,
   onNavigate,
   onSaveProfile,
@@ -606,6 +618,86 @@ export function ProfileView({
                 {isUr ? 'مقامی JSON بیک اپ' : 'Local JSON Backup'}
               </a>
             </div>
+            {subPage === 'sign_in' && onOwnerSignIn && onOwnerSignOut && (
+              <div className="pt-4 border-t border-[#E8F5F0] space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#171717]">
+                    {isUr ? 'اونر ویریفیکیشن (اختیاری)' : 'Owner Verification (Optional)'}
+                  </h3>
+                  <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
+                    {isUr
+                      ? 'صرف ویب سائٹ کے مالک کے لیے — عام صارفین کو سائن ان کی ضرورت نہیں۔'
+                      : 'For the verified website owner only — ordinary visitors never need to sign in.'}
+                  </p>
+                </div>
+
+                {ownerAuthError && (
+                  <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+                    {ownerAuthError}
+                  </div>
+                )}
+
+                {ownerEmail ? (
+                  <div className="space-y-2.5">
+                    <div
+                      className={`rounded-xl border px-3 py-2 text-xs ${
+                        isOwner
+                          ? 'bg-[#E8F5EC] border-[#C4E2D2] text-[#087A43]'
+                          : 'bg-[#FFF8F0] border-[#F97316]/35 text-[#9A3412]'
+                      }`}
+                    >
+                      <p className="font-bold">
+                        {isOwner
+                          ? isUr
+                            ? 'تصدیق شدہ اونر سیشن فعال ہے'
+                            : 'Verified Owner session active'
+                          : isUr
+                            ? 'یہ اکاؤنٹ اونر ٹولز کے لیے مجاز نہیں'
+                            : 'Signed-in account is not authorized for Owner-only tools'}
+                      </p>
+                      <p className="mt-0.5 break-all">{ownerEmail}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {isOwner && settings.country === 'PK' && (
+                        <a
+                          href={getRoutePath('daily_rashan')}
+                          onClick={(e) => goRoute(e, 'daily_rashan')}
+                          className="min-h-[40px] px-4 rounded-xl bg-[#087A43] text-white text-xs font-bold inline-flex items-center justify-center"
+                        >
+                          {isUr ? 'راشن ٹول کھولیں' : 'Open Daily Rashan'}
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={onOwnerSignOut}
+                        disabled={ownerAuthBusy}
+                        className="min-h-[40px] px-4 rounded-xl bg-white border border-[#D1D5DB] text-[#374151] text-xs font-bold cursor-pointer disabled:opacity-60"
+                      >
+                        {isUr ? 'سائن آؤٹ' : 'Sign Out'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOwnerSignIn}
+                    disabled={ownerAuthBusy}
+                    className="min-h-[42px] px-4 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>
+                      {ownerAuthBusy
+                        ? isUr
+                          ? 'تصدیق ہو رہی ہے...'
+                          : 'Verifying...'
+                        : isUr
+                          ? 'Google سے اونر سائن ان'
+                          : 'Sign in with Google'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
 

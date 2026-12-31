@@ -82,8 +82,15 @@ import { HajjTool } from './features/hajj/HajjTool';
 import { HajjZakatTool } from './features/hajj/HajjZakatTool';
 import { CurrencyExchangeTool } from './features/rates/tools/CurrencyExchangeTool';
 import { DieselTool } from './features/rates/tools/DieselTool';
+import type { User } from 'firebase/auth';
 import { DailyRashanTool } from './features/rates/tools/DailyRashanTool';
-import { isOwnerMode } from './core/config/owner';
+import {
+  clearLegacyOwnerFlag,
+  isVerifiedOwnerUser,
+  signInOwnerWithGoogle,
+  signOutOwner,
+  subscribeToOwnerAuth,
+} from './core/config/owner';
 import { EducationTool } from './features/money-management/savings/EducationTool';
 import { GoalDetailView } from './features/money-management/goals/GoalDetailView';
 import { MyMapsView } from './features/money-management/maps/MyMapsView';
@@ -136,6 +143,55 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [mapsSyncKey, setMapsSyncKey] = useState(0);
   const [backupFeedback, setBackupFeedback] = useState<BackupFeedback | null>(null);
+  const [ownerUser, setOwnerUser] = useState<User | null>(null);
+  const [ownerAuthReady, setOwnerAuthReady] = useState(false);
+  const [ownerAuthBusy, setOwnerAuthBusy] = useState(false);
+  const [ownerAuthError, setOwnerAuthError] = useState<string | null>(null);
+  const isOwner = useMemo(() => isVerifiedOwnerUser(ownerUser), [ownerUser]);
+
+  // Clear obsolete localStorage owner flag and subscribe to verified Firebase Auth state
+  useEffect(() => {
+    clearLegacyOwnerFlag();
+    const unsubscribe = subscribeToOwnerAuth((user) => {
+      setOwnerUser(user);
+      setOwnerAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleOwnerSignIn = useCallback(async () => {
+    setOwnerAuthBusy(true);
+    setOwnerAuthError(null);
+    try {
+      const user = await signInOwnerWithGoogle();
+      setOwnerUser(user);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Google sign-in could not be completed. Please try again.';
+      if (!/popup-closed-by-user|cancelled-popup-request/i.test(msg)) {
+        setOwnerAuthError(msg);
+      }
+    } finally {
+      setOwnerAuthBusy(false);
+    }
+  }, []);
+
+  const handleOwnerSignOut = useCallback(async () => {
+    setOwnerAuthBusy(true);
+    setOwnerAuthError(null);
+    try {
+      await signOutOwner();
+      setOwnerUser(null);
+    } catch (err) {
+      setOwnerAuthError(
+        err instanceof Error ? err.message : 'Sign-out failed. Please try again.'
+      );
+    } finally {
+      setOwnerAuthBusy(false);
+    }
+  }, []);
 
   const [txModal, setTxModal] = useState<ModalConfig>({
     open: false,
@@ -458,14 +514,15 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const resolved: RouteId = next === 'daily_rashan' && (!isOwnerMode() || settings.country !== 'PK') ? 'home' : next;
+    const resolved: RouteId =
+      next === 'daily_rashan' && (!isOwner || settings.country !== 'PK') ? 'home' : next;
     setRoute(resolved);
     syncBrowserUrl(resolved);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [settings.country, syncBrowserUrl]);
+  }, [isOwner, settings.country, syncBrowserUrl]);
 
   useEffect(() => {
-    if (route === 'daily_rashan' && (!isOwnerMode() || settings.country !== 'PK')) {
+    if (route === 'daily_rashan' && ownerAuthReady && (!isOwner || settings.country !== 'PK')) {
       setRoute('home');
       syncBrowserUrl('home', undefined, true);
     } else if (route === 'profile_intro') {
@@ -473,7 +530,7 @@ export default function App() {
       setRoute('profile_app_info');
       syncBrowserUrl('profile_app_info', undefined, true);
     }
-  }, [route, settings.country, syncBrowserUrl]);
+  }, [isOwner, ownerAuthReady, route, settings.country, syncBrowserUrl]);
 
   const handleOpenGoal = useCallback((goalId: string) => {
     setActiveGoalId(goalId);
@@ -1008,6 +1065,7 @@ export default function App() {
                   sixGoalsBreakdown={sixGoalsBreakdown}
                   sixGoalsTotalSaved={totalSavedWithBusinessProfit}
                   rates={rates}
+                  isOwner={isOwner}
                   onNavigate={navigate}
                   onOpenMenu={openMenu}
                   onToggleHideBalances={() =>
@@ -1029,6 +1087,7 @@ export default function App() {
                 <FolderDirectoryView
                   route={route}
                   settings={settings}
+                  isOwner={isOwner}
                   onNavigate={navigate}
                 />
               )}
@@ -1047,7 +1106,14 @@ export default function App() {
                 />
               )}
 
-              {route === 'daily_rashan' && isOwnerMode() && settings.country === 'PK' && (
+              {route === 'daily_rashan' && !ownerAuthReady && (
+                <div className="py-24 text-center">
+                  <ApnaHisabLogo size={64} showWordmark />
+                  <p className="text-sm text-[#777777] mt-4">{t.loading}</p>
+                </div>
+              )}
+
+              {route === 'daily_rashan' && ownerAuthReady && isOwner && settings.country === 'PK' && (
                 <DailyRashanTool
                   settings={settings}
                   rates={rates}
@@ -1360,6 +1426,12 @@ export default function App() {
                       initialSubPage={profileSubMap[route] ?? 'main'}
                       backupFeedback={backupFeedback}
                       storageBytes={getLocalStorageUsageBytes()}
+                      isOwner={isOwner}
+                      ownerEmail={ownerUser?.email ?? null}
+                      ownerAuthBusy={ownerAuthBusy}
+                      ownerAuthError={ownerAuthError}
+                      onOwnerSignIn={handleOwnerSignIn}
+                      onOwnerSignOut={handleOwnerSignOut}
                       onBack={() => navigate('home')}
                       onNavigate={navigate}
                       onSaveProfile={handleSaveProfile}
@@ -1422,6 +1494,7 @@ export default function App() {
         settings={settings}
         goals={goals}
         focusProfileToken={focusProfileToken}
+        isOwner={isOwner}
         onClose={() => setMenuOpen(false)}
         onNavigate={navigate}
         onReplayOnboarding={() => {

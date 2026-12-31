@@ -6,6 +6,7 @@ import { getRoutePath } from '../../config/seoRoutes';
 interface FolderDirectoryViewProps {
   route: 'rates_folder' | 'hajj_umrah_folder' | 'saving_folder';
   settings: AppSettings;
+  isOwner?: boolean;
   onNavigate: (route: RouteId) => void;
 }
 
@@ -16,6 +17,7 @@ interface FolderDirectoryViewProps {
 export function FolderDirectoryView({
   route,
   settings,
+  isOwner = false,
   onNavigate,
 }: FolderDirectoryViewProps) {
   const isUr = settings.language === 'ur';
@@ -23,7 +25,9 @@ export function FolderDirectoryView({
   if (!folder) return null;
 
   const visibleItems = folder.children.filter(
-    (item) => !item.pakistanOnly || settings.country === 'PK'
+    (item) =>
+      (!item.pakistanOnly || settings.country === 'PK') &&
+      (!item.ownerOnly || Boolean(isOwner))
   );
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, target: RouteId) => {

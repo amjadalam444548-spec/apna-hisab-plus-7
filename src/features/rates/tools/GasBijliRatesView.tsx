@@ -226,7 +226,8 @@ export function GasBijliRatesView({
             const usePhoto = Boolean(photo && !imgErrors[item.id]);
             const unavailable = !resolved.available;
             const sourceMeta = describeGasBijliSource(item.id, record);
-            const unitDisplay = item.id === 'util_sui_gas_unit' ? 'MMBTU' : item.unit;
+            const unitDisplay =
+              record?.unit || (item.id === 'util_sui_gas_unit' ? 'MMBTU' : item.unit);
 
             return (
               <article

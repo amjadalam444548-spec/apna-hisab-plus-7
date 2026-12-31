@@ -32,6 +32,7 @@ interface HomeViewProps {
   sixGoalsBreakdown: SixGoalsBreakdown;
   sixGoalsTotalSaved: number;
   rates: RatesState;
+  isOwner?: boolean;
   onNavigate: (route: RouteId) => void;
   onOpenMenu: () => void;
   onToggleHideBalances: () => void;
@@ -43,6 +44,7 @@ export function HomeView({
   settings,
   summary,
   rates,
+  isOwner = false,
   onNavigate,
   onOpenMenu,
   onToggleHideBalances,
@@ -204,7 +206,9 @@ export function HomeView({
   };
 
   const toolCards: ToolCardItem[] = MAIN_TOOLS_REGISTRY.filter(
-    (entry) => !entry.pakistanOnly || settings.country === 'PK'
+    (entry) =>
+      (!entry.pakistanOnly || settings.country === 'PK') &&
+      (!entry.ownerOnly || Boolean(isOwner))
   ).map((entry) => ({
     id: entry.id,
     title: titleByTool[entry.id] ?? entry.titleEn,
