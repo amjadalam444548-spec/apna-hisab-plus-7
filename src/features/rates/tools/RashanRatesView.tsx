@@ -200,6 +200,35 @@ interface RashanRatesViewProps {
  * - 2-column horizontal product cards (name, rate/unit, calendar icon + date, right-side photo)
  * - Strictly honest: displays "Not Available" & "—" when no verified live source rate exists
  */
+function describeRashanSource(record?: RashanRateRecord): string | null {
+  if (!record || typeof record.price !== 'number' || !Number.isFinite(record.price) || record.price <= 0) {
+    return null;
+  }
+  const url = String(record.sourceUrl ?? '').toLowerCase();
+  const priceTag =
+    record.priceType === 'wholesale_mandi'
+      ? 'Wholesale Mandi'
+      : record.priceType === 'bachat_bazaar_retail'
+        ? 'Bachat Retail'
+        : record.priceType === 'retail_survey'
+          ? 'Retail Survey'
+          : null;
+
+  if (url.includes('pbs.gov.pk')) {
+    return `PBS SPI · ${priceTag ?? 'Retail Survey'}`;
+  }
+  if (url.includes('amis.pk')) {
+    return `AMIS · ${priceTag ?? 'Wholesale/Market'}`;
+  }
+  if (url.includes('commissionerkarachi.gos.pk')) {
+    return `Comm. Karachi · ${priceTag ?? 'Official List'}`;
+  }
+  if (record.sourceName) {
+    return priceTag ? `${record.sourceName} · ${priceTag}` : record.sourceName;
+  }
+  return priceTag ?? 'Unclassified';
+}
+
 export function RashanRatesView({
   selectedCity,
   items,
@@ -268,11 +297,13 @@ export function RashanRatesView({
       {items.length > 0 ? (
         <div className="grid grid-cols-2 gap-2 items-stretch">
           {items.map((item) => {
+            const record = ratesByCity?.[selectedCity]?.[item.id];
             const resolved = resolveRashanRate(item.id, selectedCity, ratesByCity);
             const cadenceLabel = formatCadenceLabel(resolved.cadence);
             const isFav = favorites.includes(item.id);
             const photo = REAL_ITEM_PHOTOS[item.id];
             const usePhoto = Boolean(photo && !imgErrors[item.id]);
+            const sourceLabel = describeRashanSource(record);
 
             return (
               <article
@@ -305,14 +336,21 @@ export function RashanRatesView({
                   </h2>
 
                   {resolved.available ? (
-                    <p className="mt-1 tabular-nums leading-tight whitespace-nowrap">
-                      <span className="text-[12px] font-extrabold text-[#0E8D43]">
-                        {resolved.priceText}
-                      </span>
-                      <span className="text-[9.5px] font-medium text-[#6B7280] ml-1">
-                        / {item.unit}
-                      </span>
-                    </p>
+                    <>
+                      <p className="mt-1 tabular-nums leading-tight whitespace-nowrap">
+                        <span className="text-[12px] font-extrabold text-[#0E8D43]">
+                          {resolved.priceText}
+                        </span>
+                        <span className="text-[9.5px] font-medium text-[#6B7280] ml-1">
+                          / {item.unit}
+                        </span>
+                      </p>
+                      {sourceLabel && (
+                        <p className="text-[8.5px] font-semibold text-[#4B5563] mt-0.5 truncate">
+                          {sourceLabel}
+                        </p>
+                      )}
+                    </>
                   ) : (
                     <div className="mt-1 leading-tight space-y-0.5">
                       <p className="text-[10.5px] font-bold text-[#4B5563]">
@@ -359,6 +397,9 @@ export function RashanRatesView({
           </p>
         </div>
       )}
+      <p className="text-[10.5px] text-[#4B5563] bg-[#FFF8F0] border border-[#EAE2CE] rounded-xl px-3 py-2 leading-snug">
+        Source notes: PBS Weekly SPI items are retail surveys (e.g. Atta 10 kg derived from 20 kg bag, Cooking Oil 1 L from 5 L tin, Chai Patti from 190 g, Namak from 800 g). AMIS items reflect wholesale/market reporting.
+      </p>
     </section>
   );
 }

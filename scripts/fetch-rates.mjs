@@ -23,7 +23,18 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
 import { ocrKarachiSheet } from './karachi-ocr.mjs';
+import {
+  diffCalendarDaysPkt,
+  getTodayPktISO,
+  parseSourceDateToISO,
+} from './lib/pktDate.mjs';
+import {
+  createRateRecord,
+  createUnavailableRateRecord,
+  validateRateRecord,
+} from './lib/rateSchema.mjs';
 
 const RATES_JSON_PATH = path.resolve(process.cwd(), 'public', 'rates.json');
 const FETCH_TIMEOUT_MS = 15000;
@@ -92,8 +103,7 @@ const MONTH_MAP = {
 };
 
 function getTodayPKT() {
-  const pkt = new Date(Date.now() + 5 * 60 * 60 * 1000);
-  return pkt.toISOString().slice(0, 10);
+  return getTodayPktISO();
 }
 
 function buildBrowserHeaders(referer, accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8') {
@@ -110,32 +120,28 @@ function parseDateToISO(raw) {
   if (!raw || typeof raw !== 'string') return null;
   const trimmed = raw.trim();
 
-  const isoMatch = /(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
-  if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
-
-  // DD-MM-YYYY / DD.MM.YYYY / DD/MM/YYYY
+  // Handle DD.MM.YYYY / DD/MM/YYYY / DD-MM-YYYY first (Pakistan standard)
   const dmyMatch = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(trimmed);
   if (dmyMatch) {
-    const dd = dmyMatch[1].padStart(2, '0');
-    const mm = dmyMatch[2].padStart(2, '0');
-    if (Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31) {
-      return `${dmyMatch[3]}-${mm}-${dd}`;
+    const dd = Number(dmyMatch[1]);
+    const mm = Number(dmyMatch[2]);
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+      return `${dmyMatch[3]}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
     }
   }
 
-  const namedMatch = /([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/.exec(trimmed);
-  if (namedMatch) {
-    const mm = MONTH_MAP[namedMatch[1].toLowerCase()];
-    if (mm) return `${namedMatch[3]}-${mm}-${namedMatch[2].padStart(2, '0')}`;
+  // Handle DD-Mon-YY (e.g. 31-Dec-26 in OGRA notification tables)
+  const dMonShortMatch = /(\d{1,2})[\s\-]([A-Za-z]{3,9})[\s\-](\d{2})\b/.exec(trimmed);
+  if (dMonShortMatch) {
+    const mm = MONTH_MAP[dMonShortMatch[2].toLowerCase()];
+    const dd = Number(dMonShortMatch[1]);
+    if (mm && dd >= 1 && dd <= 31) {
+      const year = 2000 + Number(dMonShortMatch[3]);
+      return `${year}-${mm}-${String(dd).padStart(2, '0')}`;
+    }
   }
 
-  const dNamedMatch = /(\d{1,2})\s+([A-Za-z]+),?\s+(\d{4})/.exec(trimmed);
-  if (dNamedMatch) {
-    const mm = MONTH_MAP[dNamedMatch[2].toLowerCase()];
-    if (mm) return `${dNamedMatch[3]}-${mm}-${dNamedMatch[1].padStart(2, '0')}`;
-  }
-
-  return null;
+  return parseSourceDateToISO(trimmed);
 }
 
 function getCategoryRuleKey(slug) {
@@ -156,53 +162,193 @@ function isSafePrice(ruleKey, nextPrice, prevPrice) {
   return true;
 }
 
-function updateItemRecord(prev, nextPrice, nextDate, sourceUrl, ruleKey, cadence, outOfSeason) {
+function getUrlHostname(raw) {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  try {
+    return new URL(raw.trim()).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Safely migrates a legacy pre-Batch-2 Sui Gas entry from unit "unit" to "MMBTU"
+ * ONLY when its existing source evidence is PBS Weekly SPI (pbs.gov.pk) and rate is positive.
+ * Never alters rate, previousRate, changeAmount, or effective date.
+ */
+export function migrateLegacySuiGasUnit(entry) {
+  if (!entry || typeof entry !== 'object') return { entry, migrated: false };
+  const host = getUrlHostname(entry.sourceUrl);
+  const isPbsEvidence = host === 'pbs.gov.pk' || Boolean(host && host.endsWith('.pbs.gov.pk'));
+  const hasValidRate = typeof entry.rate === 'number' && Number.isFinite(entry.rate) && entry.rate > 0;
+  if (entry.unit === 'unit' && isPbsEvidence && hasValidRate) {
+    return {
+      entry: { ...entry, unit: 'MMBTU' },
+      migrated: true,
+    };
+  }
+  return { entry, migrated: false };
+}
+
+/**
+ * Normalizes PBS-sourced CNG cadence from legacy "daily" to "weekly"
+ * because PBS SPI publishes weekly (Annex_*.xlsx).
+ */
+export function normalizeLegacyCngCadence(entry) {
+  if (!entry || typeof entry !== 'object') return { entry, updated: false };
+  const host = getUrlHostname(entry.sourceUrl);
+  const isPbsEvidence = host === 'pbs.gov.pk' || Boolean(host && host.endsWith('.pbs.gov.pk'));
+  if (entry.cadence !== 'weekly' && isPbsEvidence) {
+    return {
+      entry: { ...entry, cadence: 'weekly' },
+      updated: true,
+    };
+  }
+  return { entry, updated: false };
+}
+
+export function updateItemRecord(
+  prev,
+  nextPrice,
+  nextDate,
+  sourceUrl,
+  ruleKey,
+  cadence,
+  outOfSeason,
+  meta = null,
+  onWarning = null
+) {
+  const prevObj = prev && typeof prev === 'object' ? prev : {};
   const base = {
-    rate: prev?.rate ?? null,
-    previousRate: prev?.previousRate ?? null,
-    changeAmount: prev?.changeAmount ?? 0,
-    unit: prev?.unit ?? 'kg',
-    date: prev?.date ?? null,
-    cadence: cadence ?? prev?.cadence ?? 'daily',
-    outOfSeason: typeof outOfSeason === 'boolean' ? outOfSeason : Boolean(prev?.outOfSeason),
-    sourceUrl: prev?.sourceUrl ?? sourceUrl ?? null,
+    ...prevObj,
+    rate: prevObj.rate ?? null,
+    previousRate: prevObj.previousRate ?? null,
+    changeAmount: prevObj.changeAmount ?? 0,
+    unit: prevObj.unit ?? 'kg',
+    date: prevObj.date ?? null,
+    cadence: cadence ?? prevObj.cadence ?? 'daily',
+    outOfSeason: typeof outOfSeason === 'boolean' ? outOfSeason : Boolean(prevObj.outOfSeason),
+    sourceUrl: prevObj.sourceUrl ?? sourceUrl ?? null,
   };
 
+  const hasValidPrevRate =
+    typeof base.rate === 'number' && Number.isFinite(base.rate) && base.rate > 0;
+
   if (typeof nextPrice !== 'number' || !Number.isFinite(nextPrice) || nextPrice <= 0) {
-    // Preserve last verified rate with its original date — never overwrite with empty/invalid value
-    return base;
+    // Preserve last verified rate and its original effective date — never overwrite with empty/invalid value
+    if (meta && typeof meta === 'object') {
+      return {
+        ...base,
+        isStale: hasValidPrevRate ? true : false,
+        dataStatus: meta.dataStatus ?? (hasValidPrevRate ? 'stale' : 'unavailable'),
+        isOfficial: hasValidPrevRate ? base.isOfficial : false,
+        ...(meta.sourceClassification ? { sourceClassification: meta.sourceClassification } : {}),
+        ...(typeof meta.isOfficial === 'boolean' ? { isOfficial: meta.isOfficial } : {}),
+        ...(meta.unavailableReason ? { unavailableReason: meta.unavailableReason } : {}),
+      };
+    }
+    return hasValidPrevRate
+      ? { ...base, isStale: true, dataStatus: 'stale' }
+      : { ...base, isStale: false, dataStatus: 'unavailable', isOfficial: false };
   }
 
   const rounded = Math.round(nextPrice * 100) / 100;
   if (!isSafePrice(ruleKey, rounded, base.rate)) {
+    const bounds = SAFETY_BOUNDS[ruleKey];
+    const reason =
+      hasValidPrevRate && bounds && rounded >= bounds.min && rounded <= bounds.max
+        ? `Rejected abnormal price jump for ${ruleKey}: ${base.rate} -> ${rounded} (max ${(bounds.maxJumpPct * 100).toFixed(0)}%)`
+        : `Rejected out-of-bounds price for ${ruleKey}: ${rounded}`;
+    onWarning?.(reason);
     return base;
   }
 
-  const effectiveDate = nextDate || base.date || getTodayPKT();
+  const cleanNextDate =
+    typeof nextDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(nextDate.trim())
+      ? nextDate.trim()
+      : null;
+
+  // Never pair a changed price with an old date or invent today's date when source omits effective date
+  if (!cleanNextDate && hasValidPrevRate && rounded !== base.rate) {
+    onWarning?.(`Rejected price update (${base.rate} -> ${rounded}) for ${ruleKey}: source omitted valid effective date`);
+    return base;
+  }
+
+  const effectiveDate = cleanNextDate || base.date || null;
+  if (!effectiveDate) {
+    onWarning?.(`Skipped price update (${rounded}) for ${ruleKey}: missing effective date`);
+    return base;
+  }
   if (base.date && effectiveDate < base.date) {
-    // Never roll back to an older date
+    onWarning?.(`Rejected older effective date for ${ruleKey}: incoming ${effectiveDate} < existing ${base.date}`);
     return base;
   }
 
-  if (base.rate !== null && rounded !== base.rate) {
-    return {
-      ...base,
-      previousRate: base.rate,
-      rate: rounded,
-      changeAmount: Math.round((rounded - base.rate) * 100) / 100,
-      date: effectiveDate,
-      outOfSeason: false,
-      sourceUrl: sourceUrl || base.sourceUrl,
-    };
+  const extra =
+    meta && typeof meta === 'object'
+      ? Object.fromEntries(Object.entries(meta).filter(([, v]) => v !== undefined))
+      : {};
+
+  const nextSourceUrl = sourceUrl || base.sourceUrl;
+  const incomingIsStale = extra.isStale === true || extra.dataStatus === 'stale';
+  const nextIsOfficial =
+    typeof extra.isOfficial === 'boolean'
+      ? extra.isOfficial
+      : extra.sourceClassification
+        ? extra.sourceClassification === 'official'
+        : base.isOfficial;
+  const nextIsDerived =
+    typeof extra.isDerived === 'boolean'
+      ? extra.isDerived
+      : extra.sourceClassification
+        ? extra.sourceClassification === 'derived'
+        : base.isDerived;
+
+  let nextDataStatus = extra.dataStatus;
+  if (!nextDataStatus || nextDataStatus === 'unavailable') {
+    if (incomingIsStale) nextDataStatus = 'stale';
+    else if (nextIsDerived) nextDataStatus = 'derived';
+    else if (nextIsOfficial) nextDataStatus = 'official';
+    else if (base.dataStatus && base.dataStatus !== 'stale' && base.dataStatus !== 'unavailable') {
+      nextDataStatus = base.dataStatus;
+    } else {
+      nextDataStatus = 'private';
+    }
   }
 
-  return {
+  const merged = {
     ...base,
+    ...extra,
     rate: rounded,
     date: effectiveDate,
     outOfSeason: false,
-    sourceUrl: sourceUrl || base.sourceUrl,
+    sourceUrl: nextSourceUrl,
+    isStale: incomingIsStale,
+    dataStatus: nextDataStatus,
+    ...(base.rate !== null && rounded !== base.rate
+      ? {
+          previousRate: base.rate,
+          changeAmount: Math.round((rounded - base.rate) * 100) / 100,
+        }
+      : {}),
   };
+
+  // Clear obsolete unavailableReason on successful fresh recovery unless explicitly supplied
+  if (!incomingIsStale && extra.unavailableReason === undefined) {
+    delete merged.unavailableReason;
+  }
+
+  // Drop stale notificationId only if source URL changed and incoming record supplied no notificationId
+  if (
+    extra.notificationId === undefined &&
+    base.sourceUrl &&
+    nextSourceUrl &&
+    nextSourceUrl !== base.sourceUrl
+  ) {
+    delete merged.notificationId;
+  }
+
+  return merged;
 }
 
 async function fetchBuffer(url, opts = {}) {
@@ -257,54 +403,336 @@ function pickNumber(text, patterns) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  PDF text extractor (OGRA fuel notifications)                              */
+/*  Zero-dependency PDF text extractor (ToUnicode CMaps + ObjStm + Layout)    */
 /* -------------------------------------------------------------------------- */
 
-function decodePdfTextStream(inflatedLatin1) {
-  const out = [];
-  const blocks = inflatedLatin1.split(/BT[\r\n\s]/);
-  for (let b = 1; b < blocks.length; b++) {
-    const blk = blocks[b].split(/[\r\n\s]ET/)[0];
-    let line = '';
-    const tok = /\(([^()\\]*(?:\\.[^()\\]*)*)\)|(-?\d+(?:\.\d+)?)\s*/g;
-    let t;
-    while ((t = tok.exec(blk)) !== null) {
-      if (t[1] !== undefined) {
-        line += t[1].replace(/\\([()\\])/g, '$1');
-      } else if (t[2] !== undefined && Number(t[2]) < -120) {
-        line += ' ';
-      }
-    }
-    const clean = line.replace(/\s+/g, ' ').trim();
-    if (clean) out.push(clean);
-  }
-  return out.join('\n');
+function unescapePdfLiteral(str) {
+  return str
+    .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)))
+    .replace(/\\n/g, '\n')
+    .replace(/\\r/g, '\r')
+    .replace(/\\t/g, '\t')
+    .replace(/\\b/g, '\b')
+    .replace(/\\f/g, '\f')
+    .replace(/\\\r?\n/g, '')
+    .replace(/\\([()\\])/g, '$1');
 }
 
-function extractAllTextFromPdf(pdfBuffer) {
-  if (pdfBuffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+function parsePdfObjects(pdfBuffer) {
+  const latin1 = pdfBuffer.toString('latin1');
+  const objs = new Map();
+  const objRe = /(\d+)\s+(\d+)\s+obj\b/g;
+  let m;
+
+  while ((m = objRe.exec(latin1)) !== null) {
+    const id = Number(m[1]);
+    const bodyStart = m.index + m[0].length;
+    const endObj = latin1.indexOf('endobj', bodyStart);
+    if (endObj === -1) continue;
+    const rawBody = latin1.slice(bodyStart, endObj);
+
+    const streamMarker = /\bstream(?:\r\n|\n|\r)/.exec(rawBody);
+    const dictOpenIdx = rawBody.indexOf('<<');
+    if (streamMarker && dictOpenIdx !== -1 && dictOpenIdx < streamMarker.index) {
+      const dict = rawBody.slice(0, streamMarker.index);
+      const dataStart = bodyStart + streamMarker.index + streamMarker[0].length;
+      const endStRel = rawBody.lastIndexOf('endstream');
+      if (endStRel !== -1 && bodyStart + endStRel >= dataStart) {
+        let dataEnd = bodyStart + endStRel;
+        while (dataEnd > dataStart && (pdfBuffer[dataEnd - 1] === 10 || pdfBuffer[dataEnd - 1] === 13)) {
+          dataEnd--;
+        }
+        let data = pdfBuffer.subarray(dataStart, dataEnd);
+        if (/\/FlateDecode\b/.test(dict)) {
+          try {
+            data = zlib.inflateSync(data);
+          } catch {
+            // Try raw deflate fallback for non-standard zlib headers
+            try {
+              data = zlib.inflateRawSync(data);
+            } catch {
+              // Keep raw bytes if stream cannot be inflated
+            }
+          }
+        }
+        objs.set(id, { dict, data });
+        continue;
+      }
+    }
+
+    objs.set(id, { dict: rawBody, data: null });
+  }
+
+  // Expand PDF 1.5+ compressed Object Streams (/Type /ObjStm)
+  for (const [, obj] of [...objs.entries()]) {
+    if (!/\/Type\s*\/ObjStm\b/.test(obj.dict) || !obj.data) continue;
+    const firstMatch = /\/First\s+(\d+)/.exec(obj.dict);
+    const nMatch = /\/N\s+(\d+)/.exec(obj.dict);
+    if (!firstMatch || !nMatch) continue;
+    const first = Number(firstMatch[1]);
+    const count = Number(nMatch[1]);
+    const decoded = obj.data.toString('latin1');
+    const headerNums = decoded.slice(0, first).trim().split(/\s+/).map(Number);
+    const body = decoded.slice(first);
+    for (let i = 0; i < count; i++) {
+      const subId = headerNums[i * 2];
+      const relOffset = headerNums[i * 2 + 1];
+      const nextOffset = i + 1 < count ? headerNums[(i + 1) * 2 + 1] : body.length;
+      if (!Number.isFinite(subId) || !Number.isFinite(relOffset) || !Number.isFinite(nextOffset)) continue;
+      if (!objs.has(subId)) {
+        objs.set(subId, { dict: body.slice(relOffset, nextOffset), data: null });
+      }
+    }
+  }
+
+  return objs;
+}
+
+function decodeUtf16Hex(hex) {
+  const clean = hex.replace(/\s+/g, '');
+  if (clean.length === 2) return String.fromCharCode(parseInt(clean, 16));
+  let out = '';
+  for (let i = 0; i + 3 < clean.length; i += 4) {
+    out += String.fromCharCode(parseInt(clean.slice(i, i + 4), 16));
+  }
+  return out;
+}
+
+function parseToUnicodeCMap(cmapText) {
+  const map = new Map();
+  let codeHexLen = 4;
+
+  const csMatch = /begincodespacerange([\s\S]*?)endcodespacerange/.exec(cmapText);
+  if (csMatch) {
+    const pair = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/.exec(csMatch[1]);
+    if (pair) codeHexLen = pair[1].length;
+  }
+
+  for (const bm of cmapText.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
+    for (const pm of bm[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) {
+      const src = pm[1].toUpperCase();
+      codeHexLen = src.length;
+      map.set(src, decodeUtf16Hex(pm[2]));
+    }
+  }
+
+  for (const bm of cmapText.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
+    for (const rm of bm[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([^\]]+)\])/g)) {
+      const lo = parseInt(rm[1], 16);
+      const hi = parseInt(rm[2], 16);
+      const width = rm[1].length;
+      codeHexLen = width;
+      if (hi - lo > 4096) continue; // guard against malformed huge ranges
+      if (rm[3]) {
+        const dstStart = parseInt(rm[3], 16);
+        for (let c = lo; c <= hi; c++) {
+          map.set(c.toString(16).toUpperCase().padStart(width, '0'), String.fromCodePoint(dstStart + (c - lo)));
+        }
+      } else if (rm[4]) {
+        const arr = [...rm[4].matchAll(/<([0-9A-Fa-f]+)>/g)].map((x) => x[1]);
+        for (let i = 0; i < arr.length && lo + i <= hi; i++) {
+          map.set((lo + i).toString(16).toUpperCase().padStart(width, '0'), decodeUtf16Hex(arr[i]));
+        }
+      }
+    }
+  }
+
+  return { map, codeHexLen };
+}
+
+function decodeHexStringWithCMap(hex, cmapInfo) {
+  const clean = hex.replace(/\s+/g, '').toUpperCase();
+  if (!clean) return '';
+  if (!cmapInfo || cmapInfo.map.size === 0) {
+    let out = '';
+    for (let i = 0; i + 1 < clean.length; i += 2) {
+      const code = parseInt(clean.slice(i, i + 2), 16);
+      if (code >= 32 && code <= 126) out += String.fromCharCode(code);
+    }
+    return out;
+  }
+  const step = cmapInfo.codeHexLen || 4;
+  let out = '';
+  for (let i = 0; i + step - 1 < clean.length; i += step) {
+    const k = clean.slice(i, i + step);
+    const mapped = cmapInfo.map.get(k);
+    if (mapped !== undefined) out += mapped;
+  }
+  return out;
+}
+
+function decodePdfTextStream(inflatedLatin1, localFonts = null, fallbackCmap = null) {
+  const positioned = [];
+  const sequential = [];
+  let curCmap = fallbackCmap;
+  let hasTm = false;
+  let usesNegativeYScale = /0?\.\d+\s+0(?:\.0+)?\s+0(?:\.0+)?\s+-\d/.test(inflatedLatin1);
+
+  const blocks = inflatedLatin1.split(/\bBT\b/);
+  for (let b = 1; b < blocks.length; b++) {
+    const blk = blocks[b].split(/\bET\b/)[0];
+    let text = '';
+    let tx = 0;
+    let ty = 0;
+    let blockHasTm = false;
+    let seqLine = '';
+
+    const tokRe =
+      /\/([A-Za-z0-9_.\-]+)\s+[\d.]+\s+Tf|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(?:Td|TD)|<([0-9A-Fa-f\s]+)>|\(([^()\\]*(?:\\.[^()\\]*)*)\)|\bT\*|(-?\d+(?:\.\d+)?)\s*(?=[<(])/g;
+    let t;
+    while ((t = tokRe.exec(blk)) !== null) {
+      if (t[1]) {
+        curCmap = localFonts?.get(t[1]) || curCmap;
+      } else if (t[6] !== undefined) {
+        hasTm = true;
+        blockHasTm = true;
+        tx = Number(t[6]);
+        ty = Number(t[7]);
+      } else if (t[8] !== undefined && t[9] !== undefined) {
+        const dx = Number(t[8]);
+        const dy = Number(t[9]);
+        if (Math.abs(dy) > 3) {
+          const cleanSeq = seqLine.replace(/\s+/g, ' ').trim();
+          if (cleanSeq) sequential.push(cleanSeq);
+          seqLine = '';
+        } else if (dx > 18 && seqLine && !seqLine.endsWith(' ')) {
+          seqLine += ' ';
+        }
+      } else if (t[10] !== undefined) {
+        const s = decodeHexStringWithCMap(t[10], curCmap);
+        text += s;
+        seqLine += s;
+      } else if (t[11] !== undefined) {
+        const s = unescapePdfLiteral(t[11]);
+        text += s;
+        seqLine += s;
+      } else if (t[0] === 'T*') {
+        const cleanSeq = seqLine.replace(/\s+/g, ' ').trim();
+        if (cleanSeq) sequential.push(cleanSeq);
+        seqLine = '';
+      } else if (t[12] !== undefined && Number(t[12]) < -120) {
+        text += ' ';
+        seqLine += ' ';
+      }
+    }
+
+    const cleanBlock = text.replace(/\s+/g, ' ').trim();
+    if (blockHasTm && cleanBlock) {
+      positioned.push({ x: tx, y: ty, text: cleanBlock });
+    }
+    const cleanSeq = seqLine.replace(/\s+/g, ' ').trim();
+    if (cleanSeq) sequential.push(cleanSeq);
+  }
+
+  if (hasTm && positioned.length >= 3) {
+    const rows = [];
+    for (const item of positioned) {
+      let row = rows.find((r) => Math.abs(r.y - item.y) <= 3);
+      if (!row) {
+        row = { y: item.y, cells: [] };
+        rows.push(row);
+      }
+      row.cells.push(item);
+    }
+    rows.sort((a, b) => (usesNegativeYScale ? a.y - b.y : b.y - a.y));
+    return rows
+      .map((r) =>
+        r.cells
+          .sort((a, b) => a.x - b.x)
+          .map((c) => c.text)
+          .join(' | ')
+      )
+      .join('\n');
+  }
+
+  return sequential.join('\n');
+}
+
+export function extractPdfPagesFromBuffer(pdfBuffer) {
+  if (!Buffer.isBuffer(pdfBuffer) || pdfBuffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
     throw new Error('Invalid PDF header');
   }
-  const latin1 = pdfBuffer.toString('latin1');
-  const re = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
-  const chunks = [];
-  let match;
-  while ((match = re.exec(latin1)) !== null) {
-    const start = match.index + match[0].indexOf('\n') + 1;
-    const end = match.index + match[0].lastIndexOf('endstream');
-    let slice = pdfBuffer.subarray(start, end);
-    while (slice.length && (slice[slice.length - 1] === 10 || slice[slice.length - 1] === 13)) {
-      slice = slice.subarray(0, slice.length - 1);
-    }
-    try {
-      const inflated = zlib.inflateSync(slice).toString('latin1');
-      const decoded = decodePdfTextStream(inflated);
-      if (decoded) chunks.push(decoded);
-    } catch {
-      // skip non-flate streams
+  const objs = parsePdfObjects(pdfBuffer);
+
+  // 1. Collect Font objId -> parsed ToUnicode CMap
+  const fontCmaps = new Map();
+  for (const [id, obj] of objs) {
+    const tuMatch = /\/ToUnicode\s+(\d+)\s+\d+\s+R/.exec(obj.dict);
+    if (!tuMatch) continue;
+    const cmapObj = objs.get(Number(tuMatch[1]));
+    if (cmapObj?.data) {
+      const parsed = parseToUnicodeCMap(cmapObj.data.toString('latin1'));
+      if (parsed.map.size > 0) fontCmaps.set(id, parsed);
     }
   }
-  return chunks.join('\n');
+
+  // 2. Collect Resource dicts (/Font << /F1 11 0 R ... >>)
+  const parseInlineFontMap = (dictText) => {
+    const fm = /\/Font\s*<<([\s\S]*?)>>/.exec(dictText);
+    if (!fm) return null;
+    const map = new Map();
+    for (const ref of fm[1].matchAll(/\/([A-Za-z0-9_.\-]+)\s+(\d+)\s+\d+\s+R/g)) {
+      const cm = fontCmaps.get(Number(ref[2]));
+      if (cm) map.set(ref[1], cm);
+    }
+    return map.size ? map : null;
+  };
+
+  const resourceFontMaps = new Map();
+  for (const [id, obj] of objs) {
+    const localMap = parseInlineFontMap(obj.dict);
+    if (localMap) resourceFontMaps.set(id, localMap);
+  }
+
+  const fallbackCmap = fontCmaps.size === 1 ? [...fontCmaps.values()][0] : null;
+  const pages = [];
+
+  // 3. Extract each /Type /Page object in document order
+  const pageObjs = [...objs.entries()]
+    .filter(([, obj]) => /\/Type\s*\/Page\b(?!s)/.test(obj.dict))
+    .sort(([a], [b]) => a - b);
+
+  for (const [, pageObj] of pageObjs) {
+    let localFonts = parseInlineFontMap(pageObj.dict);
+    if (!localFonts) {
+      const resRef = /\/Resources\s+(\d+)\s+\d+\s+R/.exec(pageObj.dict);
+      if (resRef) localFonts = resourceFontMaps.get(Number(resRef[1])) || null;
+    }
+
+    const arrMatch = /\/Contents\s*\[([^\]]+)\]/.exec(pageObj.dict);
+    const singleMatch = /\/Contents\s*(\d+)\s+\d+\s+R/.exec(pageObj.dict);
+    const contentIds = arrMatch
+      ? [...arrMatch[1].matchAll(/(\d+)\s+\d+\s+R/g)].map((x) => Number(x[1]))
+      : singleMatch
+        ? [Number(singleMatch[1])]
+        : [];
+
+    const chunks = [];
+    for (const cid of contentIds) {
+      const st = objs.get(cid);
+      if (!st?.data) continue;
+      const decoded = decodePdfTextStream(st.data.toString('latin1'), localFonts, fallbackCmap);
+      if (decoded) chunks.push(decoded);
+    }
+    if (chunks.length) pages.push(chunks.join('\n'));
+  }
+
+  // Fallback scan if /Page references could not be resolved
+  if (pages.length === 0) {
+    for (const [, obj] of objs) {
+      if (!obj.data || /\/Type\s*\/ObjStm\b/.test(obj.dict)) continue;
+      const latin1 = obj.data.toString('latin1');
+      if (!latin1.includes('BT') || !latin1.includes('ET')) continue;
+      const decoded = decodePdfTextStream(latin1, null, fallbackCmap);
+      if (decoded) pages.push(decoded);
+    }
+  }
+
+  return pages;
+}
+
+export function extractAllTextFromPdf(pdfBuffer) {
+  return extractPdfPagesFromBuffer(pdfBuffer).join('\n\n');
 }
 
 /* -------------------------------------------------------------------------- */
@@ -418,8 +846,214 @@ function toPosNum(val) {
 /*  1. OGRA Official Fuel Notifications (ogra.org.pk ONLY)                    */
 /* -------------------------------------------------------------------------- */
 
+const OGRA_MAX_STALE_DAYS = 14;
+const OGRA_MAX_FUTURE_DAYS = 2;
+
+function extractNotificationIdFromUrl(url) {
+  const m = /\/download\/(\d+)/i.exec(String(url || ''));
+  return m ? m[1] : null;
+}
+
+function isValidOgraEffectiveDate(isoDate, referencePktIso = getTodayPKT()) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    return { valid: false, stale: false, reason: 'missing or malformed effective date' };
+  }
+  const diffDays = diffCalendarDaysPkt(isoDate, `${referencePktIso}T12:00:00+05:00`);
+  if (diffDays === null) {
+    return { valid: false, stale: false, reason: 'invalid calendar date' };
+  }
+  if (diffDays < -OGRA_MAX_FUTURE_DAYS) {
+    return { valid: false, stale: false, reason: `effective date ${isoDate} is unexpectedly in the future` };
+  }
+  if (diffDays > OGRA_MAX_STALE_DAYS) {
+    return { valid: true, stale: true, reason: `notification effective date ${isoDate} is ${diffDays} days old` };
+  }
+  return { valid: true, stale: false, reason: null };
+}
+
+/**
+ * Parses and strictly verifies OGRA fuel notification text extracted from a PDF.
+ * Separates Petrol (MS) and High Speed Diesel (HSD) strictly from Hi-Octane, Kerosene, CNG, and LPG.
+ * Never invents missing dates or prices.
+ */
+export function parseOgraFuelNotification(text, meta = {}) {
+  const sourceUrl = meta.sourceUrl || null;
+  const notificationId = meta.notificationId || extractNotificationIdFromUrl(sourceUrl);
+  const referencePktIso = meta.referencePktIso || getTodayPKT();
+  const safeText = typeof text === 'string' ? text : '';
+  const rejected = [];
+  const verified = {};
+
+  if (!safeText.trim()) {
+    return {
+      notificationId,
+      sourceUrl,
+      items: {},
+      rejected: [{ fuel: 'all', reason: 'PDF contained no extractable text' }],
+    };
+  }
+
+  // Split text per fuel section so Petrol numbers never bleed into Diesel and vice versa
+  const extractSection = (headingRe) => {
+    const match = headingRe.exec(safeText);
+    if (!match) return null;
+    const start = match.index;
+    const rest = safeText.slice(start + match[0].length);
+    const nextHeading = /\b(?:PETROL\s*\(MS\)\s*Price|Diesel\s*\(HSD\)\s*Price|High\s+Speed\s+Diesel\s+Price|Hi[\-\s]?Octane|Kerosene|SKO|LPG|CNG)\b/i.exec(rest);
+    return nextHeading ? safeText.slice(start, start + match[0].length + nextHeading.index) : safeText.slice(start);
+  };
+
+  const extractFuelFromSection = ({ key, label, headingRe, totalPatterns, calcPatterns, roundPatterns }) => {
+    const section = extractSection(headingRe);
+    if (!section) {
+      rejected.push({ fuel: key, reason: `${label} section not found in PDF` });
+      return;
+    }
+
+    // Require explicit PDF-internal effective date (never silently trust listing HTML)
+    const dateRaw =
+      (/Effective\s+(?:Dated\s+)?([A-Za-z]+\s+\d{1,2},?\s*\d{4})/i.exec(section) || [])[1] ||
+      (/Price\s+Components\s*\|\s*Unit\s*\|\s*(\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-]\d{2,4})/i.exec(section) || [])[1] ||
+      (/(\d{1,2}-[A-Za-z]{3}-\d{2})\b/.exec(section) || [])[1] ||
+      null;
+    const effectiveDate = dateRaw ? parseDateToISO(dateRaw) : null;
+    const dateCheck = isValidOgraEffectiveDate(effectiveDate, referencePktIso);
+    if (!dateCheck.valid) {
+      rejected.push({ fuel: key, reason: `${label}: ${dateCheck.reason}` });
+      return;
+    }
+
+    // Verify RS/LTR unit explicitly appears on the sheet/total row
+    if (!/\bRS\/LTR\b|\bRs\.?\s*\/\s*L(?:tr|itre)\b/i.test(section)) {
+      rejected.push({ fuel: key, reason: `${label}: missing RS/LTR unit verification` });
+      return;
+    }
+
+    const price = pickNumber(section, totalPatterns);
+    if (price === null || !isSafePrice(key, price, null)) {
+      rejected.push({ fuel: key, reason: `${label}: final notified price missing or outside safety bounds (${price})` });
+      return;
+    }
+
+    // Optional arithmetic cross-check: Total Calculated + Rounding-off Adjustment ≈ Total Price
+    const calcPrice = calcPatterns ? pickNumber(section, calcPatterns) : null;
+    const roundMatch = roundPatterns ? roundPatterns.map((re) => re.exec(section)).find(Boolean) : null;
+    const rounding = roundMatch ? Number(roundMatch[1].replace(/,/g, '')) : null;
+    let formulaVerified = null;
+    if (calcPrice !== null && Number.isFinite(rounding)) {
+      const expected = Math.round((calcPrice + rounding) * 100) / 100;
+      formulaVerified = Math.abs(expected - price) <= 0.05;
+      if (!formulaVerified) {
+        rejected.push({
+          fuel: key,
+          reason: `${label}: formula mismatch (calculated ${calcPrice} + rounding ${rounding} = ${expected} != ${price})`,
+        });
+        return;
+      }
+    }
+
+    verified[key] = createRateRecord({
+      price,
+      unit: 'litre',
+      currency: 'PKR',
+      sourceName: 'OGRA (Official Notification PDF)',
+      sourceUrl,
+      sourceClassification: 'official',
+      rateCategory: key,
+      effectiveDate,
+      notificationId,
+      dataStatus: dateCheck.stale ? 'stale' : 'official',
+      note: dateCheck.stale ? dateCheck.reason : formulaVerified ? 'Formula cross-checked (calculated + rounding = total)' : null,
+      maxFreshDays: OGRA_MAX_STALE_DAYS,
+    });
+  };
+
+  extractFuelFromSection({
+    key: 'petrol',
+    label: 'Petrol (MS)',
+    headingRe: /PETROL\s*\(MS\)\s*Price/i,
+    totalPatterns: [
+      /Total\s+Petrol\s+Price\s*\(excl\.?\s*Secondary[^|]{0,30}\|\s*RS\/LTR\s*\|\s*[^|]{0,40}\|\s*(\d{2,3}\.\d{2})/i,
+      /Total\s+Petrol\s+Price[\s\S]{0,120}?RS\/LTR[\s\S]{0,40}?(\d{2,3}\.\d{2})/i,
+    ],
+    calcPatterns: [
+      /Total\s+Calculated\s+Petrol\s+Price[\s\S]{0,80}?(\d{2,3}\.\d{2})/i,
+    ],
+    roundPatterns: [
+      /Rounding-off\s+Adjustment\s*\|\s*RS\/LTR\s*\|\s*[A-Z]\s*\|\s*(-?\d+\.\d{2})/i,
+    ],
+  });
+
+  extractFuelFromSection({
+    key: 'diesel',
+    label: 'Diesel (HSD)',
+    headingRe: /Diesel\s*\(HSD\)\s*Price|High\s+Speed\s+Diesel\s*Price/i,
+    totalPatterns: [
+      /Total\s+Diesel\s+Price\s*\(excl\.?\s*Secondary[^|]{0,30}\|\s*RS\/LTR\s*\|\s*[^|]{0,40}\|\s*(\d{2,3}\.\d{2})/i,
+      /Total\s+Diesel\s+Price[\s\S]{0,120}?RS\/LTR[\s\S]{0,40}?(\d{2,3}\.\d{2})/i,
+    ],
+    calcPatterns: [
+      /Total(?:\s+Total)?\s+Calculated\s+Diesel\s+Price[\s\S]{0,80}?(\d{2,3}\.\d{2})/i,
+    ],
+    roundPatterns: [
+      /Rounding-off\s+Adjustment\s*\|\s*RS\/LTR\s*\|\s*[A-Z]\s*\|\s*(-?\d+\.\d{2})/i,
+    ],
+  });
+
+  // LPG official OGRA notification check (kept strictly distinct from Petrol/Diesel)
+  if (/\bLPG\b/i.test(safeText) && !/PETROL\s*\(MS\)/i.test(safeText)) {
+    const lpgDateRaw =
+      (/Effective\s+(?:Dated\s+)?([A-Za-z]+\s+\d{1,2},?\s*\d{4})/i.exec(safeText) || [])[1] ||
+      (/(\d{1,2}-[A-Za-z]{3}-\d{2,4})\b/.exec(safeText) || [])[1] ||
+      null;
+    const lpgDate = lpgDateRaw ? parseDateToISO(lpgDateRaw) : null;
+    const lpgDateCheck = isValidOgraEffectiveDate(lpgDate, referencePktIso);
+    if (lpgDateCheck.valid) {
+      const lpgKg = pickNumber(safeText, [
+        /Consumer\s+Price[^\d]{0,60}Rs\.?\s*(\d{2,3}\.\d{2})\s*\/\s*kg/i,
+        /Maximum\s+Consumer\s+Price[^\d]{0,80}(\d{2,3}\.\d{2})/i,
+      ]);
+      if (lpgKg && isSafePrice('lpg-per-kg', lpgKg, null)) {
+        verified['lpg-per-kg'] = createRateRecord({
+          price: lpgKg,
+          unit: 'kg',
+          currency: 'PKR',
+          sourceName: 'OGRA (Official LPG Notification PDF)',
+          sourceUrl,
+          sourceClassification: 'official',
+          rateCategory: 'lpg-per-kg',
+          effectiveDate: lpgDate,
+          notificationId,
+          dataStatus: lpgDateCheck.stale ? 'stale' : 'official',
+        });
+        verified['lpg-cylinder'] = createRateRecord({
+          price: Math.round(lpgKg * 11.8 * 100) / 100,
+          unit: '11.8 kg',
+          currency: 'PKR',
+          sourceName: 'Derived from OGRA LPG Notification (× 11.8 kg)',
+          sourceUrl,
+          sourceClassification: 'derived',
+          rateCategory: 'lpg-cylinder',
+          effectiveDate: lpgDate,
+          notificationId,
+          calculationBasis: 'OGRA LPG per kg × 11.8 kg domestic cylinder',
+          dataStatus: lpgDateCheck.stale ? 'stale' : 'derived',
+        });
+      }
+    }
+  }
+
+  return { notificationId, sourceUrl, items: verified, rejected };
+}
+
+export function extractOgraFuelFromPdfBuffer(pdfBuffer, meta = {}) {
+  const text = extractAllTextFromPdf(pdfBuffer);
+  return parseOgraFuelNotification(text, meta);
+}
+
 async function fetchOgraFuelAndLpg() {
   const results = {};
+  const rejectedLog = [];
   const listingUrl = 'https://www.ogra.org.pk/price-publications';
   const html = (
     await fetchBuffer(listingUrl, {
@@ -437,115 +1071,89 @@ async function fetchOgraFuelAndLpg() {
   }
 
   for (const pdfUrl of pdfLinks.slice(0, 6)) {
+    const notificationId = extractNotificationIdFromUrl(pdfUrl);
     try {
       const pdfBuf = await fetchBuffer(pdfUrl, {
         maxBytes: MAX_PDF_BYTES,
         accept: 'application/pdf',
         referer: listingUrl,
       });
-      const text = extractAllTextFromPdf(pdfBuf);
-      const effectiveDate =
-        parseDateToISO((/Effective\s+(?:Dated\s+)?([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(text) || [])[1]) ||
-        parseDateToISO((/Effective\s+Dated\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i.exec(html) || [])[1]);
-
-      if (!results.petrol) {
-        const petrol = pickNumber(text, [
-          /Total\s+Petrol\s+Price[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-          /MS\s*\(Petrol\)[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-        ]);
-        if (petrol) results.petrol = { price: petrol, date: effectiveDate, sourceUrl: pdfUrl };
-      }
-      if (!results.diesel) {
-        const diesel = pickNumber(text, [
-          /Total\s+Diesel\s+Price[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-          /High\s+Speed\s+Diesel[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-        ]);
-        if (diesel) results.diesel = { price: diesel, date: effectiveDate, sourceUrl: pdfUrl };
-      }
-      if (!results['hi-octane']) {
-        const hobc = pickNumber(text, [
-          /Hi[\-\s]?Octane[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-          /HOBC[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-        ]);
-        if (hobc) results['hi-octane'] = { price: hobc, date: effectiveDate, sourceUrl: pdfUrl };
-      }
-      if (!results['mitti-ka-tel']) {
-        const kero = pickNumber(text, [
-          /Kerosene(?:\s+Oil)?[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-          /\bSKO\b[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-        ]);
-        if (kero) results['mitti-ka-tel'] = { price: kero, date: effectiveDate, sourceUrl: pdfUrl };
-      }
-      if (!results['lpg-per-kg']) {
-        const lpgKg = pickNumber(text, [
-          /Consumer\s+Price[^\d]{0,60}Rs\.?\s*(\d{2,3}\.\d{2})\s*\/\s*kg/i,
-          /Maximum\s+Consumer\s+Price[^\d]{0,80}(\d{2,3}\.\d{2})/i,
-        ]);
-        if (lpgKg) {
-          results['lpg-per-kg'] = { price: lpgKg, date: effectiveDate, sourceUrl: pdfUrl };
-          results['lpg-cylinder'] = {
-            price: Math.round(lpgKg * 11.8 * 100) / 100,
-            date: effectiveDate,
+      const parsed = extractOgraFuelFromPdfBuffer(pdfBuf, { sourceUrl: pdfUrl, notificationId });
+      for (const [slug, rec] of Object.entries(parsed.items)) {
+        // Prefer the newest verified non-stale official record; never overwrite with older date
+        if (!results[slug] || (rec.effectiveDate && (!results[slug].date || rec.effectiveDate > results[slug].date))) {
+          // Reject stale records from replacing missing current rates
+          if (rec.isStale) {
+            rejectedLog.push({
+              notificationId,
+              fuel: slug,
+              reason: `stale notification (${rec.effectiveDate})`,
+            });
+            continue;
+          }
+          results[slug] = {
+            price: rec.price,
+            date: rec.effectiveDate,
             sourceUrl: pdfUrl,
+            notificationId,
+            sourceClassification: rec.sourceClassification,
+            dataStatus: rec.dataStatus,
+            isOfficial: rec.isOfficial,
+            isDerived: rec.isDerived,
+            note: rec.note || null,
           };
         }
       }
-      if (!results['lpg-cylinder']) {
-        const lpgCyl = pickNumber(text, [
-          /11\.8\s*kg[^\d]{0,60}([\d,]+\.\d{2})/i,
-          /Domestic\s+Cylinder[^\d]{0,60}([\d,]+\.\d{2})/i,
-        ]);
-        if (lpgCyl) {
-          results['lpg-cylinder'] = { price: lpgCyl, date: effectiveDate, sourceUrl: pdfUrl };
-          if (!results['lpg-per-kg']) {
-            results['lpg-per-kg'] = {
-              price: Math.round((lpgCyl / 11.8) * 100) / 100,
-              date: effectiveDate,
-              sourceUrl: pdfUrl,
-            };
-          }
-        }
+      if (parsed.rejected.length > 0 && (!results.petrol || !results.diesel)) {
+        rejectedLog.push({ notificationId, details: parsed.rejected });
       }
+      if (results.petrol && results.diesel) break;
     } catch (err) {
+      rejectedLog.push({ notificationId, error: err.message });
       console.warn(`[ogra] skipped ${pdfUrl}: ${err.message}`);
     }
   }
 
-  return { sourceUrl: listingUrl, pdfCount: pdfLinks.length, items: results };
+  return {
+    sourceUrl: listingUrl,
+    pdfCount: pdfLinks.length,
+    items: results,
+    rejectedLog,
+  };
 }
 
 /* -------------------------------------------------------------------------- */
 /*  2. PBS Weekly Sensitive Price Indicator (SPI) Excel Annex                 */
 /* -------------------------------------------------------------------------- */
 
-const PBS_ITEM_RULES = [
-  // Rashan
-  { slug: 'atta', match: (d) => /^wheat flour bag$/i.test(d), factor: 0.5 }, // 20 kg bag -> 10 kg
-  { slug: 'basmati-chawal', match: (d) => /rice basmati broken/i.test(d), factor: 1 },
-  { slug: 'aam-chawal', match: (d) => /rice irri-?6\/9/i.test(d), factor: 1 },
-  { slug: 'bara-gosht', match: (d) => /^beef with bone/i.test(d), factor: 1 },
-  { slug: 'chhota-gosht', match: (d) => /^mutton\b/i.test(d), factor: 1 },
-  { slug: 'chicken', match: (d) => /chicken farm broiler/i.test(d), factor: 1 },
-  { slug: 'doodh', match: (d) => /^milk fresh/i.test(d), factor: 1 },
-  { slug: 'dahi', match: (d) => /^curd\s*\(dahi\)/i.test(d), factor: 1 },
-  { slug: 'anda', match: (d) => /^eggs hen/i.test(d), factor: 1 },
-  { slug: 'cooking-oil', match: (d) => /cooking oil dalda.*5\s*litre/i.test(d), factor: 0.2 }, // 5 L tin -> 1 L
-  { slug: 'ghee', match: (d) => /vegetable ghee dalda.*1\s*kg pouch/i.test(d), factor: 1 },
-  { slug: 'daal-masoor', match: (d) => /^pulse masoor/i.test(d), factor: 1 },
-  { slug: 'daal-moong', match: (d) => /^pulse moong/i.test(d), factor: 1 },
-  { slug: 'daal-mash', match: (d) => /^pulse mash/i.test(d), factor: 1 },
-  { slug: 'daal-chana', match: (d) => /^pulse gram/i.test(d), factor: 1 },
-  { slug: 'cheeni', match: (d) => /^sugar refined/i.test(d), factor: 1 },
-  { slug: 'gur', match: (d) => /^gur\b/i.test(d), factor: 1 },
-  { slug: 'namak', match: (d) => /salt powdered.*800\s*gm/i.test(d), factor: 1 / 0.8 }, // 800 gm -> 1 kg
-  { slug: 'chai-patti', match: (d) => /tea lipton.*190\s*gm/i.test(d), factor: 1 / 0.19 }, // 190 gm -> 1 kg
+export const PBS_ITEM_RULES = [
+  // Rashan (verified against PBS Weekly SPI Annex item units)
+  { slug: 'atta', match: (d) => /^wheat flour bag$/i.test(d), factor: 0.5, sourcePack: '20 kg bag', targetUnit: '10 kg' },
+  { slug: 'basmati-chawal', match: (d) => /rice basmati broken/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'aam-chawal', match: (d) => /rice irri-?6\/9/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'bara-gosht', match: (d) => /^beef with bone/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'chhota-gosht', match: (d) => /^mutton\b/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'chicken', match: (d) => /chicken farm broiler/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'doodh', match: (d) => /^milk fresh/i.test(d), factor: 1, sourcePack: '1 litre', targetUnit: 'litre' },
+  { slug: 'dahi', match: (d) => /^curd\s*\(dahi\)/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'anda', match: (d) => /^eggs hen/i.test(d), factor: 1, sourcePack: '1 dozen', targetUnit: 'dozen' },
+  { slug: 'cooking-oil', match: (d) => /cooking oil dalda.*5\s*litre/i.test(d), factor: 0.2, sourcePack: '5 litre tin', targetUnit: 'litre' },
+  { slug: 'ghee', match: (d) => /vegetable ghee dalda.*1\s*kg pouch/i.test(d), factor: 1, sourcePack: '1 kg pouch', targetUnit: 'kg' },
+  { slug: 'daal-masoor', match: (d) => /^pulse masoor/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'daal-moong', match: (d) => /^pulse moong/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'daal-mash', match: (d) => /^pulse mash/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'daal-chana', match: (d) => /^pulse gram/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'cheeni', match: (d) => /^sugar refined/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'gur', match: (d) => /^gur\b/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'namak', match: (d) => /salt powdered.*800\s*gm/i.test(d), factor: 1 / 0.8, sourcePack: '800 gm packet', targetUnit: 'kg' },
+  { slug: 'chai-patti', match: (d) => /tea lipton.*190\s*gm/i.test(d), factor: 1 / 0.19, sourcePack: '190 gm packet', targetUnit: 'kg' },
   // Core Sabzi (official consumer retail prices across all 8 cities)
-  { slug: 'aloo', match: (d) => /^potatoes$/i.test(d), factor: 1 },
-  { slug: 'pyaz', match: (d) => /^onions$/i.test(d), factor: 1 },
-  { slug: 'tamatar', match: (d) => /^tomatoes$/i.test(d), factor: 1 },
-  { slug: 'lehsan', match: (d) => /^garlic\s*\(lehsun\)$/i.test(d), factor: 1 },
-  // Phal (official per-dozen rate — card unit updated to dozen, zero conversion guessing)
-  { slug: 'kela', match: (d) => /^bananas\s*\(kela\)/i.test(d), factor: 1 },
+  { slug: 'aloo', match: (d) => /^potatoes$/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'pyaz', match: (d) => /^onions$/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'tamatar', match: (d) => /^tomatoes$/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  { slug: 'lehsan', match: (d) => /^garlic\s*\(lehsun\)$/i.test(d), factor: 1, sourcePack: '1 kg', targetUnit: 'kg' },
+  // Phal (official per-dozen rate — card unit is dozen, zero conversion guessing)
+  { slug: 'kela', match: (d) => /^bananas\s*\(kela\)/i.test(d), factor: 1, sourcePack: '1 dozen', targetUnit: 'dozen' },
 ];
 
 const PBS_CITY_HEADER_MAP = {
@@ -581,7 +1189,7 @@ async function fetchPbsSpiXlsx() {
   const reportDate =
     (dateFromFile && parseDateToISO(dateFromFile[1])) ||
     parseDateToISO(spiPageUrl) ||
-    getTodayPKT();
+    null;
 
   const buf = await fetchBuffer(xlsxUrl, {
     maxBytes: MAX_XLSX_BYTES,
@@ -657,18 +1265,35 @@ async function fetchPbsSpiXlsx() {
             price: Math.round(natVal * 100) / 100,
             date: reportDate,
             sourceUrl: xlsxUrl,
+            sourceClassification: 'official',
+            dataStatus: 'official',
+            isOfficial: true,
+            unit: 'MMBTU',
+            note: 'PBS SPI Q1 gas charges per MMBTU',
           };
         } else if (/^petrol super/i.test(desc)) {
-          utilities._petrolFallback = {
+          // Recorded strictly for reference — NEVER substituted for official OGRA notification
+          utilities._petrolPbsSurvey = {
             price: Math.round(natVal * 100) / 100,
             date: reportDate,
             sourceUrl: xlsxUrl,
+            sourceName: 'PBS Weekly SPI Retail Survey',
+            sourceClassification: 'official',
+            dataStatus: 'official',
+            isOfficial: true,
+            note: 'PBS weekly retail survey average (not OGRA notified rate)',
           };
         } else if (/^hi-?speed diesel/i.test(desc)) {
-          utilities._dieselFallback = {
+          // Recorded strictly for reference — NEVER substituted for official OGRA notification
+          utilities._dieselPbsSurvey = {
             price: Math.round(natVal * 100) / 100,
             date: reportDate,
             sourceUrl: xlsxUrl,
+            sourceName: 'PBS Weekly SPI Retail Survey',
+            sourceClassification: 'official',
+            dataStatus: 'official',
+            isOfficial: true,
+            note: 'PBS weekly retail survey average (not OGRA notified rate)',
           };
         } else if (/^lpg\s+11\.67\s*kg\s*cylinder/i.test(desc)) {
           const perKg = Math.round((natVal / 11.67) * 100) / 100;
@@ -676,11 +1301,24 @@ async function fetchPbsSpiXlsx() {
             price: perKg,
             date: reportDate,
             sourceUrl: xlsxUrl,
+            sourceClassification: 'derived',
+            dataStatus: 'derived',
+            isOfficial: false,
+            isDerived: true,
+            surveyPackSize: '11.67 kg cylinder',
+            note: 'Derived from PBS 11.67 kg survey cylinder (÷11.67); not OGRA notified LPG price',
           };
           utilities['lpg-cylinder'] = {
-            price: Math.round(perKg * 11.8 * 100) / 100, // Exact 11.8 kg domestic cylinder equivalent
+            price: Math.round(perKg * 11.8 * 100) / 100, // Explicit 11.8 kg domestic equivalent
             date: reportDate,
             sourceUrl: xlsxUrl,
+            sourceClassification: 'derived',
+            dataStatus: 'derived',
+            isOfficial: false,
+            isDerived: true,
+            surveyPackSize: '11.67 kg cylinder',
+            packSize: '11.8 kg',
+            note: 'Derived from PBS 11.67 kg survey cylinder converted to 11.8 kg equivalent; not OGRA notified LPG price',
           };
         }
       }
@@ -774,7 +1412,7 @@ function parseAmisHomeTable(html, sourceUrl) {
   for (const c of PUNJAB_CITIES) byCity[c] = {};
 
   const dateMatch = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/.exec(html);
-  const pageDate = (dateMatch && parseDateToISO(dateMatch[1])) || getTodayPKT();
+  const pageDate = (dateMatch && parseDateToISO(dateMatch[1])) || null;
   // AMIS homepage displays M/D/YYYY (e.g. 12/29/2026); handle US date format safely
   let normalizedDate = pageDate;
   if (dateMatch) {
@@ -804,11 +1442,19 @@ function parseAmisHomeTable(html, sourceUrl) {
     if (!rule) continue;
 
     for (const { idx, city } of cityCols) {
-      const per100 = toPosNum(cells[idx]);
-      if (per100 !== null && per100 >= 200) {
-        const perKg = Math.round((per100 / 100) * 100) / 100;
+      const factor = rule.factor ?? 0.01;
+      const minRaw = rule.minRaw ?? 200;
+      const rawVal = toPosNum(cells[idx]);
+      if (rawVal !== null && rawVal >= minRaw) {
+        const converted = Math.round(rawVal * factor * 100) / 100;
         if (!byCity[city][rule.slug]) {
-          byCity[city][rule.slug] = { price: perKg, date: normalizedDate, sourceUrl };
+          byCity[city][rule.slug] = {
+            price: converted,
+            date: normalizedDate,
+            sourceUrl,
+            priceType: 'wholesale_mandi',
+            sourceClassification: 'official',
+          };
         }
       }
     }
@@ -819,7 +1465,7 @@ function parseAmisHomeTable(html, sourceUrl) {
 
 function parseAmisCommodityPage(html, sourceUrl, factor = 0.01, minRaw = 200) {
   const datedMatch = /Dated:\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/i.exec(html);
-  const pageDate = (datedMatch && parseDateToISO(datedMatch[1])) || getTodayPKT();
+  const pageDate = (datedMatch && parseDateToISO(datedMatch[1])) || null;
   const cityPrices = {};
 
   for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
@@ -871,7 +1517,7 @@ function isoToAmisUsDate(iso) {
 
 function parseAmisCityPage(html, sourceUrl) {
   const datedMatch = /Dated:\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/i.exec(html);
-  const pageDate = (datedMatch && parseDateToISO(datedMatch[1])) || getTodayPKT();
+  const pageDate = (datedMatch && parseDateToISO(datedMatch[1])) || null;
   const bestBySlug = {};
 
   for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
@@ -1144,7 +1790,7 @@ async function fetchDiscoBijliTariff() {
         // Last numeric column is "GOP applicable Variable Charges Rs/kWh"
         const gopRate = numericCells[numericCells.length - 1];
         const dateMatch = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})/i.exec(html);
-        const date = (dateMatch && parseDateToISO(dateMatch[1])) || getTodayPKT();
+        const date = (dateMatch && parseDateToISO(dateMatch[1])) || null;
         return {
           sourceUrl: url,
           slab: '201-300 Units (Un-Protected, GOP Uniform Tariff)',
@@ -1178,7 +1824,7 @@ async function fetchPsoFuelPrices() {
 
   // Extract official effective date (e.g. "Effective from: Dec 08, 2026")
   const effMatch = /Effective\s+from\s*:\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Za-z]+,?\s+\d{4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4})/i.exec(text);
-  const effectiveDate = (effMatch && parseDateToISO(effMatch[1])) || getTodayPKT();
+  const effectiveDate = (effMatch && parseDateToISO(effMatch[1])) || null;
 
   // Extract Octane+ Euro 5 (Hi-Octane) from PSO price_uc5 switcher or first fptitle fallback
   let hiOctanePrice = null;
@@ -1342,13 +1988,14 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
       );
       if (!urlMatch) continue;
       const date = parseCkRowDate(text);
+      if (!date) continue; // Never fabricate or substitute a date for an undated portal row
       if (/\bVegetable\b/i.test(text)) {
-        if (!liveVeg || (date && (!liveVeg.date || date > liveVeg.date))) {
-          liveVeg = { date: date || CK_VERIFIED_SNAPSHOT.date, url: urlMatch[0] };
+        if (!liveVeg || !liveVeg.date || date > liveVeg.date) {
+          liveVeg = { date, url: urlMatch[0] };
         }
       } else if (/\bFruit\b/i.test(text)) {
-        if (!liveFruit || (date && (!liveFruit.date || date > liveFruit.date))) {
-          liveFruit = { date: date || CK_VERIFIED_SNAPSHOT.date, url: urlMatch[0] };
+        if (!liveFruit || !liveFruit.date || date > liveFruit.date) {
+          liveFruit = { date, url: urlMatch[0] };
         }
       }
     }
@@ -1377,9 +2024,9 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
   const ocrReport = { veg: null, fruit: null };
   const isJpg = (url) => /\.jpe?g(?:\?|$)/i.test(url || '');
 
-  // Run OCR automatically when a newer official JPG sheet is published (or --force-ck-ocr)
-  const shouldOcrVeg = Boolean(liveVeg && isJpg(liveVeg.url) && (forceOcr || liveVeg.date > prevVegDate));
-  const shouldOcrFruit = Boolean(liveFruit && isJpg(liveFruit.url) && (forceOcr || liveFruit.date > prevFruitDate));
+  // Run OCR automatically when a newer dated official JPG sheet is published (or --force-ck-ocr)
+  const shouldOcrVeg = Boolean(liveVeg?.date && isJpg(liveVeg.url) && (forceOcr || liveVeg.date > prevVegDate));
+  const shouldOcrFruit = Boolean(liveFruit?.date && isJpg(liveFruit.url) && (forceOcr || liveFruit.date > prevFruitDate));
 
   if (shouldOcrVeg) {
     try {
@@ -1388,17 +2035,32 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
         accept: 'image/jpeg,image/*,*/*;q=0.8',
         referer: CK_PRICE_LIST_URL,
       });
-      const res = await ocrKarachiSheet(vegBuf, 'veg', prevSabziRates);
+      const res = await ocrKarachiSheet(vegBuf, 'veg', prevSabziRates, {
+        sourceUrl: liveVeg.url,
+        publicationDate: liveVeg.date,
+      });
       for (const [slug, item] of Object.entries(res.accepted)) {
-        bySlug[slug] = { price: item.price, date: liveVeg.date, sourceUrl: liveVeg.url };
+        bySlug[slug] = {
+          price: item.price,
+          date: liveVeg.date,
+          sourceUrl: liveVeg.url,
+          priceType: 'bachat_bazaar_retail',
+          wholesalePrice: item.wholesalePrice ?? null,
+          ocrConfidence: item.confidence,
+          sourceClassification: 'official',
+          dataStatus: 'official',
+          isOfficial: true,
+        };
       }
       ocrReport.veg = {
         date: liveVeg.date,
+        sourceUrl: liveVeg.url,
         accepted: Object.keys(res.accepted).length,
         rejected: res.rejected,
+        avgConfidence: res.stats?.avgConfidence ?? null,
       };
     } catch (err) {
-      ocrReport.veg = { error: err.message };
+      ocrReport.veg = { date: liveVeg.date, sourceUrl: liveVeg.url, error: err.message };
     }
   }
 
@@ -1409,21 +2071,42 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
         accept: 'image/jpeg,image/*,*/*;q=0.8',
         referer: CK_PRICE_LIST_URL,
       });
-      const res = await ocrKarachiSheet(fruitBuf, 'fruit', prevPhalRates);
+      const res = await ocrKarachiSheet(fruitBuf, 'fruit', prevPhalRates, {
+        sourceUrl: liveFruit.url,
+        publicationDate: liveFruit.date,
+      });
       for (const [slug, item] of Object.entries(res.accepted)) {
-        bySlug[slug] = { price: item.price, date: liveFruit.date, sourceUrl: liveFruit.url };
+        bySlug[slug] = {
+          price: item.price,
+          date: liveFruit.date,
+          sourceUrl: liveFruit.url,
+          priceType: 'bachat_bazaar_retail',
+          wholesalePrice: item.wholesalePrice ?? null,
+          ocrConfidence: item.confidence,
+          sourceClassification: 'official',
+          dataStatus: 'official',
+          isOfficial: true,
+        };
       }
       ocrReport.fruit = {
         date: liveFruit.date,
+        sourceUrl: liveFruit.url,
         accepted: Object.keys(res.accepted).length,
         rejected: res.rejected,
+        avgConfidence: res.stats?.avgConfidence ?? null,
       };
     } catch (err) {
-      ocrReport.fruit = { error: err.message };
+      ocrReport.fruit = { date: liveFruit.date, sourceUrl: liveFruit.url, error: err.message };
     }
   }
 
-  // Fallback verified snapshot ONLY for initial bootstrap or when an item has no saved rate yet
+  // Track slugs explicitly rejected by OCR so callers never substitute PBS/snapshot rates labeled as CK
+  const rejectedSlugs = new Set([
+    ...((ocrReport.veg?.rejected || []).map((r) => r.slug)),
+    ...((ocrReport.fruit?.rejected || []).map((r) => r.slug)),
+  ]);
+
+  // Fallback verified snapshot ONLY for initial bootstrap (no saved rate AND not rejected by OCR)
   if (!shouldOcrVeg) {
     for (const [slug, price] of Object.entries(CK_VERIFIED_SNAPSHOT.sabzi)) {
       if (!(typeof prevSabziRates[slug] === 'number' && prevSabziRates[slug] > 0)) {
@@ -1431,6 +2114,11 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
           price,
           date: CK_VERIFIED_SNAPSHOT.date,
           sourceUrl: CK_VERIFIED_SNAPSHOT.vegUrl,
+          priceType: 'bachat_bazaar_retail',
+          sourceClassification: 'official',
+          dataStatus: 'stale',
+          isOfficial: true,
+          note: 'Bootstrap from archived 2026-12-28 Commissioner Karachi sheet',
         };
       }
     }
@@ -1442,6 +2130,11 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
           price,
           date: CK_VERIFIED_SNAPSHOT.date,
           sourceUrl: CK_VERIFIED_SNAPSHOT.fruitUrl,
+          priceType: 'bachat_bazaar_retail',
+          sourceClassification: 'official',
+          dataStatus: 'stale',
+          isOfficial: true,
+          note: 'Bootstrap from archived 2026-12-28 Commissioner Karachi sheet',
         };
       }
     }
@@ -1449,10 +2142,11 @@ async function fetchCommissionerKarachiLists(prevKarachiSabzi = {}, prevKarachiP
 
   return {
     portalUrl: CK_PRICE_LIST_URL,
-    date: CK_VERIFIED_SNAPSHOT.date,
+    date: liveVeg?.date || liveFruit?.date || CK_VERIFIED_SNAPSHOT.date,
     liveVeg,
     liveFruit,
     ocrReport,
+    rejectedSlugs: [...rejectedSlugs],
     liveFetchError,
     bySlug,
   };
@@ -1623,6 +2317,7 @@ async function main() {
   const data = JSON.parse(raw);
 
   const report = {};
+  const updateWarnings = [];
 
   const [ograRes, psoRes, pbsRes, amisRes, ckRes, fescoRes, zaratRes] = await Promise.allSettled([
     fetchOgraFuelAndLpg(),
@@ -1708,25 +2403,27 @@ async function main() {
       : `OK (date ${zaratData.date}, ${Object.keys(zaratData.bySlug).length} items)`
     : `FAILED (${zaratRes.reason?.message || 'unknown error'})`;
 
-  // Merge Gas & Bijli (OGRA primary for petrol/diesel; PSO for hi-octane & mitti-ka-tel + petrol/diesel backup; PBS for LPG/CNG/Sui Gas + petrol/diesel backup; FESCO for Bijli)
+  // Merge Gas & Bijli strictly without silent substitution:
+  // - Petrol & Diesel: official OGRA notification PDF ONLY (never silently substituted with PBS survey or PSO)
+  // - Hi-Octane & Mitti Ka Tel: official PSO published price (strictly separate from Petrol/Diesel)
+  // - CNG: official PBS per-kg survey price
+  // - LPG per kg & 11.8 kg cylinder: OGRA if present, otherwise PBS 11.67 kg survey-derived (explicitly flagged derived)
+  // - Sui Gas: PBS Q1 MMBTU
+  // - Bijli: FESCO/DISCO GOP uniform residential tariff
   const fuelUpdates = {};
   if (pbsData?.utilities) {
     if (pbsData.utilities['lpg-per-kg']) fuelUpdates['lpg-per-kg'] = pbsData.utilities['lpg-per-kg'];
     if (pbsData.utilities['lpg-cylinder']) fuelUpdates['lpg-cylinder'] = pbsData.utilities['lpg-cylinder'];
-    if (pbsData.utilities.cng) fuelUpdates.cng = pbsData.utilities.cng;
+    if (pbsData.utilities.cng) fuelUpdates.cng = { ...pbsData.utilities.cng, sourceClassification: 'official', dataStatus: 'official', isOfficial: true };
     if (pbsData.utilities['sui-gas-unit']) fuelUpdates['sui-gas-unit'] = pbsData.utilities['sui-gas-unit'];
-    if (pbsData.utilities._petrolFallback) fuelUpdates.petrol = pbsData.utilities._petrolFallback;
-    if (pbsData.utilities._dieselFallback) fuelUpdates.diesel = pbsData.utilities._dieselFallback;
   }
   if (psoData?.items) {
-    if (psoData.items['hi-octane']) fuelUpdates['hi-octane'] = psoData.items['hi-octane'];
-    if (psoData.items['mitti-ka-tel']) fuelUpdates['mitti-ka-tel'] = psoData.items['mitti-ka-tel'];
-    if (psoData.items._petrolFallback) fuelUpdates.petrol = psoData.items._petrolFallback;
-    if (psoData.items._dieselFallback) fuelUpdates.diesel = psoData.items._dieselFallback;
+    if (psoData.items['hi-octane']) fuelUpdates['hi-octane'] = { ...psoData.items['hi-octane'], sourceClassification: 'official', dataStatus: 'official', isOfficial: true };
+    if (psoData.items['mitti-ka-tel']) fuelUpdates['mitti-ka-tel'] = { ...psoData.items['mitti-ka-tel'], sourceClassification: 'official', dataStatus: 'official', isOfficial: true };
   }
   if (ograData?.items) {
     for (const [k, v] of Object.entries(ograData.items)) {
-      fuelUpdates[k] = v; // OGRA always takes priority over PSO/PBS fallback
+      fuelUpdates[k] = v; // OGRA always authoritative for notified Petrol/Diesel/LPG
     }
   }
   if (fescoData) {
@@ -1734,11 +2431,20 @@ async function main() {
       price: fescoData.price,
       date: fescoData.date,
       sourceUrl: fescoData.sourceUrl,
+      sourceClassification: 'official',
+      dataStatus: 'official',
+      isOfficial: true,
     };
   }
 
   for (const [slug, prevEntry] of Object.entries(data.gasBijli || {})) {
     const incoming = fuelUpdates[slug];
+    const targetCadence =
+      slug.startsWith('lpg') || slug === 'bijli-unit' || slug === 'sui-gas-unit'
+        ? 'monthly'
+        : slug === 'cng'
+          ? 'weekly'
+          : 'daily';
     if (incoming) {
       data.gasBijli[slug] = updateItemRecord(
         prevEntry,
@@ -1746,8 +2452,53 @@ async function main() {
         incoming.date,
         incoming.sourceUrl,
         getCategoryRuleKey(slug),
-        slug.startsWith('lpg') || slug === 'bijli-unit' || slug === 'sui-gas-unit' ? 'monthly' : 'daily'
+        targetCadence,
+        false,
+        {
+          sourceClassification: incoming.sourceClassification,
+          dataStatus: incoming.dataStatus,
+          isOfficial: incoming.isOfficial,
+          isDerived: incoming.isDerived,
+          notificationId: incoming.notificationId,
+          surveyPackSize: incoming.surveyPackSize,
+          packSize: incoming.packSize,
+          note: incoming.note,
+        },
+        (msg) => updateWarnings.push(`gasBijli.${slug}: ${msg}`)
       );
+      if (slug === 'sui-gas-unit') {
+        data.gasBijli[slug].unit = 'MMBTU';
+      }
+    } else if (slug === 'petrol' || slug === 'diesel') {
+      // Preserve last verified rate marked stale (or unavailable if none) — never substitute silently
+      const unavailRec = createUnavailableRateRecord({
+        unit: prevEntry?.unit || 'litre',
+        currency: 'PKR',
+        rateCategory: slug,
+        sourceName: 'OGRA',
+        reason: `OGRA notification extraction unavailable for ${slug}`,
+      });
+      validateRateRecord(unavailRec);
+      data.gasBijli[slug] =
+        typeof prevEntry?.rate === 'number' && prevEntry.rate > 0
+          ? { ...prevEntry, dataStatus: 'stale', isStale: true, unavailableReason: unavailRec.unavailableReason }
+          : { ...prevEntry, rate: null, dataStatus: 'unavailable', isOfficial: false, isStale: false, unavailableReason: unavailRec.unavailableReason };
+    }
+  }
+
+  // Safely migrate legacy pre-Batch-2 metadata even when PBS_SPI is temporarily unavailable
+  if (data.gasBijli?.['sui-gas-unit']) {
+    const { entry, migrated } = migrateLegacySuiGasUnit(data.gasBijli['sui-gas-unit']);
+    if (migrated) {
+      data.gasBijli['sui-gas-unit'] = entry;
+      updateWarnings.push('gasBijli.sui-gas-unit: migrated legacy unit "unit" -> "MMBTU" from existing pbs.gov.pk evidence');
+    }
+  }
+  if (data.gasBijli?.cng) {
+    const { entry, updated } = normalizeLegacyCngCadence(data.gasBijli.cng);
+    if (updated) {
+      data.gasBijli.cng = entry;
+      updateWarnings.push('gasBijli.cng: normalized cadence "daily" -> "weekly" to match weekly PBS SPI source');
     }
   }
 
@@ -1774,6 +2525,7 @@ async function main() {
           zaratHit && (!pbsHit || (zaratHit.date && pbsHit.date && zaratHit.date >= pbsHit.date))
             ? zaratHit
             : pbsHit;
+        const ckRejected = city === 'Karachi' && (section === 'sabzi' || section === 'phal') && ckData?.rejectedSlugs?.includes(slug);
         const hit = ckHit || fresherZaratOrPbs || amisCity[slug];
         const nextUnit = DOZEN_UNIT_SLUGS.has(slug) ? 'dozen' : prevEntry?.unit ?? 'kg';
         const unitChanged = prevEntry?.unit && prevEntry.unit !== nextUnit;
@@ -1789,17 +2541,63 @@ async function main() {
             }
           : { ...prevEntry, unit: nextUnit };
 
-        if (hit) {
+        if (hit && !(city === 'Karachi' && ckRejected && !fresherZaratOrPbs)) {
+          const hitMeta =
+            hit === ckHit
+              ? {
+                  sourceName: 'Commissioner Karachi Division (Bachat Bazaar OCR)',
+                  priceType: ckHit.priceType,
+                  wholesalePrice: ckHit.wholesalePrice,
+                  ocrConfidence: ckHit.ocrConfidence,
+                  sourceClassification: ckHit.sourceClassification,
+                  dataStatus: ckHit.dataStatus,
+                  isOfficial: ckHit.isOfficial,
+                  note: ckHit.note,
+                }
+              : hit === pbsHit
+                ? {
+                    sourceName: 'PBS Weekly SPI Retail Survey',
+                    sourceClassification: 'official',
+                    dataStatus: 'official',
+                    isOfficial: true,
+                    priceType: 'retail_survey',
+                  }
+                : hit === amisCity[slug]
+                  ? {
+                      sourceName: 'AMIS Punjab (Wholesale Mandi)',
+                      sourceClassification: 'official',
+                      dataStatus: 'official',
+                      isOfficial: true,
+                      priceType: 'wholesale_mandi',
+                    }
+                  : {
+                      sourceName: 'KP Zarat (District Market Rates)',
+                      sourceClassification: 'official',
+                      dataStatus: 'official',
+                      isOfficial: true,
+                    };
           bucket[slug] = updateItemRecord(
             baseEntry,
             hit.price,
             hit.date,
             hit.sourceUrl,
             getCategoryRuleKey(slug),
-            ckHit || hit === zaratHit ? 'daily' : pbsHit ? 'weekly' : 'daily'
+            ckHit || hit === zaratHit ? 'daily' : pbsHit ? 'weekly' : 'daily',
+            false,
+            hitMeta,
+            (msg) => updateWarnings.push(`cities.${city}.${section}.${slug}: ${msg}`)
           );
         } else if (OUT_OF_SEASON_PHAL_SLUGS.has(slug) && !(typeof baseEntry.rate === 'number' && baseEntry.rate > 0)) {
           bucket[slug] = { ...baseEntry, outOfSeason: true };
+        } else if (ckRejected) {
+          // Never invent a value or masquerade a fallback as Commissioner Karachi when OCR verification failed
+          const hasPrev = typeof baseEntry.rate === 'number' && baseEntry.rate > 0;
+          bucket[slug] = {
+            ...baseEntry,
+            dataStatus: hasPrev ? 'stale' : 'unavailable',
+            isStale: hasPrev,
+            unavailableReason: 'Karachi Commissioner OCR rejected item (low confidence or validation mismatch)',
+          };
         } else {
           bucket[slug] = baseEntry;
         }
@@ -1825,6 +2623,12 @@ async function main() {
   for (const [k, v] of Object.entries(report)) {
     console.log(`  ${k}: ${v}`);
   }
+  if (updateWarnings.length > 0) {
+    console.log(`\n=== UPDATE WARNINGS (${updateWarnings.length}) ===`);
+    for (const w of updateWarnings) {
+      console.warn(`  [warn] ${w}`);
+    }
+  }
   console.log(`\n=== COVERAGE SUMMARY (${data.updatedDatePKT}) ===`);
   console.log(`  Gas Bijli: ${gasValid}/${gasTotal}`);
   for (const city of CITIES) {
@@ -1836,7 +2640,12 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('[fetch-rates] Fatal error:', err);
-  process.exit(1);
-});
+const isMainModule =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMainModule) {
+  main().catch((err) => {
+    console.error('[fetch-rates] Fatal error:', err);
+    process.exit(1);
+  });
+}

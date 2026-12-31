@@ -349,10 +349,36 @@ export function DailyRashanTool({
   };
 
   const renderRateRow = (item: RashanItem) => {
+    const record = apiRatesByCity[selectedCity]?.[item.id];
     const resolved = resolveRashanRate(item.id, selectedCity, apiRatesByCity);
     const cadenceLabel = formatCadenceLabel(resolved.cadence);
     const isFav = favorites.includes(item.id);
     const cat = CATEGORY_MAP[item.category];
+    const unitDisplay = item.id === 'util_sui_gas_unit' ? 'MMBTU' : item.unit;
+    const url = String(record?.sourceUrl ?? '').toLowerCase();
+    const sourceTag = !resolved.available
+      ? null
+      : url.includes('ogra.org.pk')
+        ? 'Official OGRA'
+        : url.includes('psopk.com')
+          ? 'PSO Ref.'
+          : url.includes('pbs.gov.pk')
+            ? item.id === 'util_lpg_kg' || item.id === 'util_lpg_cylinder'
+              ? 'PBS Derived (11.67 kg)'
+              : 'PBS Retail Survey'
+            : url.includes('amis.pk')
+              ? 'AMIS Wholesale/Market'
+              : url.includes('commissionerkarachi.gos.pk')
+                ? record?.priceType === 'wholesale_mandi'
+                  ? 'CK Wholesale'
+                  : record?.priceType === 'bachat_bazaar_retail'
+                    ? 'CK Bachat Retail'
+                    : 'Comm. Karachi'
+                : url.includes('zarat.kp.gov.pk')
+                  ? 'KP Zarat'
+                  : url.includes('fesco.com.pk')
+                    ? 'DISCO Tariff Ref.'
+                    : record?.sourceName || null;
 
     return (
       <div
@@ -364,7 +390,14 @@ export function DailyRashanTool({
             {item.nameEn}
           </p>
           <p className="text-[11px] text-[#6B7280] truncate leading-snug">
-            {item.nameUr} <span aria-hidden="true">·</span> {item.unit} <span aria-hidden="true">·</span> {cat.title}
+            {item.nameUr} <span aria-hidden="true">·</span> {unitDisplay} <span aria-hidden="true">·</span> {cat.title}
+            {sourceTag ? (
+              <>
+                {' '}
+                <span aria-hidden="true">·</span>{' '}
+                <span className="font-semibold text-[#4B5563]">{sourceTag}</span>
+              </>
+            ) : null}
           </p>
         </div>
 

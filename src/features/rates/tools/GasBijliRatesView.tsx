@@ -111,6 +111,48 @@ interface GasBijliRatesViewProps {
  * - Real OGRA live Petrol & Diesel rates with their true effective date (never today's date when missing)
  * - Unavailable items strictly show "Not Available ⊘" in grey
  */
+function describeGasBijliSource(
+  itemId: string,
+  record?: RashanRateRecord
+): { label: string; tone: 'official' | 'derived' | 'reference' | 'unavailable' } {
+  if (!record || typeof record.price !== 'number' || !Number.isFinite(record.price) || record.price <= 0) {
+    return { label: 'Unavailable', tone: 'unavailable' };
+  }
+  const url = String(record.sourceUrl ?? '').toLowerCase();
+  const name = String(record.sourceName ?? '').toLowerCase();
+
+  if (url.includes('ogra.org.pk') || /\bofficial\s+ogra\b/.test(name)) {
+    return { label: 'Official OGRA', tone: 'official' };
+  }
+  if (url.includes('psopk.com') || name.includes('pso')) {
+    return { label: 'PSO Ref.', tone: 'reference' };
+  }
+  if (itemId === 'util_lpg_kg' || itemId === 'util_lpg_cylinder') {
+    if (url.includes('pbs.gov.pk') || name.includes('pbs') || record.sourceClassification === 'derived' || record.isDerived) {
+      return {
+        label: itemId === 'util_lpg_cylinder' ? 'PBS Derived (11.67→11.8)' : 'PBS Derived (11.67 kg)',
+        tone: 'derived',
+      };
+    }
+  }
+  if (itemId === 'util_sui_gas_unit' && (url.includes('pbs.gov.pk') || name.includes('pbs'))) {
+    return { label: 'PBS SPI (MMBTU)', tone: 'reference' };
+  }
+  if (url.includes('pbs.gov.pk') || name.includes('pbs')) {
+    return { label: 'PBS SPI', tone: 'reference' };
+  }
+  if (url.includes('fesco.com.pk') || name.includes('disco') || name.includes('fesco') || name.includes('nepra')) {
+    return { label: 'DISCO Tariff Ref.', tone: 'reference' };
+  }
+  if (record.sourceClassification === 'official' || record.isOfficial) {
+    return { label: 'Official', tone: 'official' };
+  }
+  if (record.sourceClassification === 'derived' || record.isDerived) {
+    return { label: 'Derived', tone: 'derived' };
+  }
+  return { label: record.sourceName || 'Source Ref.', tone: 'reference' };
+}
+
 export function GasBijliRatesView({
   selectedCity,
   items,
@@ -179,12 +221,15 @@ export function GasBijliRatesView({
       {items.length > 0 ? (
         <div className="grid grid-cols-2 gap-2 items-stretch">
           {items.map((item) => {
+            const record = ratesByCity[selectedCity]?.[item.id];
             const resolved = resolveRashanRate(item.id, selectedCity, ratesByCity);
             const cadenceLabel = formatCadenceLabel(resolved.cadence);
             const isFav = favorites.includes(item.id);
             const photo = REAL_GAS_BIJLI_PHOTOS[item.id];
             const usePhoto = Boolean(photo && !imgErrors[item.id]);
             const unavailable = !resolved.available;
+            const sourceMeta = describeGasBijliSource(item.id, record);
+            const unitDisplay = item.id === 'util_sui_gas_unit' ? 'MMBTU' : item.unit;
 
             return (
               <article
@@ -242,7 +287,7 @@ export function GasBijliRatesView({
                         <Calendar className="w-2.5 h-2.5 shrink-0" />
                         <span>{resolved.dateText}</span>
                         <span aria-hidden="true">·</span>
-                        <span>/ {item.unit}</span>
+                        <span>/ {unitDisplay}</span>
                       </div>
                     </>
                   ) : (
@@ -252,8 +297,19 @@ export function GasBijliRatesView({
                           {resolved.priceText}
                         </span>
                         <span className="text-[9.5px] font-medium text-[#6B7280] ml-1">
-                          / {item.unit}
+                          / {unitDisplay}
                         </span>
+                      </p>
+                      <p
+                        className={`text-[9px] font-bold leading-tight mt-0.5 truncate ${
+                          sourceMeta.tone === 'official'
+                            ? 'text-[#0B7A43]'
+                            : sourceMeta.tone === 'derived'
+                              ? 'text-[#C26A0E]'
+                              : 'text-[#4B5563]'
+                        }`}
+                      >
+                        {sourceMeta.label}
                       </p>
                       <div className="mt-1 flex items-center justify-between gap-1">
                         <span className="inline-flex items-center gap-1 text-[9.5px] text-[#6B7280] tabular-nums whitespace-nowrap">
@@ -316,6 +372,12 @@ export function GasBijliRatesView({
           </p>
         </div>
       )}
+      <p className="text-[10.5px] text-[#4B5563] bg-[#FFF8F0] border border-[#EAE2CE] rounded-xl px-3 py-2 leading-snug">
+        Source notes: Petrol &amp; Diesel are shown as Official OGRA only when verified from{' '}
+        <span className="font-semibold">ogra.org.pk</span>. Hi-Octane &amp; Mitti Ka Tel come from{' '}
+        <span className="font-semibold">PSO</span> (not OGRA). LPG rates from{' '}
+        <span className="font-semibold">PBS SPI</span> are survey-derived from 11.67 kg cylinders (not OGRA notified LPG). Sui Gas is reported per <span className="font-semibold">MMBTU</span>.
+      </p>
     </section>
   );
 }

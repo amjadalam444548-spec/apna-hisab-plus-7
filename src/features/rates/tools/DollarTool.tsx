@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowLeftRight, DollarSign, RefreshCw } from 'lucide-react';
-import type { AppSettings, Currency, PriceHistoryRecord, RatesState } from '../../../core/types/types';
+import type { AppSettings, Currency, RatesState } from '../../../core/types/types';
 import { getTranslations } from '../../../core/config/i18n';
-import { formatMoney, getTodayISO } from '../../../services/calculations/accounting';
+import { formatMoney } from '../../../services/calculations/accounting';
 import { CURRENCY_LIST } from '../../../core/config/countries';
 import { formatRelativeTime, getUsdToCurrencyRate } from '../../../services/rates/rates';
 import {
+  classifySourceName,
   computePriceReportStats,
+  formatPktDateTime,
+  getClassificationLabel,
+  getTodayPktISO,
   loadCachedPriceHistory,
+  loadPartitionedCurrencyHistory,
   syncUsdPkrHistory30d,
+  type PartitionedCurrencyHistory,
 } from '../../../services/storage/marketHistory';
 import { formatDateDDMMYYYY } from '../../../services/calculations/savingsAccounting';
 import { MarketToolDashboard } from '../market/MarketToolDashboard';
+
+type CurrencyChartTab = 'mid_market' | 'interbank_mirror' | 'open_buy' | 'open_sell';
 
 interface DollarToolProps {
   settings: AppSettings;
@@ -31,17 +39,25 @@ export function DollarTool({
   onSwitchToExchange,
 }: DollarToolProps) {
   const t = getTranslations(settings.language);
+  const isUr = settings.language === 'ur';
   const defaultTarget: Currency = settings.currency === 'USD' ? 'PKR' : settings.currency;
   const [targetCurrency, setTargetCurrency] = useState<Currency>(defaultTarget);
   const [direction, setDirection] = useState<'USD_TO_LOCAL' | 'LOCAL_TO_USD'>('USD_TO_LOCAL');
   const [amount, setAmount] = useState('100');
+  const [chartTab, setChartTab] = useState<CurrencyChartTab>('mid_market');
 
   useEffect(() => {
     setTargetCurrency(settings.currency === 'USD' ? 'PKR' : settings.currency);
   }, [settings.currency]);
 
-  // Historical 30-day FX state (verified live for USD/PKR)
-  const [historyRecords, setHistoryRecords] = useState<PriceHistoryRecord[]>([]);
+  // Separated USD/PKR history buckets — never mix mid-market FX, interbank mirror, and open-market buy/sell
+  const [currencySeries, setCurrencySeries] = useState<PartitionedCurrencyHistory>({
+    sbpInterbankMirror: [],
+    openMarketBuy: [],
+    openMarketSell: [],
+    internationalMidMarket: [],
+    unclassified: [],
+  });
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
 
@@ -49,8 +65,12 @@ export function DollarTool({
     onRefreshRates(false);
   }, [onRefreshRates]);
 
-  const meta = rates.fxMeta ?? rates.usdToPkr;
+  const usdEntry = targetCurrency === 'PKR' ? rates.usdToPkr : null;
+  const meta = targetCurrency === 'PKR' ? (rates.usdToPkr ?? rates.fxMeta) : (rates.fxMeta ?? rates.usdToPkr);
   const fxRate = getUsdToCurrencyRate(rates, targetCurrency);
+  const rateClass =
+    meta && fxRate > 0 ? classifySourceName(meta.sourceName, meta.sourceUrl) : 'unavailable';
+  const rateClassLabel = getClassificationLabel(rateClass, settings.language);
 
   const syncHistory = useCallback(async () => {
     if (targetCurrency !== 'PKR') return;
@@ -64,10 +84,11 @@ export function DollarTool({
               value: entry.value,
               date: entry.sourceUpdatedAt,
               sourceName: entry.sourceName,
+              sourceUrl: entry.sourceUrl,
             }
           : undefined
       );
-      setHistoryRecords(result.records);
+      setCurrencySeries(result.currencySeries);
       setHistoryError(result.error);
     } finally {
       setHistoryLoading(false);
@@ -78,7 +99,7 @@ export function DollarTool({
     if (targetCurrency !== 'PKR') return;
     let active = true;
     loadCachedPriceHistory('usd_pkr').then((cached) => {
-      if (active && cached.length > 0) setHistoryRecords(cached);
+      if (active) setCurrencySeries(loadPartitionedCurrencyHistory(cached));
     });
     void syncHistory();
     return () => {
@@ -86,7 +107,49 @@ export function DollarTool({
     };
   }, [syncHistory, targetCurrency]);
 
-  const dailyStats = useMemo(() => computePriceReportStats(historyRecords), [historyRecords]);
+  // Previous available price must come strictly from the matching SBP-mirror series (never mixed with mid-market)
+  const interbankStats = useMemo(
+    () => computePriceReportStats(currencySeries.sbpInterbankMirror),
+    [currencySeries.sbpInterbankMirror]
+  );
+
+  const activeChartRecords = useMemo(() => {
+    if (chartTab === 'interbank_mirror') return currencySeries.sbpInterbankMirror;
+    if (chartTab === 'open_buy') return currencySeries.openMarketBuy;
+    if (chartTab === 'open_sell') return currencySeries.openMarketSell;
+    return currencySeries.internationalMidMarket;
+  }, [chartTab, currencySeries]);
+
+  const activeChartTitle = useMemo(() => {
+    if (chartTab === 'interbank_mirror') {
+      return isUr ? 'USD / PKR (SBP انٹربینک مرر)' : 'USD / PKR (SBP Interbank Mirror)';
+    }
+    if (chartTab === 'open_buy') {
+      return isUr ? 'USD / PKR (اوپن مارکیٹ خرید)' : 'USD / PKR (Open-Market Buy)';
+    }
+    if (chartTab === 'open_sell') {
+      return isUr ? 'USD / PKR (اوپن مارکیٹ فروخت)' : 'USD / PKR (Open-Market Sell)';
+    }
+    return isUr
+      ? 'USD / PKR (انٹرنیشنل مڈ مارکیٹ FX)'
+      : 'USD / PKR (Intl. Mid-Market FX)';
+  }, [chartTab, isUr]);
+
+  const activeSeriesDescription = useMemo(() => {
+    if (chartTab === 'mid_market') {
+      return isUr
+        ? 'یہ بین الاقوامی مڈ مارکیٹ FX ریفرنس سیریز ہے — SBP انٹربینک یا اوپن مارکیٹ ریٹ نہیں۔'
+        : 'International mid-market FX reference series — separate from SBP interbank and open-market buy/sell rates.';
+    }
+    if (chartTab === 'interbank_mirror') {
+      return isUr
+        ? 'پرائیویٹ مرر سے حاصل کردہ SBP سے منسوب انٹربینک تاریخ (براہِ راست SBP آرکائیو نہیں)۔'
+        : 'SBP-attributed interbank mirror snapshots (not directly verified official SBP archive).';
+    }
+    return isUr
+      ? 'اوپن مارکیٹ خرید اور فروخت کے نرخ الگ الگ رکھے جاتے ہیں — غائب ہسٹری فرضی طور پر نہیں بنائی جاتی۔'
+      : 'Open-market buy and sell rates are tracked separately. Missing history is shown as unavailable.';
+  }, [chartTab, isUr]);
 
   const numericAmount = Math.max(0, Number(amount) || 0);
   const converted =
@@ -98,6 +161,14 @@ export function DollarTool({
 
   const quickAmounts =
     direction === 'USD_TO_LOCAL' ? [10, 50, 100, 500, 1000] : [1000, 5000, 10000, 50000];
+
+  const effectiveDateText =
+    meta?.sourceUpdatedAt
+      ? formatDateDDMMYYYY(meta.sourceUpdatedAt)
+      : isUr ? 'نامعلوم' : 'Not provided';
+  const retrievedText = meta
+    ? `${formatPktDateTime(meta.fetchedAt, settings.language)} (${formatRelativeTime(meta.fetchedAt, settings.language)})`
+    : undefined;
 
   return (
     <div className="space-y-4">
@@ -113,7 +184,9 @@ export function DollarTool({
           </button>
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-[#171717] truncate">{t.dollarTitle}</h1>
-            <p className="text-xs text-[#777777]">USD ↔ {targetCurrency} · State Bank of Pakistan (SBP)</p>
+            <p className="text-xs text-[#777777] truncate">
+              USD ↔ {targetCurrency} · {rateClassLabel}
+            </p>
           </div>
         </div>
         <button
@@ -133,14 +206,14 @@ export function DollarTool({
       {onSwitchToExchange && (
         <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#E8F5F0] border border-[#C4E2D2] rounded-xl">
           <div className="min-h-[38px] rounded-lg bg-[#087A43] text-white text-xs font-bold flex items-center justify-center">
-            {settings.language === 'ur' ? 'ڈالر / USD ٹریکر' : 'Dollar / USD Tracker'}
+            {isUr ? 'ڈالر / USD ٹریکر' : 'Dollar / USD Tracker'}
           </div>
           <button
             type="button"
             onClick={onSwitchToExchange}
             className="min-h-[38px] rounded-lg text-[#087A43] hover:bg-white/70 text-xs font-bold transition-colors cursor-pointer"
           >
-            {settings.language === 'ur' ? 'کرنسی ایکسچینج (8)' : 'Currency Exchange (8)'}
+            {isUr ? 'کرنسی ایکسچینج (8)' : 'Currency Exchange (8)'}
           </button>
         </div>
       )}
@@ -151,22 +224,39 @@ export function DollarTool({
         referenceLabel={`1 USD → ${targetCurrency}`}
         currentPriceText={fxRate > 0 ? `${targetCurrency} ${fxRate.toFixed(fxRate >= 100 ? 2 : 4)}` : t.unavailable}
         previousPriceText={
-          targetCurrency === 'PKR' && dailyStats.previous
-            ? `PKR ${dailyStats.previous.price.toFixed(2)}`
+          targetCurrency === 'PKR' && interbankStats.previous
+            ? `PKR ${interbankStats.previous.price.toFixed(2)}`
             : '—'
         }
         previousDateText={
-          targetCurrency === 'PKR' && dailyStats.previous
-            ? formatDateDDMMYYYY(dailyStats.previous.date)
+          targetCurrency === 'PKR' && interbankStats.previous
+            ? formatDateDDMMYYYY(interbankStats.previous.date)
             : null
         }
         unitLabel={`1 USD → ${targetCurrency}`}
-        rateTypeBadge={meta?.isStale ? t.cachedStaleWarning : t.liveRateBadge}
+        rateTypeBadge={
+          fxRate <= 0
+            ? t.unavailable
+            : meta?.isStale
+              ? t.cachedStaleWarning
+              : rateClass === 'official'
+                ? 'Official'
+                : t.liveRateBadge
+        }
+        classificationLabel={rateClassLabel}
         sourceName={meta?.sourceName ?? t.unavailable}
-        todayDateText={formatDateDDMMYYYY(getTodayISO())}
-        lastUpdatedText={meta ? formatRelativeTime(meta.fetchedAt, settings.language) : undefined}
+        effectiveDateText={usdEntry || meta ? effectiveDateText : undefined}
+        todayDateText={`${formatDateDDMMYYYY(getTodayPktISO())} PKT`}
+        lastUpdatedText={retrievedText}
         isStale={Boolean(meta?.isStale)}
-        disclaimer={meta?.disclaimer || 'Mid-market reference rate only.'}
+        disclaimer={
+          meta?.disclaimer ||
+          (rateClass === 'private_mirror'
+            ? isUr
+              ? 'پرائیویٹ مرر ریفرنس ہے — براہِ راست SBP سرکاری ڈیٹا نہیں، اور بینک/اوپن مارکیٹ خرید و فروخت ریٹ مختلف ہوتے ہیں۔'
+              : 'Private mirror reference — not directly verified official SBP data. Bank and open-market buy/sell rates differ.'
+            : 'Mid-market reference rate only.')
+        }
         errorText={rates.error?.includes('Exchange') ? rates.error : null}
         referenceExtra={
           <div className="border-t border-[#E8F5EC] pt-2.5 grid grid-cols-3 gap-2">
@@ -202,13 +292,53 @@ export function DollarTool({
           </div>
         }
         showAnalyticsAndHistory={targetCurrency === 'PKR'}
-        analyticsTitle="USD / PKR (State Bank of Pakistan)"
-        records={historyRecords}
+        analyticsTitle={activeChartTitle}
+        seriesDescription={activeSeriesDescription}
+        seriesControlSlot={
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-[#E8F5EC] rounded-xl text-[11px]">
+              {(
+                [
+                  { id: 'mid_market', en: 'Mid-Market FX', ur: 'مڈ مارکیٹ FX' },
+                  { id: 'interbank_mirror', en: 'SBP Mirror', ur: 'SBP مرر' },
+                  { id: 'open_buy', en: 'Open Buy', ur: 'اوپن خرید' },
+                  { id: 'open_sell', en: 'Open Sell', ur: 'اوپن فروخت' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setChartTab(tab.id)}
+                  className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer truncate ${
+                    chartTab === tab.id ? 'bg-white text-[#0B7A43] shadow-sm' : 'text-[#525252]'
+                  }`}
+                >
+                  {isUr ? tab.ur : tab.en}
+                </button>
+              ))}
+            </div>
+            {currencySeries.unclassified.length > 0 && (
+              <p className="text-[10.5px] text-[#92400E] px-1">
+                {isUr
+                  ? `${currencySeries.unclassified.length} پرانے غیر درجہ بند ریکارڈز محفوظ ہیں اور اس چارٹ سے الگ رکھے گئے ہیں۔`
+                  : `${currencySeries.unclassified.length} legacy unclassified record(s) are preserved in storage and excluded from separated charts.`}
+              </p>
+            )}
+          </div>
+        }
+        records={activeChartRecords}
         historyLoading={historyLoading}
         historyError={historyError}
         formatPrice={(p) => `PKR ${p.toFixed(2)}`}
         formatDelta={(d) => `PKR ${Math.abs(d).toFixed(2)}`}
         onSyncHistory={() => void syncHistory()}
+        incompleteHistoryNote={
+          chartTab !== 'mid_market'
+            ? isUr
+              ? 'اس زمرے کی تاریخی سیریز کسی مفت تصدیق شدہ API سے دستیاب نہیں — غائب تاریخوں کے فرضی ریٹ نہیں بنائے جاتے۔'
+              : 'Historical records for this currency category are not available from a verified free source — missing history is never fabricated.'
+            : undefined
+        }
         calculatorSlot={
           <div className="card-surface p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">

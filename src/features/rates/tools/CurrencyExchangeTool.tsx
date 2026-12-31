@@ -11,6 +11,11 @@ import {
 import type { AppSettings, Currency, RatesState } from '../../../core/types/types';
 import { formatMoney } from '../../../services/calculations/accounting';
 import { formatRelativeTime, getUsdToCurrencyRate } from '../../../services/rates/rates';
+import {
+  classifySourceName,
+  formatPktDateTime,
+  getClassificationLabel,
+} from '../../../services/storage/marketHistory';
 
 const EXCHANGE_CURRENCIES: { code: Currency; nameEn: string; nameUr: string }[] = [
   { code: 'PKR', nameEn: 'Pakistani Rupee', nameUr: 'پاکستانی روپیہ' },
@@ -93,6 +98,13 @@ export function CurrencyExchangeTool({
 
   const meta = rates.fxMeta ?? rates.usdToPkr;
   const isStale = Boolean(meta?.isStale);
+  const pairInvolvesPkr = fromCurrency === 'PKR' || toCurrency === 'PKR';
+  const metaClassLabel = meta
+    ? getClassificationLabel(classifySourceName(meta.sourceName, meta.sourceUrl), settings.language)
+    : isUr ? 'دستیاب نہیں' : 'Unavailable';
+  const usdPkrClassLabel = rates.usdToPkr
+    ? getClassificationLabel(classifySourceName(rates.usdToPkr.sourceName, rates.usdToPkr.sourceUrl), settings.language)
+    : null;
 
   const handleReverse = () => {
     setMode('reverse');
@@ -245,11 +257,14 @@ export function CurrencyExchangeTool({
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#087A43]">
           <span className="font-semibold">
-            {meta ? `${meta.sourceName}${isStale ? ' · Cached' : ' · Live'}` : (isUr ? 'API دستیاب نہیں' : 'Rate unavailable')}
+            {meta
+              ? `${metaClassLabel} · ${meta.sourceName}${isStale ? ' · Cached' : ' · Live'}${pairInvolvesPkr && usdPkrClassLabel && usdPkrClassLabel !== metaClassLabel ? ` (PKR leg: ${usdPkrClassLabel})` : ''}`
+              : isUr ? 'API دستیاب نہیں' : 'Rate unavailable'}
           </span>
           {meta && (
-            <span className="text-[#777777]">
-              {isUr ? 'اپڈیٹ:' : 'Updated:'} {formatRelativeTime(meta.fetchedAt, settings.language)}
+            <span className="text-[#777777] tabular-nums">
+              {meta.sourceUpdatedAt ? `${isUr ? 'نافذ:' : 'Eff:'} ${meta.sourceUpdatedAt} · ` : ''}
+              {formatPktDateTime(meta.fetchedAt, settings.language)} ({formatRelativeTime(meta.fetchedAt, settings.language)})
             </span>
           )}
         </div>
@@ -429,8 +444,8 @@ export function CurrencyExchangeTool({
           <Info className="w-3.5 h-3.5 text-[#087A43] shrink-0 mt-0.5" />
           <span>
             {isUr
-              ? 'ہوم کیلکولیٹر صرف عارضی حساب کے لیے ہے — یہ بچت اہداف یا بیلنس پر اثر انداز نہیں ہوتا۔ شرح تبادلہ صرف معلوماتی ریفرنس ہے۔'
-              : 'Temporary Home calculation only — does not save transactions, modify Goals, or change financial balances. Interbank / mid-market reference only.'}
+              ? 'ہوم کیلکولیٹر صرف عارضی حساب کے لیے ہے — یہ بچت اہداف یا بیلنس پر اثر انداز نہیں ہوتا۔ مڈ مارکیٹ اور پرائیویٹ مرر ریٹس ہیں؛ براہِ راست SBP یا اوپن مارکیٹ خرید/فروخت ریٹ مختلف ہو سکتے ہیں۔'
+              : 'Temporary Home calculation only — does not save transactions, modify Goals, or change financial balances. Mid-market FX and private mirror references only; not directly verified SBP or open-market buy/sell rates.'}
           </span>
         </p>
       </section>

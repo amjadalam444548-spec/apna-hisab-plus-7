@@ -5,29 +5,34 @@ import type {
   GoldHistoryItem,
   GoldKarat,
   GoldUnit,
-  PriceHistoryRecord,
   RatesState,
 } from '../../../core/types/types';
 import { getTranslations } from '../../../core/config/i18n';
 import {
   formatMoney,
   generateId,
-  getTodayISO,
   gramsToTolaMashaRatti,
   karatMultiplier,
   tolaMashaRattiToGrams,
   TOLA_TO_GRAMS,
-  TROY_OUNCE_TO_GRAMS,
 } from '../../../services/calculations/accounting';
 import { getAllGoldUnitGrams, getCountryConfig, getGoldUnitLabel } from '../../../core/config/countries';
 import { formatRelativeTime, getUsdToCurrencyRate } from '../../../services/rates/rates';
 import {
+  classifySourceName,
   computePriceReportStats,
+  formatPktDateTime,
+  getClassificationLabel,
+  getTodayPktISO,
   loadCachedPriceHistory,
+  loadPartitionedGoldHistory,
   syncGoldHistory30d,
+  type PartitionedGoldHistory,
 } from '../../../services/storage/marketHistory';
 import { formatDateDDMMYYYY } from '../../../services/calculations/savingsAccounting';
 import { MarketToolDashboard } from '../market/MarketToolDashboard';
+
+type GoldChartSeriesTab = 'spot_xau' | 'local_sarafa' | 'karachi_board';
 
 interface GoldToolProps {
   settings: AppSettings;
@@ -79,6 +84,7 @@ export function GoldTool({
   const [tola, setTola] = useState('1');
   const [masha, setMasha] = useState('0');
   const [ratti, setRatti] = useState('0');
+  const [chartTab, setChartTab] = useState<GoldChartSeriesTab>('spot_xau');
 
   // Re-align karat & unit automatically when country changes
   useEffect(() => {
@@ -92,8 +98,14 @@ export function GoldTool({
     setSelectedUnit(nextUnit);
   }, [settings.country, settings.preferredGoldUnit, supportedKarats, supportedUnits, countryCfg.defaultGoldUnit, karat]);
 
-  // Historical 30-day state
-  const [historyRecords, setHistoryRecords] = useState<PriceHistoryRecord[]>([]);
+  // Separated gold history buckets (never mix local Sarafa mirror with international XAU spot)
+  const [goldSeries, setGoldSeries] = useState<PartitionedGoldHistory>({
+    localSarafaMirror: [],
+    localKarachiBoard: [],
+    internationalXauSpot: [],
+    derivedKarat: [],
+    unclassified: [],
+  });
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
 
@@ -101,22 +113,33 @@ export function GoldTool({
     onRefreshRates(false);
   }, [onRefreshRates]);
 
-  // Strictly official APGJSA announced 24K rate per tola (never calculated from world spot price)
   const sarafa24 = rates.goldSarafa24kPkrPerTola ?? null;
   const sarafa22 = rates.goldSarafa22kPkrPerTola ?? null;
   const fxToCurrency = getUsdToCurrencyRate(rates, currency);
+  const usdEntry = rates.usdToPkr ?? null;
+  const usdClassLabel = usdEntry
+    ? getClassificationLabel(classifySourceName(usdEntry.sourceName, usdEntry.sourceUrl), settings.language)
+    : t.unavailable;
+
   let rate24kPerGram = 0;
   let sourceLabel = t.unavailable;
   let isStale = false;
-  let lastUpdatedText = '';
+  let effectiveDateText: string | undefined;
+  let retrievedText: string | undefined;
+  const goldClass =
+    sarafa24 && sarafa24.value > 0 && currency === 'PKR'
+      ? classifySourceName(sarafa24.sourceName, sarafa24.sourceUrl)
+      : 'unavailable';
+  const goldClassLabel = getClassificationLabel(goldClass, settings.language);
 
   if (sarafa24 && sarafa24.value > 0 && currency === 'PKR') {
     rate24kPerGram = sarafa24.value / TOLA_TO_GRAMS;
-    sourceLabel = sarafa24.sourceName || 'All Pakistan Gems and Jewellers Sarafa Association';
+    sourceLabel = sarafa24.sourceName || 'Sarafa / Bullion Mirror (Unverified Source)';
     isStale = Boolean(sarafa24.isStale);
-    lastUpdatedText = sarafa24.sourceUpdatedAt
+    effectiveDateText = sarafa24.sourceUpdatedAt
       ? formatDateDDMMYYYY(sarafa24.sourceUpdatedAt)
-      : formatRelativeTime(sarafa24.fetchedAt, settings.language);
+      : isUr ? 'نامعلوم' : 'Not provided';
+    retrievedText = `${formatPktDateTime(sarafa24.fetchedAt, settings.language)} (${formatRelativeTime(sarafa24.fetchedAt, settings.language)})`;
   }
 
   // Hero unit follows country default (PK: Tola; others: country default unit)
@@ -136,24 +159,28 @@ export function GoldTool({
     try {
       const result = await syncGoldHistory30d(
         assetKey,
-        liveUnitPrice24kForHistory > 0
+        liveUnitPrice24kForHistory > 0 && sarafa24
           ? {
               value: liveUnitPrice24kForHistory,
-              sourceName: 'All Pakistan Gems and Jewellers Sarafa Association',
+              date: sarafa24.sourceUpdatedAt,
+              sourceName: sarafa24.sourceName || 'Sarafa / APGJSA-attributed Mirror',
+              sourceUrl: sarafa24.sourceUrl,
             }
           : undefined
       );
-      setHistoryRecords(result.records);
+      setGoldSeries(result.goldSeries);
       setHistoryError(result.error);
     } finally {
       setHistoryLoading(false);
     }
-  }, [assetKey, liveUnitPrice24kForHistory]);
+  }, [assetKey, liveUnitPrice24kForHistory, sarafa24]);
 
   useEffect(() => {
     let active = true;
     loadCachedPriceHistory(assetKey).then((cached) => {
-      if (active && cached.length > 0) setHistoryRecords(cached);
+      if (active) {
+        setGoldSeries(loadPartitionedGoldHistory(assetKey, cached));
+      }
     });
     void syncHistory();
     return () => {
@@ -161,8 +188,52 @@ export function GoldTool({
     };
   }, [assetKey, syncHistory]);
 
-  const dailyStats = useMemo(() => computePriceReportStats(historyRecords), [historyRecords]);
+  // Previous available price for Daily Reference MUST come from the same local Sarafa category (never XAU spot!)
+  const localStats = useMemo(
+    () => computePriceReportStats(goldSeries.localSarafaMirror),
+    [goldSeries.localSarafaMirror]
+  );
+
+  const activeChartRecords = useMemo(() => {
+    if (currency !== 'PKR') return goldSeries.internationalXauSpot;
+    if (chartTab === 'local_sarafa') return goldSeries.localSarafaMirror;
+    if (chartTab === 'karachi_board') return goldSeries.localKarachiBoard;
+    return goldSeries.internationalXauSpot;
+  }, [chartTab, currency, goldSeries]);
+
+  const activeChartTitle = useMemo(() => {
+    if (currency !== 'PKR') {
+      return isUr ? 'عالمی اسپاٹ گولڈ (XAU)' : 'International Gold Spot (XAU)';
+    }
+    if (chartTab === 'local_sarafa') {
+      return isUr ? 'پاکستان مقامی صرافہ / APGJSA مرر' : 'PK Local Sarafa / APGJSA Mirror (24K / Tola)';
+    }
+    if (chartTab === 'karachi_board') {
+      return isUr ? 'کراچی صرافہ بورڈ (24K / تولہ)' : 'Karachi Sarafa Board (24K / Tola)';
+    }
+    return isUr
+      ? 'عالمی اسپاٹ XAU (مقامی صرافہ نہیں)'
+      : 'Intl. Spot XAU (PKR / Tola equiv. — NOT Local Sarafa)';
+  }, [chartTab, currency, isUr]);
+
+  const activeSeriesDescription = useMemo(() => {
+    if (chartTab === 'spot_xau' || currency !== 'PKR') {
+      return isUr
+        ? 'یہ عالمی XAU اسپاٹ ریفرنس سیریز ہے — پاکستان کی مقامی صرافہ مارکیٹ کے نرخ الگ ہوتے ہیں۔'
+        : 'International XAU spot reference converted via FX — separate from Pakistan local Sarafa announced rates.';
+    }
+    if (chartTab === 'karachi_board') {
+      return isUr
+        ? 'کراچی صرافہ بورڈ کی الگ ہسٹری۔ اگر دستیاب نہ ہو تو فرضی ڈیٹا نہیں دکھایا جاتا۔'
+        : 'Separate Karachi Sarafa Board history. Missing historical records are never fabricated.';
+    }
+    return isUr
+      ? 'پرائیویٹ مرر سے حاصل کردہ مقامی صرافہ / APGJSA سے منسوب تاریخ۔'
+      : 'Local Sarafa / APGJSA-attributed mirror snapshots (not directly verified official APGJSA archive).';
+  }, [chartTab, currency, isUr]);
+
   const karatRatePerGram = rate24kPerGram * karatMultiplier(karat);
+  const isSelectedKaratDerived = karat !== 24 && !(karat === 22 && sarafa22 && sarafa22.value > 0);
 
   const useTraditionalTmr = hasTmr && selectedUnit === 'tola';
   const weightGrams = useTraditionalTmr
@@ -184,7 +255,7 @@ export function GoldTool({
       : `${Number(quantityInput) || 0} ${getGoldUnitLabel(selectedUnit, settings.language)} (${weightGrams.toFixed(2)} g)`;
     onSaveGoldHistory({
       id: generateId('gold'),
-      date: getTodayISO(),
+      date: getTodayPktISO(),
       mode,
       karat,
       weightGrams,
@@ -192,14 +263,15 @@ export function GoldTool({
       ratePerGram: karatRatePerGram,
       estimatedValue,
       currency,
-      rateSourceLabel: 'APGJSA Sarafa',
+      rateSourceLabel: sarafa24?.sourceName
+        ? `${sarafa24.sourceName} (${goldClassLabel}${isSelectedKaratDerived ? ', Derived' : ''})`
+        : 'Sarafa Mirror',
       city: isPK ? settings.goldRateCity : settings.city,
       createdAt: Date.now(),
     });
   };
 
   const unitCards = useMemo(() => {
-    // Always display every unit appropriate to the selected country
     return supportedUnits.map((u) => ({
       unit: u,
       label: getGoldUnitLabel(u, settings.language),
@@ -226,7 +298,7 @@ export function GoldTool({
               {countryCfg.flag} {t.goldTitle}
             </h1>
             <p className="text-xs text-[#777777] truncate">
-              {countryCfg.nameEn} · {supportedUnits.map((u) => getGoldUnitLabel(u, settings.language)).join(' / ')}
+              {countryCfg.nameEn} · {goldClassLabel} · {supportedUnits.map((u) => getGoldUnitLabel(u, settings.language)).join(' / ')}
             </p>
           </div>
         </div>
@@ -247,37 +319,61 @@ export function GoldTool({
       <MarketToolDashboard
         icon={Coins}
         lang={settings.language}
-        referenceLabel={`24K ${t.toolGold} (${t.liveRateBadge})`}
+        referenceLabel={`24K ${t.toolGold} (${currency === 'PKR' ? 'Local Sarafa' : 'Intl. Reference'})`}
         currentPriceText={activeHeroPrice > 0 ? formatMoney(activeHeroPrice, currency) : t.unavailable}
         previousPriceText={
-          dailyStats.previous
-            ? formatMoney(dailyStats.previous.price, currency === 'PKR' ? 'PKR' : 'USD')
+          currency === 'PKR' && localStats.previous
+            ? formatMoney(localStats.previous.price, 'PKR')
             : '—'
         }
-        previousDateText={dailyStats.previous ? formatDateDDMMYYYY(dailyStats.previous.date) : null}
+        previousDateText={
+          currency === 'PKR' && localStats.previous
+            ? formatDateDDMMYYYY(localStats.previous.date)
+            : null
+        }
         unitLabel={`24K · ${currency} / ${getGoldUnitLabel(heroUnit, settings.language)} (${heroUnitGrams.toFixed(2)}g)`}
-        rateTypeBadge={isStale ? t.cachedStaleWarning : t.liveRateBadge}
+        rateTypeBadge={
+          activeHeroPrice <= 0
+            ? t.unavailable
+            : isStale
+              ? t.cachedStaleWarning
+              : goldClass === 'official'
+                ? 'Official'
+                : t.liveRateBadge
+        }
+        classificationLabel={goldClassLabel}
         sourceName={sourceLabel}
-        todayDateText={formatDateDDMMYYYY(getTodayISO())}
-        lastUpdatedText={lastUpdatedText}
+        effectiveDateText={effectiveDateText}
+        todayDateText={`${formatDateDDMMYYYY(getTodayPktISO())} PKT`}
+        lastUpdatedText={retrievedText}
         isStale={isStale}
-        disclaimer={t.goldLocalDisclaimer}
+        disclaimer={
+          goldClass === 'private_mirror'
+            ? isUr
+              ? 'نوٹ: یہ ریٹ پرائیویٹ مرر سے حاصل ہوا ہے، براہِ راست سرکاری APGJSA اعلان نہیں۔ 22K/21K/18K کی قدریں 24K سے محسوب کی گئی ہیں (جہاں الگ رپورٹ نہ ہو)۔'
+              : 'Third-party mirror source — not a directly verified official APGJSA publication. 22K/21K/18K values are derived from 24K unless separately reported.'
+            : t.goldLocalDisclaimer
+        }
         errorText={null}
         referenceExtra={
           sarafa24 && sarafa24.value > 0 && currency === 'PKR' ? (
             <div className="border-t border-[#E8F5EC] pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777777] tabular-nums">
-              {sarafa22 && sarafa22.value > 0 && (
-                <span>
-                  22K / Tola: <strong className="text-[#171717]">{formatMoney(sarafa22.value, 'PKR')}</strong>
-                </span>
-              )}
+              <span>
+                22K / Tola ({sarafa22 && sarafa22.value > 0 ? 'Reported' : 'Derived'}):{' '}
+                <strong className="text-[#171717]">
+                  {formatMoney(
+                    sarafa22 && sarafa22.value > 0 ? sarafa22.value : sarafa24.value * (22 / 24),
+                    'PKR'
+                  )}
+                </strong>
+              </span>
               {fxToCurrency > 0 && (
                 <span>
-                  SBP USD/PKR: <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
+                  USD/PKR ({usdClassLabel}): <strong className="text-[#171717]">{fxToCurrency.toFixed(2)}</strong>
                 </span>
               )}
               <span>
-                1g 24K:{' '}
+                1g 24K (Derived):{' '}
                 <strong className="text-[#171717]">
                   {rate24kPerGram > 0 ? formatMoney(rate24kPerGram, currency) : '—'}
                 </strong>
@@ -285,13 +381,63 @@ export function GoldTool({
             </div>
           ) : null
         }
-        analyticsTitle={currency === 'PKR' ? '24K Gold (PKR / Tola)' : '24K Gold'}
-        records={historyRecords}
+        analyticsTitle={activeChartTitle}
+        seriesDescription={activeSeriesDescription}
+        seriesControlSlot={
+          currency === 'PKR' ? (
+            <div className="space-y-2">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#E8F5EC] rounded-xl text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setChartTab('spot_xau')}
+                  className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer truncate ${
+                    chartTab === 'spot_xau' ? 'bg-white text-[#0B7A43] shadow-sm' : 'text-[#525252]'
+                  }`}
+                >
+                  {isUr ? 'عالمی XAU اسپاٹ' : 'Intl. XAU Spot'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChartTab('local_sarafa')}
+                  className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer truncate ${
+                    chartTab === 'local_sarafa' ? 'bg-white text-[#0B7A43] shadow-sm' : 'text-[#525252]'
+                  }`}
+                >
+                  {isUr ? 'صرافہ مرر' : 'PK Sarafa Mirror'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChartTab('karachi_board')}
+                  className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer truncate ${
+                    chartTab === 'karachi_board' ? 'bg-white text-[#0B7A43] shadow-sm' : 'text-[#525252]'
+                  }`}
+                >
+                  {isUr ? 'کراچی بورڈ' : 'Karachi Board'}
+                </button>
+              </div>
+              {goldSeries.unclassified.length > 0 && (
+                <p className="text-[10.5px] text-[#92400E] px-1">
+                  {isUr
+                    ? `${goldSeries.unclassified.length} پرانے غیر درجہ بند ریکارڈز محفوظ ہیں اور اس چارٹ میں شامل نہیں کیے گئے۔`
+                    : `${goldSeries.unclassified.length} legacy unclassified record(s) are preserved in storage and excluded from separated charts.`}
+                </p>
+              )}
+            </div>
+          ) : null
+        }
+        records={activeChartRecords}
         historyLoading={historyLoading}
         historyError={historyError}
         formatPrice={(p) => formatMoney(p, currency === 'PKR' ? 'PKR' : 'USD')}
         formatDelta={(d) => formatMoney(Math.abs(d), currency === 'PKR' ? 'PKR' : 'USD')}
         onSyncHistory={() => void syncHistory()}
+        incompleteHistoryNote={
+          chartTab !== 'spot_xau'
+            ? isUr
+              ? 'مقامی صرافہ / کراچی بورڈ کی ماضی کی مکمل سیریز کسی تصدیق شدہ مفت API پر دستیاب نہیں — صرف حقیقی محفوظ ریکارڈز دکھائے جاتے ہیں۔'
+              : 'Historical Pakistan local Sarafa / Karachi Board archives are not provided by a verified free API — only real collected snapshots are shown.'
+            : undefined
+        }
         calculatorSlot={
           <div className="space-y-4">
             {/* Country-Specific Karats & Weight Unit Rates */}
@@ -358,7 +504,14 @@ export function GoldTool({
                     <p className="text-xs sm:text-sm font-bold text-[#171717] tabular-nums mt-0.5 truncate">
                       {rate24kPerGram > 0 ? formatMoney(card.price, currency) : t.unavailable}
                     </p>
-                    <p className="text-[10px] text-[#777777] tabular-nums">{card.grams.toFixed(2)} g</p>
+                    <p className="text-[10px] text-[#777777] tabular-nums">
+                      {card.grams.toFixed(2)} g
+                      {(isSelectedKaratDerived || (isPK && card.unit === 'gram')) && (
+                        <span className="ms-1 text-[#C25E00] font-medium">
+                          ({isUr ? 'مشتق' : 'Derived'})
+                        </span>
+                      )}
+                    </p>
                   </button>
                 ))}
               </div>

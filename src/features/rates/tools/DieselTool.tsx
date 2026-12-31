@@ -21,7 +21,11 @@ import {
   getOgraPdfUrl,
 } from '../../../services/rates/rates';
 import {
+  classifySourceName,
   computePriceReportStats,
+  formatPktDateTime,
+  getClassificationLabel,
+  getTodayPktISO,
   loadCachedPriceHistory,
   syncPakistanDieselHistory,
 } from '../../../services/storage/marketHistory';
@@ -173,26 +177,39 @@ export function DieselTool({
     setNotes('');
   };
 
-  const todayFormatted = formatDateDDMMYYYY(getTodayISO());
-  const lastVerifiedText = dieselMeta?.lastVerifiedAt
-    ? formatRelativeTime(dieselMeta.lastVerifiedAt, settings.language)
-    : dieselEntry?.fetchedAt
-      ? formatRelativeTime(dieselEntry.fetchedAt, settings.language)
-      : undefined;
+  const todayFormatted = `${formatDateDDMMYYYY(getTodayPktISO())} PKT`;
+  const lastVerifiedTs = dieselMeta?.lastVerifiedAt ?? dieselEntry?.fetchedAt;
+  const lastVerifiedText = lastVerifiedTs
+    ? `${formatPktDateTime(lastVerifiedTs, settings.language)} (${formatRelativeTime(lastVerifiedTs, settings.language)})`
+    : undefined;
+
+  const dieselClass = dieselEntry
+    ? classifySourceName(dieselEntry.sourceName, dieselEntry.sourceUrl ?? ograPdfUrl)
+    : 'unavailable';
+  const dieselClassLabel = getClassificationLabel(dieselClass, settings.language);
+  const dieselIsVerifiedOfficial =
+    dieselClass === 'official' &&
+    Boolean(ograPdfUrl && /ogra\.org\.pk/i.test(ograPdfUrl)) &&
+    !dieselEntry?.isStale &&
+    !dieselMeta?.discrepancy;
 
   const badgeText = !isPK
     ? t.noLocalFuelApi
-    : dieselMeta?.discrepancy
-      ? dieselMeta.mirrorMatched === false
-        ? isUr
-          ? 'ذرائع میں تضاد / تصدیق درکار'
-          : 'Cross-Check Flagged'
-        : t.cachedStaleWarning
-      : dieselEntry?.isStale
-        ? t.cachedStaleWarning
-        : isUr
-          ? 'اوگرا حوالہ (2 ذرائع سے تصدیق شدہ)'
-          : 'OGRA Ref. (Cross-Checked)';
+    : !dieselEntry || pricePerUnit <= 0
+      ? t.unavailable
+      : dieselMeta?.discrepancy
+        ? dieselMeta.mirrorMatched === false
+          ? isUr
+            ? 'ذرائع میں تضاد / تصدیق درکار'
+            : 'Cross-Check Flagged'
+          : t.cachedStaleWarning
+        : dieselEntry.isStale
+          ? t.cachedStaleWarning
+          : dieselIsVerifiedOfficial
+            ? isUr
+              ? 'سرکاری OGRA PDF ریٹ'
+              : 'Official OGRA PDF'
+            : dieselClassLabel;
 
   return (
     <div className="space-y-4">
@@ -243,9 +260,17 @@ export function DieselTool({
         previousDateText={dailyStats.previous ? formatDateDDMMYYYY(dailyStats.previous.date) : null}
         unitLabel={isPK ? 'High Speed Diesel (HSD) · PKR / Litre' : `${settings.currency} / ${unitLabel}`}
         rateTypeBadge={badgeText}
+        classificationLabel={isPK ? dieselClassLabel : undefined}
         sourceName={
           dieselEntry?.sourceName ||
-          (isPK ? 'OilPrices.pk + GitHub Mirror (Parsed OGRA PDF)' : t.noLocalFuelApi)
+          (isPK ? 'Unavailable (No verified OGRA notification)' : t.noLocalFuelApi)
+        }
+        effectiveDateText={
+          isPK && dieselEntry
+            ? dieselEntry.sourceUpdatedAt
+              ? formatDateDDMMYYYY(dieselEntry.sourceUpdatedAt)
+              : isUr ? 'نامعلوم' : 'Not provided'
+            : undefined
         }
         todayDateText={todayFormatted}
         lastUpdatedText={lastVerifiedText}
@@ -274,20 +299,22 @@ export function DieselTool({
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
-                  {dieselMeta?.mirrorMatched && !dieselMeta?.discrepancy ? (
+                  {dieselIsVerifiedOfficial ? (
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0B7A43]" />
                       <span className="text-[#0B7A43]">
                         {isUr
-                          ? 'سرکاری OGRA (ogra.org.pk) نوٹیفیکیشن — دن میں 3 بار چیک'
-                          : 'Official OGRA (ogra.org.pk) notification — updated 3x daily'}
+                          ? 'سرکاری OGRA (ogra.org.pk) نوٹیفکیشن PDF سے تصدیق شدہ'
+                          : 'Verified from official OGRA (ogra.org.pk) notification PDF'}
                       </span>
                     </>
                   ) : (
                     <>
                       <AlertTriangle className="w-3.5 h-3.5 text-[#F97316]" />
                       <span className="text-[#EA580C]">
-                        {isUr ? 'آخری تصدیق شدہ OGRA ریٹ' : 'Last verified official OGRA rate'}
+                        {isUr
+                          ? `${dieselClassLabel} — اصل OGRA PDF سے تصدیق کریں`
+                          : `${dieselClassLabel} — verify against official OGRA PDF`}
                       </span>
                     </>
                   )}

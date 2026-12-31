@@ -15,6 +15,31 @@ export type RashanCity = (typeof RASHAN_CITIES)[number];
 
 export type RashanCategoryId = 'sabzi' | 'phal' | 'gas_bijli' | 'rashan';
 
+export type RashanUnitKind =
+  | 'per_kg'
+  | 'per_dozen'
+  | 'per_litre'
+  | 'per_pack'
+  | 'per_unit'
+  | 'per_mmbtu';
+
+export type RashanSourceClassification =
+  | 'official'
+  | 'private_mirror'
+  | 'private_aggregator'
+  | 'international_spot'
+  | 'derived'
+  | 'estimate'
+  | 'unavailable';
+
+export type RashanDataStatus =
+  | 'official'
+  | 'private'
+  | 'estimated'
+  | 'derived'
+  | 'stale'
+  | 'unavailable';
+
 export interface RashanItem {
   id: string;
   slug: string;
@@ -22,6 +47,10 @@ export interface RashanItem {
   nameEn: string;
   nameUr: string;
   unit: string;
+  unitKind?: RashanUnitKind;
+  packSize?: string;
+  surveyPackSize?: string;
+  conversionNote?: string;
 }
 
 export const RASHAN_CITY_PROVINCE: Record<RashanCity, string> = {
@@ -49,6 +78,20 @@ export interface RashanRateRecord {
   cadence?: RashanCadence;
   outOfSeason?: boolean;
   sourceUrl?: string;
+  sourceName?: string;
+  sourceClassification?: RashanSourceClassification;
+  dataStatus?: RashanDataStatus;
+  isOfficial?: boolean;
+  isDerived?: boolean;
+  isAvailable?: boolean;
+  isStale?: boolean;
+  priceType?: 'bachat_bazaar_retail' | 'wholesale_mandi' | 'retail_survey';
+  wholesalePrice?: number | null;
+  ocrConfidence?: number;
+  packSize?: string;
+  surveyPackSize?: string;
+  note?: string;
+  unavailableReason?: string;
 }
 
 export const RASHAN_FAVORITES_STORAGE_KEY = 'apna_hisab_daily_rashan_favorites_v1';
@@ -91,38 +134,100 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
   { id: 'phal_nashpati', slug: 'nashpati', category: 'phal', nameEn: 'Nashpati', nameUr: 'ناشپاتی', unit: 'kg' },
   { id: 'phal_khajoor', slug: 'khajoor', category: 'phal', nameEn: 'Khajoor', nameUr: 'کھجور', unit: 'kg' },
 
-  // Gas Bijli (9 unique items — Petrol & Diesel come strictly from OGRA via /api/rates)
-  { id: 'util_petrol', slug: 'petrol', category: 'gas_bijli', nameEn: 'Petrol', nameUr: 'پیٹرول', unit: 'litre' },
-  { id: 'util_diesel', slug: 'diesel', category: 'gas_bijli', nameEn: 'Diesel', nameUr: 'ڈیزل', unit: 'litre' },
-  { id: 'util_hi_octane', slug: 'hi-octane', category: 'gas_bijli', nameEn: 'Hi-Octane', nameUr: 'ہائی آکٹین', unit: 'litre' },
-  { id: 'util_lpg_kg', slug: 'lpg-per-kg', category: 'gas_bijli', nameEn: 'LPG per kg', nameUr: 'ایل پی جی فی کلو', unit: 'kg' },
-  { id: 'util_lpg_cylinder', slug: 'lpg-cylinder', category: 'gas_bijli', nameEn: 'LPG Cylinder', nameUr: 'ایل پی جی سلنڈر', unit: '11.8 kg' },
-  { id: 'util_cng', slug: 'cng', category: 'gas_bijli', nameEn: 'CNG', nameUr: 'سی این جی', unit: 'kg' },
-  { id: 'util_mitti_ka_tel', slug: 'mitti-ka-tel', category: 'gas_bijli', nameEn: 'Mitti Ka Tel', nameUr: 'مٹی کا تیل', unit: 'litre' },
-  { id: 'util_bijli_unit', slug: 'bijli-unit', category: 'gas_bijli', nameEn: 'Bijli Unit', nameUr: 'بجلی یونٹ', unit: 'unit' },
-  { id: 'util_sui_gas_unit', slug: 'sui-gas-unit', category: 'gas_bijli', nameEn: 'Sui Gas Unit', nameUr: 'سوئی گیس یونٹ', unit: 'unit' },
+  // Gas Bijli (9 unique items — Petrol & Diesel come strictly from verified OGRA notifications)
+  { id: 'util_petrol', slug: 'petrol', category: 'gas_bijli', nameEn: 'Petrol', nameUr: 'پیٹرول', unit: 'litre', unitKind: 'per_litre' },
+  { id: 'util_diesel', slug: 'diesel', category: 'gas_bijli', nameEn: 'Diesel', nameUr: 'ڈیزل', unit: 'litre', unitKind: 'per_litre' },
+  { id: 'util_hi_octane', slug: 'hi-octane', category: 'gas_bijli', nameEn: 'Hi-Octane', nameUr: 'ہائی آکٹین', unit: 'litre', unitKind: 'per_litre' },
+  {
+    id: 'util_lpg_kg',
+    slug: 'lpg-per-kg',
+    category: 'gas_bijli',
+    nameEn: 'LPG per kg',
+    nameUr: 'ایل پی جی فی کلو',
+    unit: 'kg',
+    unitKind: 'per_kg',
+    surveyPackSize: '11.67 kg cylinder',
+    conversionNote: 'When sourced from PBS SPI, derived from 11.67 kg survey cylinder (÷11.67), not OGRA notified LPG rate.',
+  },
+  {
+    id: 'util_lpg_cylinder',
+    slug: 'lpg-cylinder',
+    category: 'gas_bijli',
+    nameEn: 'LPG Cylinder',
+    nameUr: 'ایل پی جی سلنڈر',
+    unit: '11.8 kg',
+    unitKind: 'per_pack',
+    packSize: '11.8 kg',
+    surveyPackSize: '11.67 kg cylinder',
+    conversionNote: 'Domestic 11.8 kg equivalent. When sourced from PBS SPI (11.67 kg survey cylinder), derived via per-kg rate — not OGRA notified LPG price.',
+  },
+  { id: 'util_cng', slug: 'cng', category: 'gas_bijli', nameEn: 'CNG', nameUr: 'سی این جی', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'util_mitti_ka_tel', slug: 'mitti-ka-tel', category: 'gas_bijli', nameEn: 'Mitti Ka Tel', nameUr: 'مٹی کا تیل', unit: 'litre', unitKind: 'per_litre' },
+  { id: 'util_bijli_unit', slug: 'bijli-unit', category: 'gas_bijli', nameEn: 'Bijli Unit', nameUr: 'بجلی یونٹ', unit: 'unit', unitKind: 'per_unit', conversionNote: 'GOP uniform residential variable charge per kWh (unit).' },
+  { id: 'util_sui_gas_unit', slug: 'sui-gas-unit', category: 'gas_bijli', nameEn: 'Sui Gas Unit', nameUr: 'سوئی گیس یونٹ', unit: 'MMBTU', unitKind: 'per_mmbtu', conversionNote: 'PBS Weekly SPI Q1 gas charges per MMBTU.' },
 
   // Rashan (20 unique items)
-  { id: 'rashan_atta', slug: 'atta', category: 'rashan', nameEn: 'Atta', nameUr: 'آٹا', unit: '10 kg' },
-  { id: 'rashan_cheeni', slug: 'cheeni', category: 'rashan', nameEn: 'Cheeni', nameUr: 'چینی', unit: 'kg' },
-  { id: 'rashan_ghee', slug: 'ghee', category: 'rashan', nameEn: 'Ghee', nameUr: 'گھی', unit: 'kg' },
-  { id: 'rashan_cooking_oil', slug: 'cooking-oil', category: 'rashan', nameEn: 'Cooking Oil', nameUr: 'کوکنگ آئل', unit: 'litre' },
-  { id: 'rashan_basmati_chawal', slug: 'basmati-chawal', category: 'rashan', nameEn: 'Basmati Chawal', nameUr: 'باسمتی چاول', unit: 'kg' },
-  { id: 'rashan_aam_chawal', slug: 'aam-chawal', category: 'rashan', nameEn: 'Aam Chawal', nameUr: 'عام چاول', unit: 'kg' },
-  { id: 'rashan_daal_masoor', slug: 'daal-masoor', category: 'rashan', nameEn: 'Daal Masoor', nameUr: 'دال مسور', unit: 'kg' },
-  { id: 'rashan_daal_moong', slug: 'daal-moong', category: 'rashan', nameEn: 'Daal Moong', nameUr: 'دال مونگ', unit: 'kg' },
-  { id: 'rashan_daal_mash', slug: 'daal-mash', category: 'rashan', nameEn: 'Daal Mash', nameUr: 'دال ماش', unit: 'kg' },
-  { id: 'rashan_daal_chana', slug: 'daal-chana', category: 'rashan', nameEn: 'Daal Chana', nameUr: 'دال چنا', unit: 'kg' },
-  { id: 'rashan_besan', slug: 'besan', category: 'rashan', nameEn: 'Besan', nameUr: 'بیسن', unit: 'kg' },
-  { id: 'rashan_doodh', slug: 'doodh', category: 'rashan', nameEn: 'Doodh', nameUr: 'دودھ', unit: 'litre' },
-  { id: 'rashan_dahi', slug: 'dahi', category: 'rashan', nameEn: 'Dahi', nameUr: 'دہی', unit: 'kg' },
-  { id: 'rashan_anda', slug: 'anda', category: 'rashan', nameEn: 'Anda', nameUr: 'انڈے', unit: 'dozen' },
-  { id: 'rashan_chicken', slug: 'chicken', category: 'rashan', nameEn: 'Chicken', nameUr: 'مرغی', unit: 'kg' },
-  { id: 'rashan_bara_gosht', slug: 'bara-gosht', category: 'rashan', nameEn: 'Bara Gosht', nameUr: 'بڑا گوشت', unit: 'kg' },
-  { id: 'rashan_chhota_gosht', slug: 'chhota-gosht', category: 'rashan', nameEn: 'Chhota Gosht', nameUr: 'چھوٹا گوشت', unit: 'kg' },
-  { id: 'rashan_chai_patti', slug: 'chai-patti', category: 'rashan', nameEn: 'Chai Patti', nameUr: 'چائے پتی', unit: 'kg' },
-  { id: 'rashan_namak', slug: 'namak', category: 'rashan', nameEn: 'Namak', nameUr: 'نمک', unit: 'kg' },
-  { id: 'rashan_gur', slug: 'gur', category: 'rashan', nameEn: 'Gur', nameUr: 'گڑ', unit: 'kg' },
+  {
+    id: 'rashan_atta',
+    slug: 'atta',
+    category: 'rashan',
+    nameEn: 'Atta',
+    nameUr: 'آٹا',
+    unit: '10 kg',
+    unitKind: 'per_pack',
+    packSize: '10 kg',
+    surveyPackSize: '20 kg bag',
+    conversionNote: 'PBS surveys 20 kg Wheat Flour Bag; halved (×0.5) to 10 kg.',
+  },
+  { id: 'rashan_cheeni', slug: 'cheeni', category: 'rashan', nameEn: 'Cheeni', nameUr: 'چینی', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_ghee', slug: 'ghee', category: 'rashan', nameEn: 'Ghee', nameUr: 'گھی', unit: 'kg', unitKind: 'per_kg', surveyPackSize: '1 kg pouch' },
+  {
+    id: 'rashan_cooking_oil',
+    slug: 'cooking-oil',
+    category: 'rashan',
+    nameEn: 'Cooking Oil',
+    nameUr: 'کوکنگ آئل',
+    unit: 'litre',
+    unitKind: 'per_litre',
+    surveyPackSize: '5 litre tin',
+    conversionNote: 'PBS surveys 5 litre tin; converted (×0.2) to 1 litre.',
+  },
+  { id: 'rashan_basmati_chawal', slug: 'basmati-chawal', category: 'rashan', nameEn: 'Basmati Chawal', nameUr: 'باسمتی چاول', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_aam_chawal', slug: 'aam-chawal', category: 'rashan', nameEn: 'Aam Chawal', nameUr: 'عام چاول', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_daal_masoor', slug: 'daal-masoor', category: 'rashan', nameEn: 'Daal Masoor', nameUr: 'دال مسور', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_daal_moong', slug: 'daal-moong', category: 'rashan', nameEn: 'Daal Moong', nameUr: 'دال مونگ', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_daal_mash', slug: 'daal-mash', category: 'rashan', nameEn: 'Daal Mash', nameUr: 'دال ماش', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_daal_chana', slug: 'daal-chana', category: 'rashan', nameEn: 'Daal Chana', nameUr: 'دال چنا', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_besan', slug: 'besan', category: 'rashan', nameEn: 'Besan', nameUr: 'بیسن', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_doodh', slug: 'doodh', category: 'rashan', nameEn: 'Doodh', nameUr: 'دودھ', unit: 'litre', unitKind: 'per_litre' },
+  { id: 'rashan_dahi', slug: 'dahi', category: 'rashan', nameEn: 'Dahi', nameUr: 'دہی', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_anda', slug: 'anda', category: 'rashan', nameEn: 'Anda', nameUr: 'انڈے', unit: 'dozen', unitKind: 'per_dozen' },
+  { id: 'rashan_chicken', slug: 'chicken', category: 'rashan', nameEn: 'Chicken', nameUr: 'مرغی', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_bara_gosht', slug: 'bara-gosht', category: 'rashan', nameEn: 'Bara Gosht', nameUr: 'بڑا گوشت', unit: 'kg', unitKind: 'per_kg' },
+  { id: 'rashan_chhota_gosht', slug: 'chhota-gosht', category: 'rashan', nameEn: 'Chhota Gosht', nameUr: 'چھوٹا گوشت', unit: 'kg', unitKind: 'per_kg' },
+  {
+    id: 'rashan_chai_patti',
+    slug: 'chai-patti',
+    category: 'rashan',
+    nameEn: 'Chai Patti',
+    nameUr: 'چائے پتی',
+    unit: 'kg',
+    unitKind: 'per_kg',
+    surveyPackSize: '190 gm packet',
+    conversionNote: 'PBS surveys 190 gm packet; scaled (÷0.19) to 1 kg.',
+  },
+  {
+    id: 'rashan_namak',
+    slug: 'namak',
+    category: 'rashan',
+    nameEn: 'Namak',
+    nameUr: 'نمک',
+    unit: 'kg',
+    unitKind: 'per_kg',
+    surveyPackSize: '800 gm packet',
+    conversionNote: 'PBS surveys 800 gm packet; scaled (÷0.8) to 1 kg.',
+  },
+  { id: 'rashan_gur', slug: 'gur', category: 'rashan', nameEn: 'Gur', nameUr: 'گڑ', unit: 'kg', unitKind: 'per_kg' },
 ];
 
 export function deduplicateRashanItems(items: RashanItem[]): RashanItem[] {
@@ -223,6 +328,12 @@ export function buildOfficialGasBijliRates(
 
   for (const city of RASHAN_CITIES) {
     if (hasValidPetrol && petrolEntry) {
+      const isStale = Boolean(petrolEntry.isStale);
+      const isOfficialUrl =
+        typeof petrolEntry.sourceUrl === 'string' && /ogra\.org\.pk/i.test(petrolEntry.sourceUrl);
+      const sourceClassification: RashanSourceClassification = isOfficialUrl
+        ? 'official'
+        : 'private_aggregator';
       result[city].util_petrol = {
         itemId: 'util_petrol',
         city,
@@ -230,9 +341,21 @@ export function buildOfficialGasBijliRates(
         currency: 'PKR',
         date: extractEffectiveIsoDate(petrolEntry.sourceUpdatedAt),
         sourceUrl: petrolEntry.sourceUrl,
+        sourceName: petrolEntry.sourceName,
+        sourceClassification,
+        dataStatus: isStale ? 'stale' : isOfficialUrl ? 'official' : 'private',
+        isOfficial: isOfficialUrl,
+        isAvailable: true,
+        isStale,
       };
     }
     if (hasValidDiesel && dieselEntry) {
+      const isStale = Boolean(dieselEntry.isStale);
+      const isOfficialUrl =
+        typeof dieselEntry.sourceUrl === 'string' && /ogra\.org\.pk/i.test(dieselEntry.sourceUrl);
+      const sourceClassification: RashanSourceClassification = isOfficialUrl
+        ? 'official'
+        : 'private_aggregator';
       result[city].util_diesel = {
         itemId: 'util_diesel',
         city,
@@ -240,11 +363,83 @@ export function buildOfficialGasBijliRates(
         currency: 'PKR',
         date: extractEffectiveIsoDate(dieselEntry.sourceUpdatedAt),
         sourceUrl: dieselEntry.sourceUrl,
+        sourceName: dieselEntry.sourceName,
+        sourceClassification,
+        dataStatus: isStale ? 'stale' : isOfficialUrl ? 'official' : 'private',
+        isOfficial: isOfficialUrl,
+        isAvailable: true,
+        isStale,
       };
     }
   }
 
   return result;
+}
+
+/**
+ * Converts a RashanRateRecord + item definition into a Batch 1 common-rate-schema compatible object
+ * without modifying any existing consumer shape.
+ */
+export function toStandardizedRashanRecord(
+  item: RashanItem,
+  record?: RashanRateRecord | null
+) {
+  const isAvailable = Boolean(
+    record &&
+      typeof record.price === 'number' &&
+      Number.isFinite(record.price) &&
+      record.price > 0 &&
+      !record.outOfSeason
+  );
+  if (!isAvailable || !record || record.price === null) {
+    return {
+      price: null,
+      value: null,
+      unit: item.unit,
+      currency: 'PKR' as const,
+      effectiveDate: record?.date ?? null,
+      sourceName: record?.sourceName || 'Unavailable',
+      sourceUrl: record?.sourceUrl ?? null,
+      sourceClassification: 'unavailable' as RashanSourceClassification,
+      dataStatus: 'unavailable' as RashanDataStatus,
+      rateCategory: item.slug,
+      isOfficial: false,
+      isDerived: false,
+      isAvailable: false,
+      isStale: false,
+      unavailableReason:
+        record?.unavailableReason ||
+        (record?.outOfSeason ? 'Out of season' : 'Source unavailable'),
+    };
+  }
+
+  const classification: RashanSourceClassification =
+    record.sourceClassification ?? (record.isOfficial ? 'official' : 'private_aggregator');
+  const isOfficial = classification === 'official';
+  const dataStatus: RashanDataStatus =
+    record.dataStatus ?? (record.isStale ? 'stale' : isOfficial ? 'official' : record.isDerived ? 'derived' : 'private');
+
+  return {
+    price: record.price,
+    value: record.price,
+    unit: item.unit,
+    currency: 'PKR' as const,
+    effectiveDate: record.date ?? null,
+    sourceName: record.sourceName || 'Unspecified source',
+    sourceUrl: record.sourceUrl ?? null,
+    sourceClassification: classification,
+    dataStatus,
+    rateCategory: item.slug,
+    isOfficial,
+    isDerived: Boolean(record.isDerived || classification === 'derived'),
+    isAvailable: true,
+    isStale: Boolean(record.isStale || dataStatus === 'stale'),
+    ...(record.packSize || item.packSize ? { packSize: record.packSize || item.packSize } : {}),
+    ...(record.surveyPackSize || item.surveyPackSize
+      ? { surveyPackSize: record.surveyPackSize || item.surveyPackSize }
+      : {}),
+    ...(record.note || item.conversionNote ? { note: record.note || item.conversionNote } : {}),
+  };
 }
 
 const OUT_OF_SEASON_PHAL_IDS = new Set([

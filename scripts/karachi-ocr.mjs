@@ -308,13 +308,64 @@ function parseDigits(rawText) {
   return n;
 }
 
+export const MIN_OCR_CONFIDENCE = 75;
+export const MIN_CROSS_CHECKED_CONFIDENCE = 55;
+export const CK_DEFAULT_PORTAL_URL = 'https://commissionerkarachi.gos.pk/price-list';
+
 /**
- * Safety check requested by user:
- * Reject if zero, blank, negative, > 2× last verified rate, or < 0.5× last verified rate.
+ * Conservative PKR plausibility bounds (per kg or per dozen for kela/malta/kinnow)
+ * used to catch malformed OCR digits even when no previous verified rate exists.
  */
-export function passesKarachiOcrSafetyCheck(candidate, prevRate) {
+export const CK_ITEM_BOUNDS = {
+  aloo: { min: 15, max: 300 },
+  pyaz: { min: 20, max: 500 },
+  tamatar: { min: 15, max: 600 },
+  adrak: { min: 80, max: 1500 },
+  lehsan: { min: 80, max: 1500 },
+  'hari-mirch': { min: 25, max: 800 },
+  'phool-gobhi': { min: 20, max: 500 },
+  'band-gobhi': { min: 15, max: 400 },
+  palak: { min: 15, max: 300 },
+  baingan: { min: 20, max: 450 },
+  kheera: { min: 20, max: 500 },
+  gajar: { min: 15, max: 400 },
+  matar: { min: 40, max: 800 },
+  bhindi: { min: 30, max: 800 },
+  'shimla-mirch': { min: 30, max: 800 },
+  mooli: { min: 15, max: 300 },
+  lauki: { min: 20, max: 450 },
+  lemon: { min: 40, max: 1200 },
+  seb: { min: 60, max: 1200 },
+  kela: { min: 30, max: 500 },
+  amrood: { min: 40, max: 600 },
+  anaar: { min: 100, max: 2000 },
+  angoor: { min: 80, max: 1500 },
+  papita: { min: 40, max: 700 },
+  cheeku: { min: 40, max: 700 },
+  kharbooza: { min: 30, max: 600 },
+  tarbooz: { min: 20, max: 500 },
+  aam: { min: 60, max: 1200 },
+  malta: { min: 40, max: 700 },
+  kinnow: { min: 40, max: 800 },
+  nashpati: { min: 80, max: 1500 },
+  khajoor: { min: 150, max: 3000 },
+};
+
+/**
+ * Safety check:
+ * Reject if zero, blank, negative, malformed, outside item plausibility bounds,
+ * > 2× last verified rate, or < 0.5× last verified rate.
+ */
+export function passesKarachiOcrSafetyCheck(candidate, prevRate, slug = null) {
   if (typeof candidate !== 'number' || !Number.isFinite(candidate) || candidate <= 0) {
-    return { ok: false, reason: 'zero or blank' };
+    return { ok: false, reason: 'zero, blank, or malformed' };
+  }
+  const bounds = slug ? CK_ITEM_BOUNDS[slug] : null;
+  if (bounds && (candidate < bounds.min || candidate > bounds.max)) {
+    return {
+      ok: false,
+      reason: `implausible value ${candidate} outside expected range [${bounds.min}, ${bounds.max}]`,
+    };
   }
   if (typeof prevRate === 'number' && Number.isFinite(prevRate) && prevRate > 0) {
     if (candidate > prevRate * 2) {
@@ -328,8 +379,76 @@ export function passesKarachiOcrSafetyCheck(candidate, prevRate) {
 }
 
 /**
+ * Pure confidence & wholesale/retail consistency validator for one OCR cell reading.
+ * Never silently accepts low-confidence OCR values when Mandi cross-check is missing or disagrees.
+ */
+export function evaluateKarachiOcrCandidate({
+  candidate,
+  confidence,
+  prevRate = null,
+  mandiValue = null,
+  mandiConfidence = 0,
+  slug = null,
+  minConfidence = MIN_OCR_CONFIDENCE,
+  minCrossCheckedConfidence = MIN_CROSS_CHECKED_CONFIDENCE,
+}) {
+  const conf = typeof confidence === 'number' && Number.isFinite(confidence) ? confidence : 0;
+  const safety = passesKarachiOcrSafetyCheck(candidate, prevRate, slug);
+  if (!safety.ok) {
+    return { ok: false, crossChecked: false, reason: safety.reason };
+  }
+
+  const hasValidMandi =
+    typeof mandiValue === 'number' &&
+    Number.isFinite(mandiValue) &&
+    mandiValue > 0 &&
+    mandiConfidence >= minCrossCheckedConfidence;
+
+  if (conf < minCrossCheckedConfidence) {
+    return {
+      ok: false,
+      crossChecked: false,
+      reason: `OCR confidence too low (${Math.round(conf)}% < ${minCrossCheckedConfidence}%)`,
+    };
+  }
+
+  // Wholesale/retail inversion check whenever a valid Mandi wholesale figure is present
+  if (hasValidMandi) {
+    if (candidate < mandiValue * 0.9 || candidate > mandiValue * 1.6) {
+      return {
+        ok: false,
+        crossChecked: true,
+        reason: `Bachat Bazaar (${candidate}) inconsistent with Mandi wholesale (${mandiValue})`,
+      };
+    }
+  }
+
+  // Medium confidence (55–74%) requires independent corroboration from Mandi wholesale cell
+  if (conf < minConfidence) {
+    if (!hasValidMandi) {
+      return {
+        ok: false,
+        crossChecked: false,
+        reason: `low OCR confidence (${Math.round(conf)}% < ${minConfidence}%) without readable Mandi cross-check`,
+      };
+    }
+    const expectedBazaar = Math.floor(mandiValue * 1.15);
+    if (Math.abs(candidate - expectedBazaar) > 2) {
+      return {
+        ok: false,
+        crossChecked: true,
+        reason: `low OCR confidence (${Math.round(conf)}%) and mismatch with Mandi (${mandiValue} -> ~${expectedBazaar})`,
+      };
+    }
+    return { ok: true, crossChecked: true, reason: null };
+  }
+
+  return { ok: true, crossChecked: hasValidMandi, reason: null };
+}
+
+/**
  * Read a single cell using Tesseract with a clean primary threshold and, if ambiguous
- * or blank, a darker threshold fallback (helpful when faint watermarks or stamps overlap).
+ * or blank, darker/lighter threshold fallbacks (helpful when faint watermarks or stamps overlap).
  */
 async function readCellNumber(worker, PNG, img, x0, y0, x1, y1) {
   const thresholds = [135, 100, 165];
@@ -351,20 +470,15 @@ async function readCellNumber(worker, PNG, img, x0, y0, x1, y1) {
 }
 
 /**
- * OCR the Bachat Bazaar column (and optionally check against Mandi/Market columns)
- * for every mapped item in a Commissioner Karachi Vegetable or Fruit JPG buffer.
+ * OCR the Bachat Bazaar (retail) and Mandi (wholesale) columns for every mapped item
+ * in a Commissioner Karachi Vegetable or Fruit JPG buffer.
  *
  * @param {Buffer} jpegBuffer
  * @param {'veg'|'fruit'} kind
  * @param {Record<string, number|null>} prevRatesBySlug
- * @returns {Promise<{
- *   accepted: Record<string, { price: number, confidence: number, raw: string }>,
- *   rejected: Array<{ slug: string, raw: string|null, value: number|null, reason: string }>,
- *   rowCount: number,
- *   gridDetected: boolean
- * }>}
+ * @param {{ sourceUrl?: string|null, publicationDate?: string|null, minConfidence?: number }} meta
  */
-export async function ocrKarachiSheet(jpegBuffer, kind, prevRatesBySlug = {}) {
+export async function ocrKarachiSheet(jpegBuffer, kind, prevRatesBySlug = {}, meta = {}) {
   const { jpeg, PNG, createWorker, PSM } = loadOcrDeps();
   const img = jpeg.decode(jpegBuffer, { useTArray: true });
   const { vLines, rowBands } = detectTableGrid(img);
@@ -378,12 +492,22 @@ export async function ocrKarachiSheet(jpegBuffer, kind, prevRatesBySlug = {}) {
     );
   }
 
+  const sourceUrl = meta?.sourceUrl || null;
+  const publicationDate =
+    typeof meta?.publicationDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(meta.publicationDate)
+      ? meta.publicationDate
+      : null;
+  const minConfidence =
+    typeof meta?.minConfidence === 'number' ? meta.minConfidence : MIN_OCR_CONFIDENCE;
+
   const worker = await createWorker('eng', 1, {
     logger: () => {},
   });
 
   const accepted = {};
   const rejected = [];
+  const unavailable = {};
+  let confidenceSum = 0;
 
   try {
     await worker.setParameters({
@@ -393,54 +517,102 @@ export async function ocrKarachiSheet(jpegBuffer, kind, prevRatesBySlug = {}) {
 
     for (const [slug, pos] of Object.entries(rowMap)) {
       const band = rowBands[pos.row];
-      // Bachat Bazaar is the middle numeric column in both halves:
       //   left half:  [vLines[0]..vLines[1]=Market, vLines[1]..vLines[2]=Bachat Bazaar, vLines[2]..vLines[3]=Mandi]
       //   right half: [vLines[4]..vLines[5]=Market, vLines[5]..vLines[6]=Bachat Bazaar, vLines[6]..vLines[7]=Mandi]
       const x0 = pos.side === 'left' ? vLines[1] : vLines[5];
       const x1 = pos.side === 'left' ? vLines[2] : vLines[6];
+      const mx0 = pos.side === 'left' ? vLines[2] : vLines[6];
+      const mx1 = pos.side === 'left' ? vLines[3] : vLines[7];
 
       const prevRate = prevRatesBySlug[slug] ?? null;
       const hit = await readCellNumber(worker, PNG, img, x0, band.y0, x1, band.y1);
       const candidate = hit ? hit.value : null;
-      const safety = passesKarachiOcrSafetyCheck(candidate, prevRate);
+      const conf = hit ? hit.conf : 0;
 
-      if (safety.ok && candidate !== null) {
-        // Cross-check suspiciously low confidence against neighboring Mandi cell (Bazaar ≈ floor(Mandi * 1.15))
-        if (hit.conf < 70) {
-          const mx0 = pos.side === 'left' ? vLines[2] : vLines[6];
-          const mx1 = pos.side === 'left' ? vLines[3] : vLines[7];
-          const mandiHit = await readCellNumber(worker, PNG, img, mx0, band.y0, mx1, band.y1);
-          if (mandiHit && mandiHit.value > 0) {
-            const expectedBazaar = Math.floor(mandiHit.value * 1.15);
-            if (Math.abs(candidate - expectedBazaar) > 2) {
-              rejected.push({
-                slug,
-                raw: hit.raw,
-                value: candidate,
-                reason: `low OCR confidence (${Math.round(hit.conf)}%) and mismatch with Mandi (${mandiHit.value} -> ~${expectedBazaar})`,
-              });
-              continue;
-            }
-          }
-        }
-        accepted[slug] = { price: candidate, confidence: Math.round(hit.conf), raw: hit.raw };
+      // Always read neighboring Mandi wholesale cell when confidence isn't ultra-high (or for wholesale tracking)
+      const mandiHit = await readCellNumber(worker, PNG, img, mx0, band.y0, mx1, band.y1);
+      const mandiValue =
+        mandiHit && mandiHit.value > 0 && mandiHit.conf >= MIN_CROSS_CHECKED_CONFIDENCE
+          ? mandiHit.value
+          : null;
+
+      const verdict = evaluateKarachiOcrCandidate({
+        candidate,
+        confidence: conf,
+        prevRate,
+        mandiValue: mandiHit?.value ?? null,
+        mandiConfidence: mandiHit?.conf ?? 0,
+        slug,
+        minConfidence,
+      });
+
+      if (verdict.ok && candidate !== null) {
+        const roundedConf = Math.round(conf);
+        confidenceSum += roundedConf;
+        accepted[slug] = {
+          price: candidate,
+          retailPrice: candidate,
+          wholesalePrice: mandiValue,
+          priceType: 'bachat_bazaar_retail',
+          wholesalePriceType: mandiValue !== null ? 'mandi_wholesale' : null,
+          confidence: roundedConf,
+          mandiConfidence: mandiHit ? Math.round(mandiHit.conf) : null,
+          crossChecked: verdict.crossChecked,
+          raw: hit.raw,
+          sourceName: 'Commissioner Karachi Division (Official Price List OCR)',
+          sourceUrl,
+          publicationDate,
+          dataStatus: 'official',
+          isOfficial: true,
+        };
       } else {
+        const reason = verdict.reason || 'unreadable';
         rejected.push({
           slug,
           raw: hit?.raw ?? null,
           value: candidate,
-          reason: safety.reason || 'unreadable',
+          confidence: Math.round(conf),
+          wholesaleValue: mandiValue,
+          reason,
         });
+        unavailable[slug] = {
+          price: null,
+          value: null,
+          retailPrice: null,
+          wholesalePrice: mandiValue,
+          dataStatus: 'unavailable',
+          isAvailable: false,
+          isOfficial: false,
+          sourceName: 'Commissioner Karachi Division (Official Price List OCR)',
+          sourceUrl,
+          publicationDate,
+          unavailableReason: reason,
+        };
       }
     }
   } finally {
     await worker.terminate();
   }
 
+  const totalMapped = Object.keys(rowMap).length;
+  const acceptedCount = Object.keys(accepted).length;
+
   return {
     accepted,
     rejected,
+    unavailable,
     rowCount: rowBands.length,
     gridDetected: true,
+    sourceUrl,
+    publicationDate,
+    stats: {
+      totalMapped,
+      acceptedCount,
+      rejectedCount: rejected.length,
+      unavailableCount: Object.keys(unavailable).length,
+      avgConfidence: acceptedCount > 0 ? Math.round(confidenceSum / acceptedCount) : null,
+      minConfidenceThreshold: minConfidence,
+      minCrossCheckedConfidence: MIN_CROSS_CHECKED_CONFIDENCE,
+    },
   };
 }

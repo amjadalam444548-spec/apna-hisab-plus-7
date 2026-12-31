@@ -3,7 +3,9 @@ import {
   RASHAN_ITEMS,
   type RashanCadence,
   type RashanCity,
+  type RashanDataStatus,
   type RashanRateRecord,
+  type RashanSourceClassification,
 } from './dailyRashan';
 
 export interface RatesJsonItem {
@@ -15,7 +17,25 @@ export interface RatesJsonItem {
   cadence?: RashanCadence;
   outOfSeason?: boolean;
   sourceUrl?: string | null;
+  sourceClassification?: RashanSourceClassification;
+  dataStatus?: RashanDataStatus;
+  isOfficial?: boolean;
+  isDerived?: boolean;
+  isStale?: boolean;
+  sourceName?: string;
+  priceType?: 'bachat_bazaar_retail' | 'wholesale_mandi' | 'retail_survey';
+  wholesalePrice?: number | null;
+  ocrConfidence?: number;
+  notificationId?: string;
+  surveyPackSize?: string;
+  packSize?: string;
+  note?: string;
+  unavailableReason?: string;
 }
+
+export type HydratedRashanRateRecord = RashanRateRecord & {
+  notificationId?: string;
+};
 
 export interface HajjRatesInfo {
   totalCostPkr: number;
@@ -152,6 +172,88 @@ const SLUG_TO_ITEM_ID: Record<string, string> = Object.fromEntries(
   RASHAN_ITEMS.map((item) => [item.slug, item.id])
 );
 
+const VALID_PRICE_TYPES = new Set(['bachat_bazaar_retail', 'wholesale_mandi', 'retail_survey']);
+
+/**
+ * Maps a single RatesJsonItem into a RashanRateRecord while forwarding only
+ * provenance metadata actually present in the JSON payload.
+ * Never invents missing metadata or infers official status without evidence.
+ */
+function mapJsonItemToRashanRecord(
+  itemId: string,
+  city: RashanCity,
+  entry: RatesJsonItem,
+  defaultCadence: RashanCadence
+): HydratedRashanRateRecord {
+  const price = typeof entry.rate === 'number' && Number.isFinite(entry.rate) ? entry.rate : null;
+  const record: HydratedRashanRateRecord = {
+    itemId,
+    city,
+    price,
+    previousPrice:
+      typeof entry.previousRate === 'number' && Number.isFinite(entry.previousRate)
+        ? entry.previousRate
+        : null,
+    changeAmount: typeof entry.changeAmount === 'number' ? entry.changeAmount : 0,
+    currency: 'PKR',
+    date: entry.date ?? null,
+    cadence: entry.cadence ?? defaultCadence,
+    outOfSeason: Boolean(entry.outOfSeason),
+    sourceUrl: entry.sourceUrl ?? undefined,
+  };
+
+  if (typeof entry.sourceName === 'string' && entry.sourceName.trim()) {
+    record.sourceName = entry.sourceName;
+  }
+  if (entry.sourceClassification !== undefined) {
+    record.sourceClassification = entry.sourceClassification;
+  }
+  if (entry.dataStatus !== undefined) {
+    record.dataStatus = entry.dataStatus;
+  }
+  if (typeof entry.isOfficial === 'boolean') {
+    record.isOfficial = entry.isOfficial;
+  }
+  if (typeof entry.isDerived === 'boolean') {
+    record.isDerived = entry.isDerived;
+  }
+  if (typeof entry.isStale === 'boolean') {
+    record.isStale = entry.isStale;
+  }
+  if (entry.priceType && VALID_PRICE_TYPES.has(entry.priceType)) {
+    record.priceType = entry.priceType;
+  }
+  if (
+    entry.wholesalePrice === null ||
+    (typeof entry.wholesalePrice === 'number' && Number.isFinite(entry.wholesalePrice))
+  ) {
+    record.wholesalePrice = entry.wholesalePrice;
+  }
+  if (typeof entry.ocrConfidence === 'number' && Number.isFinite(entry.ocrConfidence)) {
+    record.ocrConfidence = entry.ocrConfidence;
+  }
+  if (typeof entry.notificationId === 'string' && entry.notificationId.trim()) {
+    record.notificationId = entry.notificationId;
+  }
+  if (typeof entry.surveyPackSize === 'string' && entry.surveyPackSize.trim()) {
+    record.surveyPackSize = entry.surveyPackSize;
+  }
+  if (typeof entry.packSize === 'string' && entry.packSize.trim()) {
+    record.packSize = entry.packSize;
+  }
+  if (typeof entry.note === 'string' && entry.note.trim()) {
+    record.note = entry.note;
+  }
+  if (typeof entry.unavailableReason === 'string' && entry.unavailableReason.trim()) {
+    record.unavailableReason = entry.unavailableReason;
+  }
+  if (price === null && record.dataStatus === 'unavailable') {
+    record.isAvailable = false;
+  }
+
+  return record;
+}
+
 /**
  * Maps public/rates.json into the exact city-keyed structure used by Sabzi, Phal, Rashan, and Gas Bijli views.
  */
@@ -171,25 +273,16 @@ export function buildRatesByCityFromJson(
   if (!payload) return result;
 
   for (const city of RASHAN_CITIES) {
-    // 1. Gas Bijli (shared national official rates from OGRA/NEPRA)
+    // 1. Gas Bijli (shared national official/reference rates)
     for (const [slug, entry] of Object.entries(payload.gasBijli || {})) {
       const itemId = SLUG_TO_ITEM_ID[slug];
       if (!itemId || !entry) continue;
-      result[city][itemId] = {
+      result[city][itemId] = mapJsonItemToRashanRecord(
         itemId,
         city,
-        price: typeof entry.rate === 'number' && Number.isFinite(entry.rate) ? entry.rate : null,
-        previousPrice:
-          typeof entry.previousRate === 'number' && Number.isFinite(entry.previousRate)
-            ? entry.previousRate
-            : null,
-        changeAmount: typeof entry.changeAmount === 'number' ? entry.changeAmount : 0,
-        currency: 'PKR',
-        date: entry.date ?? null,
-        cadence: entry.cadence ?? 'daily',
-        outOfSeason: Boolean(entry.outOfSeason),
-        sourceUrl: entry.sourceUrl ?? undefined,
-      };
+        entry,
+        slug === 'cng' ? 'weekly' : 'daily'
+      );
     }
 
     // 2. City-specific Sabzi (18), Phal (14), Rashan (20)
@@ -200,21 +293,12 @@ export function buildRatesByCityFromJson(
       for (const [slug, entry] of Object.entries(map)) {
         const itemId = SLUG_TO_ITEM_ID[slug];
         if (!itemId || !entry) continue;
-        result[city][itemId] = {
+        result[city][itemId] = mapJsonItemToRashanRecord(
           itemId,
           city,
-          price: typeof entry.rate === 'number' && Number.isFinite(entry.rate) ? entry.rate : null,
-          previousPrice:
-            typeof entry.previousRate === 'number' && Number.isFinite(entry.previousRate)
-              ? entry.previousRate
-              : null,
-          changeAmount: typeof entry.changeAmount === 'number' ? entry.changeAmount : 0,
-          currency: 'PKR',
-          date: entry.date ?? null,
-          cadence: entry.cadence ?? (section === 'rashan' ? 'weekly' : 'daily'),
-          outOfSeason: Boolean(entry.outOfSeason),
-          sourceUrl: entry.sourceUrl ?? undefined,
-        };
+          entry,
+          section === 'rashan' ? 'weekly' : 'daily'
+        );
       }
     }
   }

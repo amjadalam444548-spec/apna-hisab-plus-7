@@ -137,6 +137,38 @@ interface PhalRatesViewProps {
  * - 2-column horizontal cards, strictly ONE item and ONE rate per card
  * - Unavailable / out-of-season items strictly render in grey with "Not Available ⊘"
  */
+function describePhalSource(record?: RashanRateRecord): string | null {
+  if (!record || typeof record.price !== 'number' || !Number.isFinite(record.price) || record.price <= 0) {
+    return null;
+  }
+  const url = String(record.sourceUrl ?? '').toLowerCase();
+  const priceTag =
+    record.priceType === 'wholesale_mandi'
+      ? 'Wholesale Mandi'
+      : record.priceType === 'bachat_bazaar_retail'
+        ? 'Bachat Retail'
+        : record.priceType === 'retail_survey'
+          ? 'Retail Survey'
+          : null;
+
+  if (url.includes('commissionerkarachi.gos.pk')) {
+    return `Comm. Karachi · ${priceTag ?? 'Official List'}`;
+  }
+  if (url.includes('pbs.gov.pk')) {
+    return `PBS SPI · ${priceTag ?? 'Retail Survey'}`;
+  }
+  if (url.includes('amis.pk')) {
+    return `AMIS · ${priceTag ?? 'Wholesale/Market'}`;
+  }
+  if (url.includes('zarat.kp.gov.pk')) {
+    return `KP Zarat · ${priceTag ?? 'Market Ref.'}`;
+  }
+  if (record.sourceName) {
+    return priceTag ? `${record.sourceName} · ${priceTag}` : record.sourceName;
+  }
+  return priceTag ?? 'Unclassified';
+}
+
 export function PhalRatesView({
   selectedCity,
   items,
@@ -205,12 +237,14 @@ export function PhalRatesView({
       {items.length > 0 ? (
         <div className="grid grid-cols-2 gap-2 items-stretch">
           {items.map((item) => {
+            const record = ratesByCity?.[selectedCity]?.[item.id];
             const resolved = resolveRashanRate(item.id, selectedCity, ratesByCity);
             const cadenceLabel = formatCadenceLabel(resolved.cadence);
             const isFav = favorites.includes(item.id);
             const photo = REAL_PHAL_PHOTOS[item.id];
             const usePhoto = Boolean(photo && !imgErrors[item.id]);
             const unavailable = !resolved.available;
+            const sourceLabel = describePhalSource(record);
 
             return (
               <article
@@ -281,6 +315,11 @@ export function PhalRatesView({
                           / {item.unit}
                         </span>
                       </p>
+                      {sourceLabel && (
+                        <p className="text-[8.5px] font-semibold text-[#4B5563] mt-0.5 truncate">
+                          {sourceLabel}
+                        </p>
+                      )}
                       <div className="mt-1 flex items-center justify-between gap-1">
                         <span className="inline-flex items-center gap-1 text-[9.5px] text-[#6B7280] tabular-nums whitespace-nowrap">
                           <Calendar className="w-2.5 h-2.5 shrink-0" />
@@ -341,6 +380,9 @@ export function PhalRatesView({
           </p>
         </div>
       )}
+      <p className="text-[10.5px] text-[#4B5563] bg-[#FFF8F0] border border-[#EAE2CE] rounded-xl px-3 py-2 leading-snug">
+        Wholesale Mandi rates and Retail / Survey rates (Bachat Bazaar / PBS SPI) are distinct categories and labeled per card. Out-of-season items are never shown as 0.
+      </p>
     </section>
   );
 }

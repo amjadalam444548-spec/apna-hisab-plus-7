@@ -10,12 +10,16 @@ import {
 } from 'lucide-react';
 import type { Language, PriceHistoryRecord } from '../../../core/types/types';
 import {
+  addDaysISO,
   computePriceReportStats,
+  detectMixedSeries,
   filterRecordsByRange,
+  getHistorySeriesKey,
+  getHistorySeriesLabel,
+  getTodayPktISO,
   type RangePreset,
 } from '../../../services/storage/marketHistory';
 import { formatDateDDMMYYYY } from '../../../services/calculations/savingsAccounting';
-import { getTodayISO } from '../../../services/calculations/accounting';
 
 interface MonthlyPriceReportProps {
   title: string;
@@ -52,21 +56,19 @@ export function MonthlyPriceReport({
   const isUr = lang === 'ur';
   const rawGradId = useId();
   const gradId = `grad-${rawGradId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const todayPktIso = getTodayPktISO();
   const [preset, setPreset] = useState<RangePreset>('30d');
-  const [customStart, setCustomStart] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 29);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  });
-  const [customEnd, setCustomEnd] = useState(() => getTodayISO());
+  const [customStart, setCustomStart] = useState(() => addDaysISO(todayPktIso, -29));
+  const [customEnd, setCustomEnd] = useState(() => todayPktIso);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [showAllRows, setShowAllRows] = useState(false);
 
   const filtered = useMemo(
-    () => filterRecordsByRange(records, preset, customStart, customEnd),
-    [records, preset, customStart, customEnd]
+    () => filterRecordsByRange(records, preset, customStart, customEnd, todayPktIso),
+    [records, preset, customStart, customEnd, todayPktIso]
   );
 
+  const mixedReport = useMemo(() => detectMixedSeries(filtered), [filtered]);
   const stats = useMemo(() => computePriceReportStats(filtered), [filtered]);
 
   const isIncomplete30d = preset === '30d' && filtered.length < expectedMinFor30d;
@@ -244,12 +246,26 @@ export function MonthlyPriceReport({
         </div>
       )}
 
-      {/* Honest Data Completeness / Error Notice */}
-      {(error || isIncomplete30d) && (
+      {/* Honest Data Completeness / Mixed Series / Error Notice */}
+      {(error || isIncomplete30d || mixedReport.isMixed || mixedReport.hasUnclassified) && (
         <div className="flex items-start gap-2 text-xs text-[#777777] bg-[#FFF8F0] border border-[#C4E2D2] rounded-xl p-2.5">
           <AlertCircle className="w-4 h-4 text-[#F97316] shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             {error && <p className="text-[#EA580C] font-semibold">{error}</p>}
+            {mixedReport.isMixed && (
+              <p className="text-[#92400E] font-medium">
+                {isUr
+                  ? `مختلف ذرائع شامل ہیں (${mixedReport.seriesKeys.map((k) => getHistorySeriesLabel(k, lang)).join('، ')})۔`
+                  : `Mixed source types detected (${mixedReport.seriesKeys.map((k) => getHistorySeriesLabel(k, lang)).join(', ')}).`}
+              </p>
+            )}
+            {!mixedReport.isMixed && mixedReport.hasUnclassified && (
+              <p>
+                {isUr
+                  ? 'کچھ پرانے ریکارڈز کی درجہ بندی دستیاب نہیں ہے۔'
+                  : 'Some legacy records lack verified source classification.'}
+              </p>
+            )}
             {isIncomplete30d && (
               <p>
                 {incompleteNote ||
@@ -284,6 +300,10 @@ export function MonthlyPriceReport({
               <div>
                 <span className="font-bold text-[#087A43] tabular-nums">
                   {formatDateDDMMYYYY(inspected.rec.date)}
+                </span>
+                <span className="text-[#777777] mx-1.5">·</span>
+                <span className="text-[#525252] font-medium">
+                  {getHistorySeriesLabel(getHistorySeriesKey(inspected.rec), lang)}
                 </span>
                 <span className="text-[#777777] mx-1.5">·</span>
                 <span className="text-[#777777]">{inspected.rec.sourceName}</span>
@@ -574,9 +594,14 @@ export function MonthlyPriceReport({
                 key={row.rec.id}
                 className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs bg-white"
               >
-                <span className="font-semibold text-[#171717] tabular-nums">
-                  {formatDateDDMMYYYY(row.rec.date)}
-                </span>
+                <div className="min-w-0">
+                  <span className="font-semibold text-[#171717] tabular-nums block">
+                    {formatDateDDMMYYYY(row.rec.date)}
+                  </span>
+                  <span className="text-[10px] text-[#777777] block truncate" title={row.rec.sourceName}>
+                    {getHistorySeriesLabel(getHistorySeriesKey(row.rec), lang)}
+                  </span>
+                </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="font-bold text-[#171717] tabular-nums">
                     {formatPrice(row.rec.price)}

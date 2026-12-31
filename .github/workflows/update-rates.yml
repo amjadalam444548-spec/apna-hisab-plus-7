@@ -29,21 +29,75 @@ jobs:
           node-version: '20'
 
       - name: Install OCR dependencies
-        continue-on-error: true
         run: |
           mkdir -p /tmp/ck-ocr-deps
           printf '{}\n' > /tmp/ck-ocr-deps/package.json
           npm --prefix /tmp/ck-ocr-deps install --no-audit --no-fund --no-save --legacy-peer-deps tesseract.js jpeg-js pngjs
 
-      - name: Fetch official government & market rates
+      - name: Fetch rates into safe staging file
         env:
           OCR_DEPS_DIR: /tmp/ck-ocr-deps
-        run: node scripts/fetch-rates.mjs
-
-      - name: Commit and push updated public/rates.json
         run: |
+          set -euo pipefail
+          cp public/rates.json /tmp/rates.previous.json
+          restore_prev() {
+            if [ -f /tmp/rates.previous.json ]; then
+              cp /tmp/rates.previous.json public/rates.json
+            fi
+          }
+          trap restore_prev EXIT
+
+          node scripts/fetch-rates.mjs 2>&1 | tee /tmp/fetch-rates.log
+          cp public/rates.json /tmp/rates.candidate.json
+          # restore_prev trap immediately restores previous public/rates.json until validation passes
+
+      - name: Validate candidate rates and promote if valid & changed
+        id: validate
+        run: |
+          set -euo pipefail
+          node scripts/validate-rates.mjs \
+            --candidate /tmp/rates.candidate.json \
+            --previous /tmp/rates.previous.json \
+            --fetch-log /tmp/fetch-rates.log \
+            --summary-out /tmp/rates-summary.md \
+            --diff-out /tmp/rates-diff.json \
+            --promote-to public/rates.json
+
+          FETCH_STATUS="$(node -e "const d = require('/tmp/rates-diff.json'); console.log(d.fetchStatus || 'unknown');")"
+          PROMOTED="$(node -e "const d = require('/tmp/rates-diff.json'); console.log(d.promoted ? 'true' : 'false');")"
+          echo "fetch_status=${FETCH_STATUS}" >> "$GITHUB_OUTPUT"
+          echo "promoted=${PROMOTED}" >> "$GITHUB_OUTPUT"
+
+          if [ "${FETCH_STATUS}" = "partial" ]; then
+            echo "::warning title=Partial Rate Source Failure::One or more external rate sources failed or returned stale/OCR-flagged data. Valid existing data was preserved; inspect the workflow summary."
+          fi
+
+      - name: Publish workflow summary
+        if: always()
+        run: |
+          if [ -f /tmp/rates-summary.md ]; then
+            cat /tmp/rates-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## Apna Hisab Plus Rate Update Summary"
+              echo ""
+              echo "**Status:** ❌ FAILED before validation summary was generated."
+              if [ -f /tmp/fetch-rates.log ]; then
+                echo ""
+                echo "### Last Fetch Log Lines"
+                echo '```'
+                tail -n 40 /tmp/fetch-rates.log
+                echo '```'
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit and push validated public/rates.json
+        if: steps.validate.outputs.promoted == 'true'
+        run: |
+          set -euo pipefail
           if git diff --quiet public/rates.json; then
-            echo "No rate changes detected."
+            echo "No meaningful rate changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"

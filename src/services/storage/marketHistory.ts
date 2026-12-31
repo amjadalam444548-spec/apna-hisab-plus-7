@@ -1,10 +1,58 @@
 import type { PriceAssetKey, PriceHistoryRecord } from '../../core/types/types';
-import { getTodayISO, TOLA_TO_GRAMS, TROY_OUNCE_TO_GRAMS } from '../calculations/accounting';
+import { TOLA_TO_GRAMS, TROY_OUNCE_TO_GRAMS } from '../calculations/accounting';
 import { dbApi } from './db';
 
 export type RangePreset = '7d' | '15d' | '30d' | 'custom';
 export type MarketPeriod = 'daily' | 'weekly' | 'monthly' | 'yearly';
 export type TrendDirection = 'up' | 'down' | 'stable' | 'none';
+
+export type SourceClassification =
+  | 'official'
+  | 'private_mirror'
+  | 'international_spot'
+  | 'mid_market'
+  | 'open_market_buy'
+  | 'open_market_sell'
+  | 'derived'
+  | 'estimate'
+  | 'unclassified'
+  | 'unavailable';
+
+export type GoldSeriesType =
+  | 'local_sarafa_mirror'
+  | 'local_karachi_board'
+  | 'international_xau_spot'
+  | 'derived_karat'
+  | 'unclassified';
+
+export type CurrencySeriesType =
+  | 'sbp_interbank_mirror'
+  | 'open_market_buy'
+  | 'open_market_sell'
+  | 'international_mid_market'
+  | 'unclassified';
+
+export interface PartitionedGoldHistory {
+  localSarafaMirror: PriceHistoryRecord[];
+  localKarachiBoard: PriceHistoryRecord[];
+  internationalXauSpot: PriceHistoryRecord[];
+  derivedKarat: PriceHistoryRecord[];
+  unclassified: PriceHistoryRecord[];
+}
+
+export interface PartitionedCurrencyHistory {
+  sbpInterbankMirror: PriceHistoryRecord[];
+  openMarketBuy: PriceHistoryRecord[];
+  openMarketSell: PriceHistoryRecord[];
+  internationalMidMarket: PriceHistoryRecord[];
+  unclassified: PriceHistoryRecord[];
+}
+
+export interface MixedSeriesReport {
+  isMixed: boolean;
+  seriesKeys: string[];
+  hasUnclassified: boolean;
+}
 
 export interface PeriodComparison {
   period: MarketPeriod;
@@ -43,18 +91,418 @@ export interface PriceReportStats {
   periodPct: number | null;
 }
 
-function addDaysISO(iso: string, delta: number): string {
+export const PKT_TIME_ZONE = 'Asia/Karachi';
+
+const SEPARATED_GOLD_LOCAL_KEY = 'ahp_hist_gold_local_pkr_tola_v1';
+const SEPARATED_GOLD_BOARD_KEY = 'ahp_hist_gold_karachi_board_v1';
+const SEPARATED_USD_INTERBANK_KEY = 'ahp_hist_usd_interbank_mirror_v1';
+const SEPARATED_USD_OPEN_BUY_KEY = 'ahp_hist_usd_open_buy_v1';
+const SEPARATED_USD_OPEN_SELL_KEY = 'ahp_hist_usd_open_sell_v1';
+
+/**
+ * Returns the current calendar date in Pakistan Standard Time (Asia/Karachi, UTC+5)
+ * as YYYY-MM-DD, independent of the visitor's browser timezone.
+ */
+export function getTodayPktISO(input: Date | number = Date.now()): string {
+  const dt = input instanceof Date ? input : new Date(input);
+  if (!Number.isFinite(dt.getTime())) {
+    return getTodayPktISO(Date.now());
+  }
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: PKT_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(dt);
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+  if (year && month && day) return `${year}-${month}-${day}`;
+  // Safe UTC+5 fallback if formatToParts is unexpectedly unavailable
+  const shifted = new Date(dt.getTime() + 5 * 60 * 60 * 1000);
+  return shifted.toISOString().slice(0, 10);
+}
+
+/**
+ * Validates and extracts a strict YYYY-MM-DD ISO date prefix.
+ * Returns null if missing or malformed — never substitutes today's date.
+ */
+export function extractValidIsoDate(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw.trim());
+  if (!match) return null;
+  const iso = match[1];
+  const [y, m, d] = iso.split('-').map(Number);
+  const check = new Date(Date.UTC(y, m - 1, d));
+  if (
+    check.getUTCFullYear() !== y ||
+    check.getUTCMonth() + 1 !== m ||
+    check.getUTCDate() !== d
+  ) {
+    return null;
+  }
+  return iso;
+}
+
+/**
+ * Formats an epoch timestamp strictly in Pakistan Standard Time (Asia/Karachi)
+ * with explicit PKT label.
+ */
+export function formatPktDateTime(
+  ts: number | null | undefined,
+  lang: string = 'en'
+): string {
+  if (!ts || !Number.isFinite(ts) || ts <= 0) {
+    return lang === 'ur' ? 'دستیاب نہیں' : 'Unavailable';
+  }
+  const locale = lang === 'ur' ? 'ur-PK' : 'en-GB';
+  const formatted = new Intl.DateTimeFormat(locale, {
+    timeZone: PKT_TIME_ZONE,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(ts));
+  return `${formatted} PKT`;
+}
+
+export function addDaysISO(iso: string, delta: number): string {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + delta));
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function getLastNDatesISO(days: number, endIso: string = getTodayISO()): string[] {
+export function getLastNDatesISO(days: number, endIso: string = getTodayPktISO()): string[] {
   const out: string[] = [];
   for (let i = days - 1; i >= 0; i--) {
     out.push(addDaysISO(endIso, -i));
   }
   return out;
+}
+
+/**
+ * Classifies a rate/history source honestly from its sourceName and optional sourceUrl.
+ * Never classifies a private mirror or aggregator as an official government source.
+ */
+export function classifySourceName(
+  sourceName?: string | null,
+  sourceUrl?: string | null
+): SourceClassification {
+  const name = String(sourceName ?? '').trim();
+  const url = String(sourceUrl ?? '').trim();
+
+  if (!name && !url) return 'unclassified';
+  if (/^unavailable$/i.test(name)) return 'unavailable';
+
+  // Explicit non-official indicators always take precedence over official body names in attribution text
+  if (/mirror|investify|oilprices\.pk|hamariweb|gold\.pk|github/i.test(name)) {
+    return 'private_mirror';
+  }
+  if (/open[\s-]?market.*buy|buy.*open[\s-]?market/i.test(name)) {
+    return 'open_market_buy';
+  }
+  if (/open[\s-]?market.*sell|sell.*open[\s-]?market/i.test(name)) {
+    return 'open_market_sell';
+  }
+  if (/xau|intl\.?\s*spot|international\s*spot|world\s*spot/i.test(name)) {
+    return 'international_spot';
+  }
+  if (/fawazahmed0|exchangerate-api|open\.er-api|mid[\s-]?market/i.test(name)) {
+    return 'mid_market';
+  }
+  if (/derived|calculated|converted|11\.67\s*kg/i.test(name)) {
+    return 'derived';
+  }
+  if (/estimate|reference\s*only/i.test(name)) {
+    return 'estimate';
+  }
+
+  // Official domains check
+  if (url) {
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      if (
+        host === 'ogra.org.pk' ||
+        host.endsWith('.ogra.org.pk') ||
+        host === 'pbs.gov.pk' ||
+        host.endsWith('.pbs.gov.pk') ||
+        host === 'sbp.org.pk' ||
+        host.endsWith('.sbp.org.pk') ||
+        host === 'commissionerkarachi.gos.pk' ||
+        host === 'zarat.kp.gov.pk'
+      ) {
+        return 'official';
+      }
+      if (host.includes('investify') || host.includes('oilprices.pk') || host.includes('gold.pk')) {
+        return 'private_mirror';
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }
+
+  if (/\bdirect\b.*\bogra\b|\bofficial\s+ogra\b|\bogra\s*\(ogra\.org\.pk\)|\bparsed\s+ogra\s+pdf\b/i.test(name)) {
+    return 'official';
+  }
+  if (/\bdirect\b.*\bsbp\b|\bsbp\s*\(sbp\.org\.pk\)/i.test(name)) {
+    return 'official';
+  }
+
+  return 'unclassified';
+}
+
+export function getClassificationLabel(cls: SourceClassification, lang: string = 'en'): string {
+  const isUr = lang === 'ur';
+  switch (cls) {
+    case 'official':
+      return isUr ? 'سرکاری (تصدیق شدہ)' : 'Official';
+    case 'private_mirror':
+      return isUr ? 'پرائیویٹ مرر' : 'Private Mirror';
+    case 'international_spot':
+      return isUr ? 'عالمی اسپاٹ (XAU)' : 'Intl. Spot (XAU)';
+    case 'mid_market':
+      return isUr ? 'انٹرنیشنل مڈ مارکیٹ' : 'Mid-Market FX';
+    case 'open_market_buy':
+      return isUr ? 'اوپن مارکیٹ خرید' : 'Open-Market Buy';
+    case 'open_market_sell':
+      return isUr ? 'اوپن مارکیٹ فروخت' : 'Open-Market Sell';
+    case 'derived':
+      return isUr ? 'محسوب شدہ (Derived)' : 'Derived';
+    case 'estimate':
+      return isUr ? 'تخمینہ' : 'Estimate';
+    case 'unavailable':
+      return isUr ? 'دستیاب نہیں' : 'Unavailable';
+    case 'unclassified':
+    default:
+      return isUr ? 'غیر درجہ بند / پرانا ریکارڈ' : 'Unclassified / Legacy';
+  }
+}
+
+export function classifyGoldHistoryRecord(
+  rec: Pick<PriceHistoryRecord, 'sourceName' | 'sourceUrl'>
+): GoldSeriesType {
+  const name = String(rec.sourceName ?? '').trim();
+  if (/xau|intl\.?\s*spot|international\s*spot|world\s*spot|fawazahmed0/i.test(name)) {
+    return 'international_xau_spot';
+  }
+  if (/derived|22k\s*derived|21k\s*derived|18k\s*derived/i.test(name)) {
+    return 'derived_karat';
+  }
+  if (/karachi\s*(sarafa\s*)?board|karachi\s*bullion/i.test(name)) {
+    return 'local_karachi_board';
+  }
+  if (/apgjsa|sarafa|investify|gold\.pk|hamariweb/i.test(name)) {
+    return 'local_sarafa_mirror';
+  }
+  return 'unclassified';
+}
+
+export function classifyCurrencyHistoryRecord(
+  rec: Pick<PriceHistoryRecord, 'sourceName' | 'sourceUrl'>
+): CurrencySeriesType {
+  const name = String(rec.sourceName ?? '').trim();
+  if (/open[\s-]?market.*buy|buy.*open[\s-]?market/i.test(name)) {
+    return 'open_market_buy';
+  }
+  if (/open[\s-]?market.*sell|sell.*open[\s-]?market/i.test(name)) {
+    return 'open_market_sell';
+  }
+  if (/fawazahmed0|exchangerate-api|open\.er-api|mid[\s-]?market/i.test(name)) {
+    return 'international_mid_market';
+  }
+  if (/sbp|interbank|investify/i.test(name)) {
+    return 'sbp_interbank_mirror';
+  }
+  return 'unclassified';
+}
+
+export function getHistorySeriesKey(rec: PriceHistoryRecord): string {
+  if (rec.asset === 'gold_pkr_tola' || rec.asset === 'gold_usd_gram') {
+    return classifyGoldHistoryRecord(rec);
+  }
+  if (rec.asset === 'usd_pkr') {
+    return classifyCurrencyHistoryRecord(rec);
+  }
+  return classifySourceName(rec.sourceName, rec.sourceUrl);
+}
+
+export function getHistorySeriesLabel(seriesKey: string, lang: string = 'en'): string {
+  const isUr = lang === 'ur';
+  switch (seriesKey) {
+    case 'local_sarafa_mirror':
+      return isUr ? 'پاکستان صرافہ / APGJSA مرر' : 'PK Sarafa / APGJSA Mirror';
+    case 'local_karachi_board':
+      return isUr ? 'کراچی صرافہ بورڈ' : 'Karachi Sarafa Board';
+    case 'international_xau_spot':
+      return isUr ? 'عالمی اسپاٹ XAU' : 'Intl. Spot XAU';
+    case 'derived_karat':
+      return isUr ? 'محسوب شدہ کیرٹ (24K سے)' : 'Derived Karat (from 24K)';
+    case 'sbp_interbank_mirror':
+      return isUr ? 'SBP انٹربینک مرر' : 'SBP Interbank Mirror';
+    case 'open_market_buy':
+      return isUr ? 'اوپن مارکیٹ خرید' : 'Open-Market Buy';
+    case 'open_market_sell':
+      return isUr ? 'اوپن مارکیٹ فروخت' : 'Open-Market Sell';
+    case 'international_mid_market':
+      return isUr ? 'انٹرنیشنل مڈ مارکیٹ FX' : 'Intl. Mid-Market FX';
+    default:
+      return getClassificationLabel(seriesKey as SourceClassification, lang);
+  }
+}
+
+export function detectMixedSeries(records: PriceHistoryRecord[]): MixedSeriesReport {
+  const keys = new Set<string>();
+  let hasUnclassified = false;
+  for (const r of records) {
+    if (!Number.isFinite(r.price) || r.price <= 0) continue;
+    const key = getHistorySeriesKey(r);
+    keys.add(key);
+    if (key === 'unclassified') hasUnclassified = true;
+  }
+  const seriesKeys = Array.from(keys);
+  return {
+    isMixed: seriesKeys.length > 1,
+    seriesKeys,
+    hasUnclassified,
+  };
+}
+
+function sortValidByDate(records: PriceHistoryRecord[]): PriceHistoryRecord[] {
+  const byDate = new Map<string, PriceHistoryRecord>();
+  for (const r of records) {
+    const validDate = extractValidIsoDate(r.date);
+    if (!validDate || !Number.isFinite(r.price) || r.price <= 0) continue;
+    const existing = byDate.get(validDate);
+    if (!existing || (r.fetchedAt ?? 0) >= (existing.fetchedAt ?? 0)) {
+      byDate.set(validDate, { ...r, date: validDate });
+    }
+  }
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function readSeparatedSeries(storageKey: string): PriceHistoryRecord[] {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return sortValidByDate(parsed as PriceHistoryRecord[]);
+  } catch {
+    return [];
+  }
+}
+
+function writeSeparatedSeries(storageKey: string, records: PriceHistoryRecord[], maxCount = 120): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    const deduped = sortValidByDate(records).slice(-maxCount);
+    window.localStorage.setItem(storageKey, JSON.stringify(deduped));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function upsertSeparatedRecord(
+  storageKey: string,
+  record: PriceHistoryRecord,
+  maxCount = 120
+): PriceHistoryRecord[] {
+  const current = readSeparatedSeries(storageKey);
+  const next = sortValidByDate([...current, record]).slice(-maxCount);
+  writeSeparatedSeries(storageKey, next, maxCount);
+  return next;
+}
+
+/**
+ * Separates gold history records into distinct, non-mixed series.
+ * Preserves legacy unclassified records without deleting or relabeling them.
+ */
+export function partitionGoldHistory(
+  legacyRecords: PriceHistoryRecord[],
+  extraLocalSarafa: PriceHistoryRecord[] = [],
+  extraKarachiBoard: PriceHistoryRecord[] = []
+): PartitionedGoldHistory {
+  const localSarafaMirror: PriceHistoryRecord[] = [...extraLocalSarafa];
+  const localKarachiBoard: PriceHistoryRecord[] = [...extraKarachiBoard];
+  const internationalXauSpot: PriceHistoryRecord[] = [];
+  const derivedKarat: PriceHistoryRecord[] = [];
+  const unclassified: PriceHistoryRecord[] = [];
+
+  for (const r of legacyRecords) {
+    if (!Number.isFinite(r.price) || r.price <= 0) continue;
+    const type = classifyGoldHistoryRecord(r);
+    if (type === 'local_sarafa_mirror') localSarafaMirror.push(r);
+    else if (type === 'local_karachi_board') localKarachiBoard.push(r);
+    else if (type === 'international_xau_spot') internationalXauSpot.push(r);
+    else if (type === 'derived_karat') derivedKarat.push(r);
+    else unclassified.push(r);
+  }
+
+  return {
+    localSarafaMirror: sortValidByDate(localSarafaMirror),
+    localKarachiBoard: sortValidByDate(localKarachiBoard),
+    internationalXauSpot: sortValidByDate(internationalXauSpot),
+    derivedKarat: sortValidByDate(derivedKarat),
+    unclassified: sortValidByDate(unclassified),
+  };
+}
+
+/**
+ * Separates USD/PKR history records into distinct, non-mixed series:
+ * SBP-attributed interbank mirror vs open-market buy vs open-market sell vs intl mid-market FX.
+ */
+export function partitionCurrencyHistory(
+  legacyRecords: PriceHistoryRecord[],
+  extras: {
+    sbpInterbankMirror?: PriceHistoryRecord[];
+    openMarketBuy?: PriceHistoryRecord[];
+    openMarketSell?: PriceHistoryRecord[];
+  } = {}
+): PartitionedCurrencyHistory {
+  const sbpInterbankMirror: PriceHistoryRecord[] = [...(extras.sbpInterbankMirror ?? [])];
+  const openMarketBuy: PriceHistoryRecord[] = [...(extras.openMarketBuy ?? [])];
+  const openMarketSell: PriceHistoryRecord[] = [...(extras.openMarketSell ?? [])];
+  const internationalMidMarket: PriceHistoryRecord[] = [];
+  const unclassified: PriceHistoryRecord[] = [];
+
+  for (const r of legacyRecords) {
+    if (!Number.isFinite(r.price) || r.price <= 0) continue;
+    const type = classifyCurrencyHistoryRecord(r);
+    if (type === 'sbp_interbank_mirror') sbpInterbankMirror.push(r);
+    else if (type === 'open_market_buy') openMarketBuy.push(r);
+    else if (type === 'open_market_sell') openMarketSell.push(r);
+    else if (type === 'international_mid_market') internationalMidMarket.push(r);
+    else unclassified.push(r);
+  }
+
+  return {
+    sbpInterbankMirror: sortValidByDate(sbpInterbankMirror),
+    openMarketBuy: sortValidByDate(openMarketBuy),
+    openMarketSell: sortValidByDate(openMarketSell),
+    internationalMidMarket: sortValidByDate(internationalMidMarket),
+    unclassified: sortValidByDate(unclassified),
+  };
+}
+
+export function loadPartitionedGoldHistory(asset: 'gold_pkr_tola' | 'gold_usd_gram', legacyRecords: PriceHistoryRecord[]): PartitionedGoldHistory {
+  if (asset === 'gold_pkr_tola') {
+    return partitionGoldHistory(
+      legacyRecords,
+      readSeparatedSeries(SEPARATED_GOLD_LOCAL_KEY),
+      readSeparatedSeries(SEPARATED_GOLD_BOARD_KEY)
+    );
+  }
+  return partitionGoldHistory(legacyRecords);
+}
+
+export function loadPartitionedCurrencyHistory(legacyRecords: PriceHistoryRecord[]): PartitionedCurrencyHistory {
+  return partitionCurrencyHistory(legacyRecords, {
+    sbpInterbankMirror: readSeparatedSeries(SEPARATED_USD_INTERBANK_KEY),
+    openMarketBuy: readSeparatedSeries(SEPARATED_USD_OPEN_BUY_KEY),
+    openMarketSell: readSeparatedSeries(SEPARATED_USD_OPEN_SELL_KEY),
+  });
 }
 
 /**
@@ -134,7 +582,7 @@ export function filterRecordsByRange(
   preset: RangePreset,
   customStart?: string,
   customEnd?: string,
-  todayIso: string = getTodayISO()
+  todayIso: string = getTodayPktISO()
 ): PriceHistoryRecord[] {
   const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
   if (preset === 'custom') {
@@ -150,13 +598,13 @@ export function filterRecordsByRange(
 }
 
 /**
- * Filter real stored market records for Daily / Weekly / Monthly / Yearly dashboard tabs.
- * Never fabricates or interpolates missing dates.
+ * Filter real stored market records for Daily / Weekly / Monthly / Yearly dashboard tabs
+ * using PKT (Asia/Karachi) date windows. Never fabricates or interpolates missing dates.
  */
 export function filterRecordsByMarketPeriod(
   records: PriceHistoryRecord[],
   period: MarketPeriod,
-  todayIso: string = getTodayISO()
+  todayIso: string = getTodayPktISO()
 ): PriceHistoryRecord[] {
   const sorted = [...records]
     .filter((r) => Number.isFinite(r.price) && r.price > 0)
@@ -181,7 +629,7 @@ function toTrendDirection(diff: number): 'up' | 'down' | 'stable' {
  */
 export function computePeriodComparisons(
   records: PriceHistoryRecord[],
-  todayIso: string = getTodayISO()
+  todayIso: string = getTodayPktISO()
 ): Record<MarketPeriod, PeriodComparison> {
   const meta: { period: MarketPeriod; labelEn: string; labelUr: string }[] = [
     { period: 'daily', labelEn: 'Daily', labelUr: 'روزانہ' },
@@ -274,20 +722,33 @@ async function runBatched<T>(items: T[], batchSize: number, fn: (item: T) => Pro
 }
 
 /**
- * Incrementally backfill up to 30 real historical daily USD/PKR rates from jsDelivr Currency API.
- * Skips dates already present in LocalStorage so repeat visits are instant.
+ * Incrementally backfill up to 30 real historical daily INTERNATIONAL MID-MARKET USD/PKR rates
+ * from jsDelivr Currency API.
+ *
+ * STRICT SEPARATION:
+ * - Never overwrites international mid-market history with SBP interbank mirror or open-market prices.
+ * - Stores local SBP-attributed mirror / open-market snapshots in separate storage keys using their
+ *   true effective date (never silently substituting today's date).
+ * - Preserves all previously stored records without deleting legacy history.
  */
 export async function syncUsdPkrHistory30d(
-  livePrice?: { value: number; date?: string; sourceName: string }
-): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
+  livePrice?: { value: number; date?: string; sourceName: string; sourceUrl?: string }
+): Promise<{
+  records: PriceHistoryRecord[];
+  currencySeries: PartitionedCurrencyHistory;
+  error: string | null;
+}> {
   const existing = await dbApi.getPriceHistory('usd_pkr');
-  const existingDates = new Set(existing.map((r) => r.date));
-  const targetDates = getLastNDatesISO(30);
-  const missingDates = targetDates.filter((d) => !existingDates.has(d));
-  const fetched: PriceHistoryRecord[] = [];
+  const existingMidDates = new Set(
+    existing
+      .filter((r) => classifyCurrencyHistoryRecord(r) === 'international_mid_market')
+      .map((r) => r.date)
+  );
+  const targetDates = getLastNDatesISO(30, getTodayPktISO());
+  const missingDates = targetDates.filter((d) => !existingMidDates.has(d));
+  const fetchedMidMarket: PriceHistoryRecord[] = [];
   let failedCount = 0;
 
-  // Fetch missing dates in small parallel batches
   if (missingDates.length > 0) {
     await runBatched(missingDates, 6, async (dateStr) => {
       try {
@@ -295,13 +756,15 @@ export async function syncUsdPkrHistory30d(
           `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${dateStr}/v1/currencies/usd.min.json`
         )) as { date?: string; usd?: { pkr?: number } };
         const pkr = Number(data?.usd?.pkr);
+        const effDate = extractValidIsoDate(data?.date) ?? dateStr;
         if (Number.isFinite(pkr) && pkr > 0) {
-          fetched.push({
-            id: `usd_pkr:${dateStr}`,
+          fetchedMidMarket.push({
+            id: `usd_pkr:${effDate}`,
             asset: 'usd_pkr',
-            date: dateStr,
+            date: effDate,
             price: pkr,
-            sourceName: 'Fawazahmed0 Currency API (Mid-Market)',
+            sourceName: 'Fawazahmed0 Currency API (Intl. Mid-Market FX)',
+            sourceUrl: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${effDate}/v1/currencies/usd.min.json`,
             fetchedAt: Date.now(),
             isLive: true,
           });
@@ -312,45 +775,93 @@ export async function syncUsdPkrHistory30d(
     });
   }
 
-  // Always save today's live snapshot if available
-  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
-    const todayIso = getTodayISO();
-    fetched.push({
-      id: `usd_pkr:${todayIso}`,
-      asset: 'usd_pkr',
-      date: todayIso,
-      price: livePrice.value,
-      sourceName: livePrice.sourceName,
-      fetchedAt: Date.now(),
-      isLive: true,
-    });
+  // Only write mid-market records into the shared usd_pkr historical store if that date is NOT already
+  // a legacy SBP/interbank record — preserving existing legacy data untouched.
+  const existingByDate = new Map(existing.map((r) => [r.date, r]));
+  const safeMidToSave = fetchedMidMarket.filter((rec) => {
+    const prev = existingByDate.get(rec.date);
+    if (!prev) return true;
+    return classifyCurrencyHistoryRecord(prev) === 'international_mid_market';
+  });
+
+  if (safeMidToSave.length > 0) {
+    await dbApi.savePriceHistoryBatch(safeMidToSave);
   }
 
-  if (fetched.length > 0) {
-    await dbApi.savePriceHistoryBatch(fetched);
+  // Route live snapshot strictly to its matching category key (never mixing into mid-market FX!)
+  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
+    const effDate = extractValidIsoDate(livePrice.date);
+    if (effDate) {
+      const cls = classifyCurrencyHistoryRecord({
+        sourceName: livePrice.sourceName,
+        sourceUrl: livePrice.sourceUrl,
+      });
+      const rec: PriceHistoryRecord = {
+        id: `usd_pkr:${cls}:${effDate}`,
+        asset: 'usd_pkr',
+        date: effDate,
+        price: livePrice.value,
+        sourceName: livePrice.sourceName,
+        sourceUrl: livePrice.sourceUrl,
+        fetchedAt: Date.now(),
+        isLive: true,
+      };
+      if (cls === 'sbp_interbank_mirror') {
+        upsertSeparatedRecord(SEPARATED_USD_INTERBANK_KEY, rec);
+      } else if (cls === 'open_market_buy') {
+        upsertSeparatedRecord(SEPARATED_USD_OPEN_BUY_KEY, rec);
+      } else if (cls === 'open_market_sell') {
+        upsertSeparatedRecord(SEPARATED_USD_OPEN_SELL_KEY, rec);
+      } else if (cls === 'international_mid_market') {
+        const prev = existingByDate.get(effDate);
+        if (!prev || classifyCurrencyHistoryRecord(prev) === 'international_mid_market') {
+          await dbApi.savePriceHistoryBatch([{ ...rec, id: `usd_pkr:${effDate}` }]);
+        }
+      }
+    }
   }
 
   const updated = await dbApi.getPriceHistory('usd_pkr');
+  const currencySeries = loadPartitionedCurrencyHistory(updated);
   const error =
-    fetched.length === 0 && failedCount > 0 && updated.length < 2
-      ? 'Could not retrieve historical USD/PKR rates. Previously stored records are preserved.'
+    fetchedMidMarket.length === 0 && failedCount > 0 && currencySeries.internationalMidMarket.length < 2
+      ? 'Could not retrieve historical mid-market USD/PKR rates. Previously stored records are preserved.'
       : null;
-  return { records: updated, error };
+
+  return {
+    records: currencySeries.internationalMidMarket,
+    currencySeries,
+    error,
+  };
 }
 
 /**
- * Incrementally backfill up to 30 real historical daily Gold (XAU) prices from jsDelivr Currency API.
- * Converts troy ounce spot to PKR per Tola and USD per Gram accurately.
+ * Incrementally backfill up to 30 real historical daily INTERNATIONAL Gold (XAU) spot prices
+ * from jsDelivr Currency API.
+ *
+ * STRICT SEPARATION:
+ * - Never overwrites international XAU spot history with Pakistan local Sarafa / APGJSA-mirror prices.
+ * - Routes local Sarafa / Karachi Board snapshots to separate storage keys using their true
+ *   effective date (never silently substituting today's date).
+ * - Preserves all previously stored legacy records untouched.
  */
 export async function syncGoldHistory30d(
   asset: 'gold_pkr_tola' | 'gold_usd_gram',
-  livePrice?: { value: number; sourceName: string }
-): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
+  livePrice?: { value: number; date?: string; sourceName: string; sourceUrl?: string }
+): Promise<{
+  records: PriceHistoryRecord[];
+  goldSeries: PartitionedGoldHistory;
+  error: string | null;
+}> {
   const existing = await dbApi.getPriceHistory(asset);
-  const existingDates = new Set(existing.map((r) => r.date));
-  const targetDates = getLastNDatesISO(30);
-  const missingDates = targetDates.filter((d) => !existingDates.has(d));
-  const fetched: PriceHistoryRecord[] = [];
+  const existingSpotDates = new Set(
+    existing
+      .filter((r) => classifyGoldHistoryRecord(r) === 'international_xau_spot')
+      .map((r) => r.date)
+  );
+  const targetDates = getLastNDatesISO(30, getTodayPktISO());
+  const missingDates = targetDates.filter((d) => !existingSpotDates.has(d));
+  const fetchedSpot: PriceHistoryRecord[] = [];
   let failedCount = 0;
 
   if (missingDates.length > 0) {
@@ -363,13 +874,15 @@ export async function syncGoldHistory30d(
           asset === 'gold_pkr_tola'
             ? (Number(data?.xau?.pkr) / TROY_OUNCE_TO_GRAMS) * TOLA_TO_GRAMS
             : Number(data?.xau?.usd) / TROY_OUNCE_TO_GRAMS;
+        const effDate = extractValidIsoDate(data?.date) ?? dateStr;
         if (Number.isFinite(val) && val > 0) {
-          fetched.push({
-            id: `${asset}:${dateStr}`,
+          fetchedSpot.push({
+            id: `${asset}:${effDate}`,
             asset,
-            date: dateStr,
+            date: effDate,
             price: val,
             sourceName: 'Fawazahmed0 Metals Reference (Intl. Spot XAU)',
+            sourceUrl: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${effDate}/v1/currencies/xau.min.json`,
             fetchedAt: Date.now(),
             isLive: true,
           });
@@ -380,72 +893,92 @@ export async function syncGoldHistory30d(
     });
   }
 
-  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
-    const todayIso = getTodayISO();
-    fetched.push({
-      id: `${asset}:${todayIso}`,
-      asset,
-      date: todayIso,
-      price: livePrice.value,
-      sourceName: livePrice.sourceName,
-      fetchedAt: Date.now(),
-      isLive: true,
-    });
+  // Only save XAU spot records where we won't clobber a legacy non-spot record
+  const existingByDate = new Map(existing.map((r) => [r.date, r]));
+  const safeSpotToSave = fetchedSpot.filter((rec) => {
+    const prev = existingByDate.get(rec.date);
+    if (!prev) return true;
+    return classifyGoldHistoryRecord(prev) === 'international_xau_spot';
+  });
+
+  if (safeSpotToSave.length > 0) {
+    await dbApi.savePriceHistoryBatch(safeSpotToSave);
   }
 
-  if (fetched.length > 0) {
-    await dbApi.savePriceHistoryBatch(fetched);
+  // Route local Sarafa / Karachi Board snapshots strictly into separated local storage keys
+  if (livePrice && Number.isFinite(livePrice.value) && livePrice.value > 0) {
+    const effDate = extractValidIsoDate(livePrice.date);
+    if (effDate) {
+      const cls = classifyGoldHistoryRecord({
+        sourceName: livePrice.sourceName,
+        sourceUrl: livePrice.sourceUrl,
+      });
+      const rec: PriceHistoryRecord = {
+        id: `${asset}:${cls}:${effDate}`,
+        asset,
+        date: effDate,
+        price: livePrice.value,
+        sourceName: livePrice.sourceName,
+        sourceUrl: livePrice.sourceUrl,
+        fetchedAt: Date.now(),
+        isLive: true,
+      };
+      if (asset === 'gold_pkr_tola' && cls === 'local_sarafa_mirror') {
+        upsertSeparatedRecord(SEPARATED_GOLD_LOCAL_KEY, rec);
+      } else if (asset === 'gold_pkr_tola' && cls === 'local_karachi_board') {
+        upsertSeparatedRecord(SEPARATED_GOLD_BOARD_KEY, rec);
+      } else if (cls === 'international_xau_spot') {
+        const prev = existingByDate.get(effDate);
+        if (!prev || classifyGoldHistoryRecord(prev) === 'international_xau_spot') {
+          await dbApi.savePriceHistoryBatch([{ ...rec, id: `${asset}:${effDate}` }]);
+        }
+      }
+    }
   }
 
   const updated = await dbApi.getPriceHistory(asset);
+  const goldSeries = loadPartitionedGoldHistory(asset, updated);
   const error =
-    fetched.length === 0 && failedCount > 0 && updated.length < 2
-      ? 'Could not retrieve historical gold spot prices. Previously stored records are preserved.'
+    fetchedSpot.length === 0 && failedCount > 0 && goldSeries.internationalXauSpot.length < 2
+      ? 'Could not retrieve historical international XAU spot prices. Previously stored records are preserved.'
       : null;
-  return { records: updated, error };
-}
 
-interface OgraRow {
-  effectiveDate?: string;
-  product?: string;
-  pricePkr?: number;
-  unit?: string;
-  source?: string;
-  downloadId?: string | number;
+  return {
+    records: goldSeries.internationalXauSpot,
+    goldSeries,
+    error,
+  };
 }
 
 /**
- * Records official Pakistan Petrol (Motor Spirit) price history strictly from
- * verified OGRA (ogra.org.pk) rates synced via public/rates.json — no third-party mirrors.
+ * Records Pakistan Petrol (Motor Spirit) price history strictly using verified
+ * effectiveDate values — never substitutes today's date when effectiveDate is missing.
  */
 export async function syncPakistanPetrolHistory(
-  livePetrol?: { value: number; effectiveDate?: string; sourceName: string }
+  livePetrol?: { value: number; effectiveDate?: string; sourceName: string; sourceUrl?: string }
 ): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
   const byDate = new Map<string, PriceHistoryRecord>();
   const existing = await dbApi.getPriceHistory('petrol_pkr');
   for (const rec of existing) {
     byDate.set(rec.date, rec);
   }
-  const fetchError: string | null = null;
 
-  // Merge latest live snapshot if present
   if (livePetrol && Number.isFinite(livePetrol.value) && livePetrol.value > 0) {
-    const eff =
-      livePetrol.effectiveDate && /^\d{4}-\d{2}-\d{2}$/.test(livePetrol.effectiveDate)
-        ? livePetrol.effectiveDate
-        : getTodayISO();
-    byDate.set(eff, {
-      id: `petrol_pkr:${eff}`,
-      asset: 'petrol_pkr',
-      date: eff,
-      price: livePetrol.value,
-      sourceName: livePetrol.sourceName,
-      fetchedAt: Date.now(),
-      isLive: true,
-    });
+    const eff = extractValidIsoDate(livePetrol.effectiveDate);
+    if (eff) {
+      byDate.set(eff, {
+        id: `petrol_pkr:${eff}`,
+        asset: 'petrol_pkr',
+        date: eff,
+        price: Number(livePetrol.value.toFixed(2)),
+        sourceName: livePetrol.sourceName,
+        sourceUrl: livePetrol.sourceUrl,
+        fetchedAt: Date.now(),
+        isLive: true,
+      });
+    }
   }
 
-  // Keep most recent 90 official entries to support 7/15/30d and custom ranges cleanly
   const toSave = Array.from(byDate.values())
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-90);
@@ -455,59 +988,12 @@ export async function syncPakistanPetrolHistory(
   }
 
   const updated = await dbApi.getPriceHistory('petrol_pkr');
-  return { records: updated, error: updated.length === 0 ? fetchError : null };
-}
-
-function buildDieselRecordsFromRows(
-  rows: OgraRow[],
-  sourceLabel: string
-): Map<string, PriceHistoryRecord> {
-  const byDate = new Map<string, PriceHistoryRecord>();
-  for (const row of rows) {
-    const product = String(row?.product ?? '').toLowerCase();
-    const unit = String(row?.unit ?? '').toLowerCase();
-    if (
-      product.includes('lpg') ||
-      product.includes('petroleum gas') ||
-      product.includes('kerosene') ||
-      product.includes('petrol') ||
-      product.includes('motor spirit') ||
-      product.includes('light diesel') ||
-      product.includes('ldo')
-    ) {
-      continue;
-    }
-    if (unit && unit !== 'litre' && unit !== 'liter') continue;
-    if (!product.includes('high speed diesel') && !/\bdiesel\b/.test(product)) continue;
-
-    const date = String(row?.effectiveDate ?? '').slice(0, 10);
-    const price = Number(row?.pricePkr);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(price) || price <= 0) continue;
-
-    const rawId = row?.downloadId !== undefined && row?.downloadId !== null ? String(row.downloadId).trim() : '';
-    const notificationId = /^[A-Za-z0-9_-]{1,24}$/.test(rawId) ? rawId : undefined;
-    const sourceUrl = notificationId
-      ? `https://www.ogra.org.pk/download/${encodeURIComponent(notificationId)}`
-      : undefined;
-
-    byDate.set(date, {
-      id: `diesel_pkr:${date}`,
-      asset: 'diesel_pkr',
-      date,
-      price: Number(price.toFixed(2)),
-      sourceName: sourceLabel,
-      sourceUrl,
-      notificationId,
-      fetchedAt: Date.now(),
-      isLive: true,
-    });
-  }
-  return byDate;
+  return { records: updated, error: null };
 }
 
 /**
- * Records official Pakistan High Speed Diesel (HSD) price history strictly from
- * verified OGRA (ogra.org.pk) rates synced via public/rates.json — no third-party mirrors.
+ * Records Pakistan High Speed Diesel (HSD) price history strictly using verified
+ * effectiveDate values — never substitutes today's date when effectiveDate is missing.
  */
 export async function syncPakistanDieselHistory(liveDiesel?: {
   value: number;
@@ -517,19 +1003,13 @@ export async function syncPakistanDieselHistory(liveDiesel?: {
   sourceUrl?: string;
 }): Promise<{ records: PriceHistoryRecord[]; error: string | null }> {
   const byDate = new Map<string, PriceHistoryRecord>();
-
-  // Preserve previously cached records first (never silently lose history)
   const existing = await dbApi.getPriceHistory('diesel_pkr');
   for (const rec of existing) {
     byDate.set(rec.date, rec);
   }
-  const fetchError: string | null = null;
 
   if (liveDiesel && Number.isFinite(liveDiesel.value) && liveDiesel.value > 0) {
-    const eff =
-      liveDiesel.effectiveDate && /^\d{4}-\d{2}-\d{2}$/.test(liveDiesel.effectiveDate)
-        ? liveDiesel.effectiveDate
-        : '';
+    const eff = extractValidIsoDate(liveDiesel.effectiveDate);
     if (eff) {
       byDate.set(eff, {
         id: `diesel_pkr:${eff}`,
@@ -545,7 +1025,6 @@ export async function syncPakistanDieselHistory(liveDiesel?: {
     }
   }
 
-  // Keep up to 120 real official notification records (deduplicated strictly by effectiveDate)
   const toSave = Array.from(byDate.values())
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-120);
@@ -555,7 +1034,7 @@ export async function syncPakistanDieselHistory(liveDiesel?: {
   }
 
   const updated = await dbApi.getPriceHistory('diesel_pkr');
-  return { records: updated, error: updated.length === 0 ? fetchError : null };
+  return { records: updated, error: null };
 }
 
 export async function loadCachedPriceHistory(asset: PriceAssetKey): Promise<PriceHistoryRecord[]> {

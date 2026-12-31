@@ -14,6 +14,9 @@ interface LivePriceHeroProps {
   unitLabel: string;
   rateTypeBadge: string;
   sourceName: string;
+  classificationLabel?: string;
+  effectiveDateText?: string;
+  priceTypeLabel?: string;
   lastUpdatedText?: string;
   disclaimer?: string;
   isStale?: boolean;
@@ -38,6 +41,9 @@ export function LivePriceHero({
   unitLabel,
   rateTypeBadge,
   sourceName,
+  classificationLabel,
+  effectiveDateText,
+  priceTypeLabel,
   lastUpdatedText,
   disclaimer,
   isStale,
@@ -110,18 +116,38 @@ export function LivePriceHero({
         )}
       </div>
 
-      {/* Quiet unboxed metadata line: Rate type · Source · Last updated */}
+      {/* Quiet unboxed metadata line: Classification · Rate type · Source · Effective date · Last retrieved */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#777777] border-t border-[#E8F5EC] pt-2.5">
         <span className={`font-semibold ${isManual ? 'text-[#F97316]' : isStale ? 'text-[#EA580C]' : 'text-[#087A43]'}`}>
           {rateTypeBadge}
         </span>
+        {classificationLabel && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="font-medium text-[#171717]">{classificationLabel}</span>
+          </>
+        )}
+        {priceTypeLabel && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{priceTypeLabel}</span>
+          </>
+        )}
         <span aria-hidden="true">·</span>
         <span>{sourceName}</span>
+        {effectiveDateText && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              {isUr ? 'نافذ:' : 'Effective:'} {effectiveDateText}
+            </span>
+          </>
+        )}
         {lastUpdatedText && (
           <>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
-              {isUr ? 'آخری اپڈیٹ:' : 'Updated:'} {lastUpdatedText}
+              {isUr ? 'آخری حصول:' : 'Retrieved:'} {lastUpdatedText}
             </span>
           </>
         )}

@@ -6,7 +6,11 @@ import { getCountryConfig } from '../../../core/config/countries';
 import { formatMoney, generateId, getTodayISO } from '../../../services/calculations/accounting';
 import { formatRelativeTime } from '../../../services/rates/rates';
 import {
+  classifySourceName,
   computePriceReportStats,
+  formatPktDateTime,
+  getClassificationLabel,
+  getTodayPktISO,
   loadCachedPriceHistory,
   syncPakistanPetrolHistory,
 } from '../../../services/storage/marketHistory';
@@ -70,6 +74,7 @@ export function PetrolTool({
               value: liveOgra.value,
               effectiveDate: liveOgra.sourceUpdatedAt,
               sourceName: liveOgra.sourceName,
+              sourceUrl: liveOgra.sourceUrl,
             }
           : undefined
       );
@@ -93,6 +98,11 @@ export function PetrolTool({
   }, [isPK, syncHistory]);
 
   const dailyStats = useMemo(() => computePriceReportStats(historyRecords), [historyRecords]);
+  const petrolClass = liveOgra
+    ? classifySourceName(liveOgra.sourceName, liveOgra.sourceUrl)
+    : 'unavailable';
+  const petrolClassLabel = getClassificationLabel(petrolClass, settings.language);
+  const petrolIsVerifiedOfficial = petrolClass === 'official' && Boolean(liveOgra && !liveOgra.isStale);
 
   // Fuel savings estimator
   const [monthlyTrips, setMonthlyTrips] = useState('20');
@@ -191,23 +201,39 @@ export function PetrolTool({
         rateTypeBadge={
           !isPK
             ? t.noLocalFuelApi
-            : liveOgra?.isStale
-              ? t.cachedStaleWarning
-              : 'Official OGRA Rate'
+            : !liveOgra || pricePerUnit <= 0
+              ? t.unavailable
+              : liveOgra.isStale
+                ? t.cachedStaleWarning
+                : petrolIsVerifiedOfficial
+                  ? 'Official OGRA Rate'
+                  : petrolClassLabel
         }
+        classificationLabel={isPK ? petrolClassLabel : undefined}
         sourceName={
-          liveOgra?.sourceName || (isPK ? 'OilPrices.pk (OGRA)' : t.noLocalFuelApi)
+          liveOgra?.sourceName || (isPK ? 'Unavailable (No verified OGRA notification)' : t.noLocalFuelApi)
         }
-        todayDateText={formatDateDDMMYYYY(getTodayISO())}
+        effectiveDateText={
+          isPK && liveOgra
+            ? liveOgra.sourceUpdatedAt
+              ? formatDateDDMMYYYY(liveOgra.sourceUpdatedAt)
+              : isUr ? 'نامعلوم' : 'Not provided'
+            : undefined
+        }
+        todayDateText={`${formatDateDDMMYYYY(getTodayPktISO())} PKT`}
         lastUpdatedText={
           liveOgra
-            ? liveOgra.sourceUpdatedAt
-              ? `${formatDateDDMMYYYY(liveOgra.sourceUpdatedAt)} · ${formatRelativeTime(liveOgra.fetchedAt, settings.language)}`
-              : formatRelativeTime(liveOgra.fetchedAt, settings.language)
+            ? `${formatPktDateTime(liveOgra.fetchedAt, settings.language)} (${formatRelativeTime(liveOgra.fetchedAt, settings.language)})`
             : undefined
         }
         isStale={Boolean(liveOgra?.isStale)}
-        disclaimer={t.petrolNoApiNote}
+        disclaimer={
+          isPK && liveOgra && !petrolIsVerifiedOfficial
+            ? isUr
+              ? 'نوٹ: یہ ریٹ براہِ راست تصدیق شدہ OGRA PDF نہیں ہے — پرائیویٹ مرر یا پرانا ریکارڈ ہے۔'
+              : 'Not directly verified from a current official OGRA PDF — verify against ogra.org.pk notifications.'
+            : t.petrolNoApiNote
+        }
         errorText={isPK && rates.error?.includes('petrol') ? rates.error : null}
         referenceExtra={
           isPK && liveOgra ? (
@@ -231,7 +257,11 @@ export function PetrolTool({
           ) : null
         }
         showAnalyticsAndHistory={isPK}
-        analyticsTitle={isUr ? 'پاکستان پیٹرول (سرکاری OGRA)' : 'Pakistan Petrol (Official OGRA)'}
+        analyticsTitle={
+          petrolIsVerifiedOfficial
+            ? isUr ? 'پاکستان پیٹرول (سرکاری OGRA)' : 'Pakistan Petrol (Official OGRA)'
+            : isUr ? `پاکستان پیٹرول (${petrolClassLabel})` : `Pakistan Petrol (${petrolClassLabel})`
+        }
         records={historyRecords}
         historyLoading={historyLoading}
         historyError={historyError}
@@ -240,7 +270,7 @@ export function PetrolTool({
         onSyncHistory={() => void syncHistory()}
         incompleteHistoryNote={
           isUr
-            ? `OGRA صرف قیمت تبدیلی/نوٹیفکیشن کی تاریخیں جاری کرتا ہے — اس مدت میں ${historyRecords.length} حقیقی نوٹیفکیشن موجود ہیں (غائب دنوں کے فرضی ریٹ نہیں بنائے جاتے)۔`
+            ? `OGRA صرف قیمت تبدیلی/نوٹیفکیشن کی تاریخیں جاری کرتا ہے — اس مدت میں ${historyRecords.length} حقیقی ریکارڈ موجود ہیں (غائب دنوں کے فرضی ریٹ نہیں بنائے جاتے)۔`
             : 'OGRA publishes official notifications only when rates update — showing retrieved notification dates without inventing missing days.'
         }
         calculatorSlot={

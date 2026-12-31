@@ -15,12 +15,15 @@ import {
   buildDailyReportRows,
   computePeriodComparisons,
   computePriceReportStats,
+  detectMixedSeries,
   filterRecordsByMarketPeriod,
+  getHistorySeriesKey,
+  getHistorySeriesLabel,
+  getTodayPktISO,
   type MarketPeriod,
   type TrendDirection,
 } from '../../../services/storage/marketHistory';
 import { formatDateDDMMYYYY } from '../../../services/calculations/savingsAccounting';
-import { getTodayISO } from '../../../services/calculations/accounting';
 
 interface MarketToolDashboardProps {
   icon: LucideIcon;
@@ -33,6 +36,9 @@ interface MarketToolDashboardProps {
   unitLabel: string;
   rateTypeBadge: string;
   sourceName: string;
+  classificationLabel?: string;
+  effectiveDateText?: string;
+  priceTypeLabel?: string;
   lastUpdatedText?: string;
   todayDateText?: string;
   isStale?: boolean;
@@ -43,6 +49,9 @@ interface MarketToolDashboardProps {
   /** Section C & E: Historical Data */
   showAnalyticsAndHistory?: boolean;
   analyticsTitle: string;
+  /** Optional series switcher / notice slot above analytics chart (e.g. Local Sarafa vs Intl. XAU Spot) */
+  seriesControlSlot?: ReactNode;
+  seriesDescription?: string;
   records: PriceHistoryRecord[];
   historyLoading: boolean;
   historyError?: string | null;
@@ -115,6 +124,9 @@ export function MarketToolDashboard({
   unitLabel,
   rateTypeBadge,
   sourceName,
+  classificationLabel,
+  effectiveDateText,
+  priceTypeLabel,
   lastUpdatedText,
   todayDateText,
   isStale,
@@ -123,6 +135,8 @@ export function MarketToolDashboard({
   referenceExtra,
   showAnalyticsAndHistory = true,
   analyticsTitle,
+  seriesControlSlot,
+  seriesDescription,
   records,
   historyLoading,
   historyError,
@@ -141,8 +155,10 @@ export function MarketToolDashboard({
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [showAllRows, setShowAllRows] = useState(false);
 
-  const todayIso = getTodayISO();
-  const displayToday = todayDateText ?? formatDateDDMMYYYY(todayIso);
+  const todayIso = getTodayPktISO();
+  const displayToday = todayDateText ?? `${formatDateDDMMYYYY(todayIso)} PKT`;
+
+  const mixedReport = useMemo(() => detectMixedSeries(records), [records]);
 
   const comparisons = useMemo(
     () => computePeriodComparisons(records, todayIso),
@@ -324,13 +340,33 @@ export function MarketToolDashboard({
           <span className={`font-semibold ${isStale ? 'text-[#F97316]' : 'text-[#0B7A43]'}`}>
             {rateTypeBadge}
           </span>
+          {classificationLabel && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-semibold text-[#171717]">{classificationLabel}</span>
+            </>
+          )}
+          {priceTypeLabel && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{priceTypeLabel}</span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span>{sourceName}</span>
+          {effectiveDateText && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">
+                {isUr ? 'نافذ تاریخ:' : 'Effective:'} {effectiveDateText}
+              </span>
+            </>
+          )}
           {lastUpdatedText && (
             <>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">
-                {isUr ? 'آخری اپڈیٹ:' : 'Updated:'} {lastUpdatedText}
+                {isUr ? 'آخری حصول:' : 'Retrieved:'} {lastUpdatedText}
               </span>
             </>
           )}
@@ -360,6 +396,9 @@ export function MarketToolDashboard({
               <h2 className="text-sm sm:text-base font-bold text-[#171717]">
                 {analyticsTitle} · {isUr ? activeComparison.labelUr : activeComparison.labelEn}
               </h2>
+              {seriesDescription && (
+                <p className="text-[11px] text-[#777777] mt-0.5">{seriesDescription}</p>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -382,6 +421,23 @@ export function MarketToolDashboard({
               )}
             </div>
           </div>
+
+          {seriesControlSlot}
+
+          {(mixedReport.isMixed || mixedReport.hasUnclassified) && (
+            <div className="flex items-start gap-2 text-xs text-[#92400E] bg-[#FFF8F0] border border-[#F97316]/40 rounded-xl p-2.5">
+              <AlertCircle className="w-4 h-4 text-[#F97316] shrink-0 mt-0.5" />
+              <p>
+                {mixedReport.isMixed
+                  ? isUr
+                    ? `خبردار: اس سیریز میں مختلف ذرائع شامل ہیں (${mixedReport.seriesKeys.map((k) => getHistorySeriesLabel(k, lang)).join('، ')})۔`
+                    : `Mixed source types detected in this series (${mixedReport.seriesKeys.map((k) => getHistorySeriesLabel(k, lang)).join(', ')}). Compare trends cautiously.`
+                  : isUr
+                    ? 'کچھ پرانے محفوظ ریکارڈز کی سرکاری/پرائیویٹ درجہ بندی موجود نہیں ہے۔'
+                    : 'Some legacy stored records lack verified source classification and are labeled honestly.'}
+              </p>
+            </div>
+          )}
 
           {/* Active Period Headline Diff & % */}
           <div className="rounded-xl bg-[#FFF8F0] border border-[#C4E2D2] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -492,9 +548,15 @@ export function MarketToolDashboard({
             <div className="space-y-2.5">
               {inspected && (
                 <div className="rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-[#0B7A43] tabular-nums">
-                    {formatDateDDMMYYYY(inspected.rec.date)}
-                  </span>
+                  <div className="min-w-0">
+                    <span className="font-bold text-[#0B7A43] tabular-nums">
+                      {formatDateDDMMYYYY(inspected.rec.date)}
+                    </span>
+                    <span className="text-[#777777] mx-1.5">·</span>
+                    <span className="text-[#525252] text-[11px]">
+                      {getHistorySeriesLabel(getHistorySeriesKey(inspected.rec), lang)}
+                    </span>
+                  </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="font-extrabold text-[#171717] tabular-nums">
                       {formatPrice(inspected.rec.price)}
@@ -700,10 +762,16 @@ export function MarketToolDashboard({
                   <tbody className="divide-y divide-[#E8F5EC] bg-white">
                     {visibleRows.map((row) => {
                       const pal = trendColors(row.diff === null ? 'none' : row.direction);
+                      const rowSeriesLabel = getHistorySeriesLabel(getHistorySeriesKey(row.rec), lang);
                       return (
                         <tr key={row.rec.id}>
-                          <td className="py-2 px-2.5 font-semibold text-[#171717] tabular-nums whitespace-nowrap">
-                            {formatDateDDMMYYYY(row.rec.date)}
+                          <td className="py-2 px-2.5 whitespace-nowrap">
+                            <p className="font-semibold text-[#171717] tabular-nums">
+                              {formatDateDDMMYYYY(row.rec.date)}
+                            </p>
+                            <p className="text-[10px] text-[#777777] truncate max-w-[160px]" title={row.rec.sourceName}>
+                              {rowSeriesLabel}
+                            </p>
                           </td>
                           <td className="py-2 px-2.5 text-end font-bold text-[#171717] tabular-nums whitespace-nowrap">
                             {formatPrice(row.rec.price)}
