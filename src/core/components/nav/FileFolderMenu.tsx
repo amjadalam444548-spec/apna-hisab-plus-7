@@ -1,27 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Folder,
-  FolderOpen,
+  BarChart3,
+  HelpCircle,
+  Info,
+  Landmark,
   LayoutDashboard,
-  Target,
+  Settings,
+  TrendingUp,
+  Wallet,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import type {
   AppSettings,
   RouteId,
   SavingsGoal,
 } from '../../types/types';
-import {
-  NAVIGATION_CATEGORIES,
-  NAVIGATION_FOLDERS,
-  PROFILE_FOLDER_TREE,
-  getCategoryForRoute,
-  type NavFolderDef,
-  type NavFolderKey,
-} from '../../config/navigation';
 import { getRoutePath } from '../../config/seoRoutes';
 import { ApnaHisabLogo } from '../ApnaHisabLogo';
 
@@ -38,87 +32,128 @@ interface FileFolderMenuProps {
   onReplayOnboarding?: () => void;
 }
 
-const FOLDER_BY_ID = new Map<NavFolderDef['id'], NavFolderDef>(
-  NAVIGATION_FOLDERS.map((folder) => [folder.id, folder])
-);
+interface TopLevelNavItem {
+  id: string;
+  route: RouteId;
+  labelEn: string;
+  labelUr: string;
+  icon: LucideIcon;
+  matches: (route: RouteId) => boolean;
+}
+
+const RATES_ROUTES = new Set<RouteId>([
+  'rates_folder',
+  'gold',
+  'dollar',
+  'petrol',
+  'diesel',
+  'daily_rashan',
+  'currency_exchange',
+]);
+
+const HAJJ_ROUTES = new Set<RouteId>([
+  'hajj_umrah_folder',
+  'hajj',
+  'hajj_zakat',
+]);
+
+const MONEY_MANAGEMENT_ROUTES = new Set<RouteId>([
+  'home_hisab',
+  'saving_folder',
+  'savings',
+  'education',
+  'map',
+  'goal_detail',
+  'my_maps',
+]);
+
+const TOP_LEVEL_ITEMS: TopLevelNavItem[] = [
+  {
+    id: 'dashboard',
+    route: 'home',
+    labelEn: 'Dashboard',
+    labelUr: 'ڈیش بورڈ',
+    icon: LayoutDashboard,
+    matches: (route) => route === 'home',
+  },
+  {
+    id: 'rates_services',
+    route: 'rates_folder',
+    labelEn: 'Rates & Services',
+    labelUr: 'ریٹس اور سروسز',
+    icon: TrendingUp,
+    matches: (route) => RATES_ROUTES.has(route),
+  },
+  {
+    id: 'hajj_umrah',
+    route: 'hajj_umrah_folder',
+    labelEn: 'Hajj and Umrah',
+    labelUr: 'حج اور عمرہ',
+    icon: Landmark,
+    matches: (route) => HAJJ_ROUTES.has(route),
+  },
+  {
+    id: 'money_management',
+    route: 'home_hisab',
+    labelEn: 'Money Management',
+    labelUr: 'مالی انتظام',
+    icon: Wallet,
+    matches: (route) =>
+      MONEY_MANAGEMENT_ROUTES.has(route) ||
+      route === 'business' ||
+      route.startsWith('business_'),
+  },
+  {
+    id: 'reports_account',
+    route: 'insights',
+    labelEn: 'Reports & Account',
+    labelUr: 'رپورٹس اور اکاؤنٹ',
+    icon: BarChart3,
+    matches: (route) =>
+      route === 'history' ||
+      route === 'insights' ||
+      route.startsWith('insights_'),
+  },
+  {
+    id: 'profile_settings',
+    route: 'profile',
+    labelEn: 'Profile & Settings',
+    labelUr: 'پروفائل اور ترتیبات',
+    icon: Settings,
+    matches: (route) =>
+      route === 'profile' ||
+      (route.startsWith('profile_') &&
+        route !== 'profile_contact' &&
+        route !== 'profile_about'),
+  },
+  {
+    id: 'help_support',
+    route: 'profile_contact',
+    labelEn: 'Help & Support',
+    labelUr: 'مدد اور سپورٹ',
+    icon: HelpCircle,
+    matches: (route) => route === 'profile_contact',
+  },
+  {
+    id: 'about',
+    route: 'profile_about',
+    labelEn: 'About Apna Hisab Plus',
+    labelUr: 'اپنا حساب پلس کے بارے میں',
+    icon: Info,
+    matches: (route) => route === 'profile_about',
+  },
+];
 
 export function FileFolderMenu({
   open,
   activeRoute,
-  activeGoalId,
   settings,
-  goals,
   focusProfileToken,
-  isOwner = false,
   onClose,
   onNavigate,
-  onReplayOnboarding,
 }: FileFolderMenuProps) {
   const isUr = settings.language === 'ur';
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({
-    cat_rates_services: true,
-    cat_money_management: false,
-    cat_reports_account: false,
-    rates: true,
-    hajj_umrah: false,
-    saving: false,
-    business: false,
-    insights: false,
-    goals: false,
-    profile: false,
-    profile_backup: false,
-    profile_app_info: false,
-  });
-  const profileSectionRef = useRef<HTMLLIElement>(null);
-
-  // Auto-expand the category and folder containing the active route whenever the menu opens
-  useEffect(() => {
-    if (!open) return;
-    const next: Record<string, boolean> = {};
-    const activeCat = getCategoryForRoute(activeRoute);
-    if (activeCat) {
-      next[`cat_${activeCat}`] = true;
-    }
-
-    const match = NAVIGATION_FOLDERS.find(
-      (f) => f.route === activeRoute || f.children.some((c) => c.route === activeRoute)
-    );
-    if (match && match.children.length > 1) {
-      next[match.id] = true;
-    }
-    if (activeRoute === 'map' || activeRoute === 'goal_detail') {
-      next.goals = true;
-    }
-    const inProfile =
-      activeRoute === 'profile' ||
-      activeRoute.startsWith('profile_');
-    if (inProfile) {
-      next.profile = true;
-      if (
-        activeRoute === 'profile_backup' ||
-        activeRoute === 'profile_create_account' ||
-        activeRoute === 'profile_sign_in' ||
-        activeRoute === 'profile_cloud_backup'
-      ) {
-        next.profile_backup = true;
-      }
-      if (
-        activeRoute === 'profile_app_info' ||
-        activeRoute === 'profile_rate_app' ||
-        activeRoute === 'profile_privacy' ||
-        activeRoute === 'profile_about' ||
-        activeRoute === 'profile_contact' ||
-        activeRoute === 'profile_share_rates' ||
-        activeRoute === 'profile_whatsapp' ||
-        activeRoute === 'profile_intro'
-      ) {
-        next.profile_app_info = true;
-      }
-    }
-    if (Object.keys(next).length > 0) {
-      setExpanded((prev) => ({ ...prev, ...next }));
-    }
-  }, [open, activeRoute]);
+  const profileLinkRef = useRef<HTMLAnchorElement>(null);
 
   // Close on Escape key
   useEffect(() => {
@@ -140,17 +175,12 @@ export function FileFolderMenu({
     };
   }, [open]);
 
-  // Expand & scroll to Profile folder when opened via focusProfileToken
+  // Scroll Profile & Settings into view when opened via focusProfileToken
   useEffect(() => {
     if (!open || focusProfileToken === 0) return;
-    setExpanded((prev) => ({
-      ...prev,
-      cat_reports_account: true,
-      profile: true,
-    }));
     const timer = window.setTimeout(() => {
-      profileSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
+      profileLinkRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
     return () => window.clearTimeout(timer);
   }, [open, focusProfileToken]);
 
@@ -158,386 +188,36 @@ export function FileFolderMenu({
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    route: RouteId,
-    goalId?: string
+    route: RouteId
   ) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    if (route === 'profile_intro' && onReplayOnboarding) {
-      onClose();
-      onReplayOnboarding();
-      return;
-    }
-    onNavigate(route, goalId);
+    onNavigate(route);
     onClose();
-  };
-
-  const toggleFolder = (id: string) => {
-    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const isGoalsActive = activeRoute === 'map' || activeRoute === 'goal_detail';
-  const isProfileActive = activeRoute === 'profile' || activeRoute.startsWith('profile_');
-  const activeCategoryId = getCategoryForRoute(activeRoute);
-
-  const renderStandardFolder = (folder: NavFolderDef) => {
-    const visibleChildren = folder.children.filter(
-      (child) =>
-        (!child.pakistanOnly || settings.country === 'PK') &&
-        (!child.ownerOnly || Boolean(isOwner))
-    );
-    const isMulti = visibleChildren.length > 1;
-    const isOpen = !!expanded[folder.id];
-    const isFolderActive =
-      activeRoute === folder.route ||
-      visibleChildren.some((c) => c.route === activeRoute);
-    const folderLabel = isUr ? folder.labelUr : folder.labelEn;
-
-    if (!isMulti) {
-      const targetRoute = folder.route;
-      return (
-        <li key={folder.id}>
-          <a
-            href={getRoutePath(targetRoute)}
-            onClick={(e) => handleLinkClick(e, targetRoute)}
-            aria-current={activeRoute === targetRoute ? 'page' : undefined}
-            className={`flex items-center gap-2.5 ps-3 pe-4 py-2 text-[13.5px] transition-colors ${
-              activeRoute === targetRoute
-                ? 'bg-[#E8F5F0] text-[#1E7A4C] font-bold'
-                : 'text-[#171717] hover:bg-[#F5F5F5] font-medium'
-            }`}
-          >
-            <span className="w-4 shrink-0" aria-hidden="true" />
-            <Folder className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-            <span className="truncate flex-1">{folderLabel}</span>
-          </a>
-        </li>
-      );
-    }
-
-    return (
-      <li key={folder.id}>
-        <div
-          className={`flex items-center gap-1 ps-3 pe-3 py-2 transition-colors ${
-            isFolderActive && !isOpen
-              ? 'bg-[#E8F5F0]/70 text-[#1E7A4C]'
-              : 'text-[#171717] hover:bg-[#F5F5F5]'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => toggleFolder(folder.id)}
-            aria-expanded={isOpen}
-            className="flex items-center gap-2 flex-1 min-w-0 py-0.5 text-start text-[13.5px] font-medium cursor-pointer"
-          >
-            {isOpen ? (
-              <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
-            ) : (
-              <ChevronRight className="w-4 h-4 text-[#6B7280] shrink-0 rtl:rotate-180" />
-            )}
-            {isOpen ? (
-              <FolderOpen className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={2} />
-            ) : (
-              <Folder className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-            )}
-            <span className="truncate">{folderLabel}</span>
-          </button>
-
-          <a
-            href={getRoutePath(folder.route)}
-            onClick={(e) => handleLinkClick(e, folder.route)}
-            title={`${folderLabel} (${getRoutePath(folder.route)})`}
-            aria-label={`Open ${folderLabel} page`}
-            className="p-1.5 rounded text-[#6B7280] hover:text-[#1E7A4C] hover:bg-[#E8F5F0] transition-colors shrink-0"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
-        {isOpen && (
-          <ul className="ms-5 border-s border-[#D1E7DC] bg-[#FAFAFA]">
-            {visibleChildren.map((item) => {
-              const Icon = item.icon;
-              const itemActive = activeRoute === item.route;
-              return (
-                <li key={`${folder.id}-${item.route}`}>
-                  <a
-                    href={getRoutePath(item.route)}
-                    onClick={(e) => handleLinkClick(e, item.route)}
-                    aria-current={itemActive ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 ps-4 pe-4 py-2 text-[13px] border-t border-[#F0F0F0] transition-colors ${
-                      itemActive
-                        ? 'bg-[#E8F5F0] text-[#1E7A4C] font-bold'
-                        : 'text-[#374151] hover:bg-[#F0F5F2]'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-                    <span className="truncate">{isUr ? item.labelUr : item.labelEn}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </li>
-    );
-  };
-
-  const renderGoalsFolder = () => (
-    <li key="goals">
-      <div
-        className={`flex items-center gap-1 ps-3 pe-3 py-2 transition-colors ${
-          isGoalsActive && !expanded.goals
-            ? 'bg-[#E8F5F0]/70 text-[#1E7A4C]'
-            : 'text-[#171717] hover:bg-[#F5F5F5]'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => toggleFolder('goals')}
-          aria-expanded={!!expanded.goals}
-          className="flex items-center gap-2 flex-1 min-w-0 py-0.5 text-start text-[13.5px] font-medium cursor-pointer"
-        >
-          {expanded.goals ? (
-            <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
-          ) : (
-            <ChevronRight className="w-4 h-4 text-[#6B7280] shrink-0 rtl:rotate-180" />
-          )}
-          {expanded.goals ? (
-            <FolderOpen className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={2} />
-          ) : (
-            <Folder className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-          )}
-          <span className="truncate">{isUr ? 'اہداف (Goals)' : 'Goals'}</span>
-        </button>
-
-        <a
-          href={getRoutePath('map')}
-          onClick={(e) => handleLinkClick(e, 'map')}
-          title={isUr ? 'تمام اہداف (/goals)' : 'Goals (/goals)'}
-          aria-label="Open Goals page"
-          className="p-1.5 rounded text-[#6B7280] hover:text-[#1E7A4C] hover:bg-[#E8F5F0] transition-colors shrink-0"
-        >
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
-      </div>
-
-      {expanded.goals && (
-        <ul className="ms-5 border-s border-[#D1E7DC] bg-[#FAFAFA]">
-          <li>
-            <a
-              href={getRoutePath('map')}
-              onClick={(e) => handleLinkClick(e, 'map')}
-              aria-current={activeRoute === 'map' ? 'page' : undefined}
-              className={`flex items-center gap-2.5 ps-4 pe-4 py-2 text-[13px] border-t border-[#F0F0F0] transition-colors ${
-                activeRoute === 'map'
-                  ? 'bg-[#E8F5F0] text-[#1E7A4C] font-bold'
-                  : 'text-[#374151] hover:bg-[#F0F5F2]'
-              }`}
-            >
-              <Target className="w-3.5 h-3.5 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-              <span className="truncate">{isUr ? 'تمام اہداف' : 'All Goals'}</span>
-            </a>
-          </li>
-          {goals.map((g) => {
-            const isItemActive = activeRoute === 'goal_detail' && activeGoalId === g.id;
-            return (
-              <li key={g.id}>
-                <a
-                  href={getRoutePath('goal_detail', g.id)}
-                  onClick={(e) => handleLinkClick(e, 'goal_detail', g.id)}
-                  aria-current={isItemActive ? 'page' : undefined}
-                  className={`flex items-center gap-2.5 ps-4 pe-4 py-2 text-[13px] border-t border-[#F0F0F0] transition-colors ${
-                    isItemActive
-                      ? 'bg-[#E8F5F0] text-[#1E7A4C] font-bold'
-                      : 'text-[#374151] hover:bg-[#F0F5F2]'
-                  }`}
-                >
-                  <Target className="w-3.5 h-3.5 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-                  <span className="truncate">{isUr ? g.titleUr : g.titleEn}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </li>
-  );
-
-  const renderProfileFolder = () => (
-    <li key="profile" ref={profileSectionRef}>
-      <div
-        className={`flex items-center gap-1 ps-3 pe-3 py-2 transition-colors ${
-          isProfileActive && !expanded.profile
-            ? 'bg-[#E8F5F0]/70 text-[#1E7A4C]'
-            : 'text-[#171717] hover:bg-[#F5F5F5]'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => toggleFolder('profile')}
-          aria-expanded={!!expanded.profile}
-          className="flex items-center gap-2 flex-1 min-w-0 py-0.5 text-start text-[13.5px] font-medium cursor-pointer"
-        >
-          {expanded.profile ? (
-            <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
-          ) : (
-            <ChevronRight className="w-4 h-4 text-[#6B7280] shrink-0 rtl:rotate-180" />
-          )}
-          {expanded.profile ? (
-            <FolderOpen className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={2} />
-          ) : (
-            <Folder className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-          )}
-          <span className="truncate">{isUr ? 'پروفائل (Profile)' : 'Profile'}</span>
-        </button>
-
-        <a
-          href={getRoutePath('profile')}
-          onClick={(e) => handleLinkClick(e, 'profile')}
-          title={isUr ? 'پروفائل (/profile)' : 'Profile (/profile)'}
-          aria-label="Open Profile page"
-          className="p-1.5 rounded text-[#6B7280] hover:text-[#1E7A4C] hover:bg-[#E8F5F0] transition-colors shrink-0"
-        >
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
-      </div>
-
-      {expanded.profile && (
-        <ul className="ms-5 border-s border-[#D1E7DC] bg-[#FAFAFA]">
-          {PROFILE_FOLDER_TREE.map((node) => {
-            const NodeIcon = node.icon;
-            const hasChildren = Boolean(node.children && node.children.length > 0);
-            const subKey = `profile_${node.id}`;
-            const subOpen = !!expanded[subKey];
-            const nodeActive =
-              activeRoute === node.route ||
-              Boolean(node.children?.some((c) => c.route === activeRoute));
-
-            if (!hasChildren) {
-              return (
-                <li key={node.id}>
-                  <a
-                    href={getRoutePath(node.route)}
-                    onClick={(e) => handleLinkClick(e, node.route)}
-                    aria-current={activeRoute === node.route ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 ps-4 pe-4 py-2 text-[13px] border-t border-[#F0F0F0] transition-colors ${
-                      activeRoute === node.route
-                        ? 'bg-[#E8F5F0] text-[#1E7A4C] font-bold'
-                        : 'text-[#374151] hover:bg-[#F0F5F2]'
-                    }`}
-                  >
-                    <NodeIcon className="w-3.5 h-3.5 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-                    <span className="truncate">{isUr ? node.labelUr : node.labelEn}</span>
-                  </a>
-                </li>
-              );
-            }
-
-            return (
-              <li key={node.id} className="border-t border-[#F0F0F0]">
-                <div
-                  className={`flex items-center gap-1 ps-2.5 pe-3 py-1.5 transition-colors ${
-                    nodeActive && !subOpen
-                      ? 'bg-[#E8F5F0]/70 text-[#1E7A4C]'
-                      : 'text-[#374151] hover:bg-[#F0F5F2]'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleFolder(subKey)}
-                    aria-expanded={subOpen}
-                    className="flex items-center gap-1.5 flex-1 min-w-0 py-0.5 text-start text-[13px] font-medium cursor-pointer"
-                  >
-                    {subOpen ? (
-                      <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
-                    ) : (
-                      <ChevronRight className="w-3.5 h-3.5 text-[#6B7280] shrink-0 rtl:rotate-180" />
-                    )}
-                    {subOpen ? (
-                      <FolderOpen className="w-3.5 h-3.5 text-[#1E7A4C] shrink-0" strokeWidth={2} />
-                    ) : (
-                      <Folder className="w-3.5 h-3.5 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-                    )}
-                    <span className="truncate">{isUr ? node.labelUr : node.labelEn}</span>
-                  </button>
-
-                  <a
-                    href={getRoutePath(node.route)}
-                    onClick={(e) => handleLinkClick(e, node.route)}
-                    title={`${isUr ? node.labelUr : node.labelEn} (${getRoutePath(node.route)})`}
-                    aria-label={`Open ${node.labelEn} page`}
-                    className="p-1 rounded text-[#6B7280] hover:text-[#1E7A4C] hover:bg-[#E8F5F0] transition-colors shrink-0"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-
-                {subOpen && (
-                  <ul className="ms-5 border-s border-[#D1E7DC] bg-white">
-                    {node.children!.map((child) => {
-                      const ChildIcon = child.icon;
-                      const childActive = activeRoute === child.route;
-                      return (
-                        <li key={child.route}>
-                          <a
-                            href={getRoutePath(child.route)}
-                            onClick={(e) => handleLinkClick(e, child.route)}
-                            aria-current={childActive ? 'page' : undefined}
-                            className={`flex items-center gap-2 ps-3.5 pe-3 py-2 text-[12.5px] border-t border-[#F3F4F6] transition-colors ${
-                              childActive
-                                ? 'bg-[#E8F5F0] text-[#1E7A4C] font-bold'
-                                : 'text-[#374151] hover:bg-[#F0F5F2]'
-                            }`}
-                          >
-                            <ChildIcon
-                              className="w-3.5 h-3.5 text-[#1E7A4C] shrink-0"
-                              strokeWidth={1.9}
-                            />
-                            <span className="truncate">
-                              {isUr ? child.labelUr : child.labelEn}
-                            </span>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </li>
-  );
-
-  const renderFolderByKey = (folderKey: NavFolderKey) => {
-    if (folderKey === 'goals') return renderGoalsFolder();
-    if (folderKey === 'profile') return renderProfileFolder();
-    const folder = FOLDER_BY_ID.get(folderKey);
-    return folder ? renderStandardFolder(folder) : null;
   };
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex justify-end bg-black/45"
+      className="fixed inset-0 z-[70] flex justify-end bg-black/45 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-label={isUr ? 'مینو' : 'Navigation menu'}
       onClick={onClose}
     >
       <aside
-        className="w-full max-w-[380px] h-full bg-white flex flex-col shadow-2xl border-s border-[#E5E7EB]"
+        className="w-full max-w-[340px] sm:max-w-[360px] h-full bg-[#FFF8F0] flex flex-col shadow-2xl border-s border-[#E6DFD2]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Green Header matching Apna Hisab Plus branding */}
-        <div className="bg-[#1E7A4C] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        {/* Top Brand Header */}
+        <div className="bg-[#0B7A43] text-white px-4 py-3.5 flex items-center justify-between gap-3 shrink-0 shadow-sm">
           <div className="flex items-center gap-2.5 min-w-0">
-            <ApnaHisabLogo size={32} inverted />
+            <ApnaHisabLogo size={36} inverted />
             <div className="min-w-0">
-              <p className="text-[14px] font-bold leading-tight truncate">Apna Hisab Plus</p>
-              <p className="text-[10.5px] text-[#E8F5F0] leading-tight truncate">
-                {isUr ? 'فولڈر مینو' : 'Menu'}
+              <p className="text-[15px] font-extrabold tracking-tight leading-tight truncate">
+                Apna Hisab Plus
+              </p>
+              <p className="text-[11px] text-[#E6F4EC] leading-tight truncate mt-0.5">
+                {isUr ? 'اپنا پیسہ، اپنی بچت' : 'Navigation Menu'}
               </p>
             </div>
           </div>
@@ -545,73 +225,81 @@ export function FileFolderMenu({
             type="button"
             onClick={onClose}
             aria-label={isUr ? 'مینو بند کریں' : 'Close menu'}
-            className="w-9 h-9 rounded-lg bg-white/15 border border-white/25 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 hover:bg-white/25 active:scale-[0.97] text-white inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4.5 h-4.5" />
           </button>
         </div>
 
-        {/* Scrollable File-Manager Folder List */}
-        <div className="flex-1 overflow-y-auto overscroll-contain">
-          <nav aria-label={isUr ? 'فولڈرز' : 'Folders'} className="py-2 pb-10">
-            {/* 1. Dashboard */}
-            <a
-              href={getRoutePath('home')}
-              onClick={(e) => handleLinkClick(e, 'home')}
-              aria-current={activeRoute === 'home' ? 'page' : undefined}
-              className={`flex items-center gap-2.5 px-4 py-2.5 text-[13.5px] border-b border-[#F3F4F6] transition-colors ${
-                activeRoute === 'home'
-                  ? 'bg-[#E8F5F0] text-[#1E7A4C] font-bold'
-                  : 'text-[#171717] hover:bg-[#F5F5F5] font-medium'
-              }`}
-            >
-              <LayoutDashboard className="w-4 h-4 text-[#1E7A4C] shrink-0" />
-              <span className="truncate">{isUr ? 'ڈیش بورڈ' : 'Dashboard'}</span>
-            </a>
-
-            {/* 2. Three main expandable/collapsible enterprise categories */}
-            <ul className="divide-y divide-[#F3F4F6]">
-              {NAVIGATION_CATEGORIES.map((category) => {
-                const catKey = `cat_${category.id}`;
-                const isCatOpen = !!expanded[catKey];
-                const isCatActive = activeCategoryId === category.id;
-                const catLabel = isUr ? category.labelUr : category.labelEn;
+        {/* Clean Top-Level Category List (No nested file trees or expandable lists) */}
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3.5">
+          <nav aria-label={isUr ? 'مرکزی مینو' : 'Main menu'}>
+            <ul className="space-y-1.5">
+              {TOP_LEVEL_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = item.matches(activeRoute);
+                const label = isUr ? item.labelUr : item.labelEn;
 
                 return (
-                  <li key={category.id}>
-                    <button
-                      type="button"
-                      onClick={() => toggleFolder(catKey)}
-                      aria-expanded={isCatOpen}
-                      className={`w-full flex items-center gap-2 px-4 py-2.5 text-start text-[13.5px] font-semibold transition-colors cursor-pointer ${
-                        isCatActive && !isCatOpen
-                          ? 'bg-[#E8F5F0]/75 text-[#1E7A4C]'
-                          : 'text-[#171717] hover:bg-[#F5F5F5]'
+                  <li key={item.id}>
+                    <a
+                      ref={item.id === 'profile_settings' ? profileLinkRef : undefined}
+                      href={getRoutePath(item.route)}
+                      onClick={(e) => handleLinkClick(e, item.route)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`group flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl border transition-colors ${
+                        isActive
+                          ? 'bg-[#E6F4EC] border-[#0B7A43]/25 text-[#0B7A43] font-bold shadow-[0_1px_2px_rgba(11,122,67,0.08)]'
+                          : 'bg-white/90 border-[#ECE3D4] text-[#171717] hover:bg-white hover:border-[#0B7A43]/30 font-semibold'
                       }`}
                     >
-                      {isCatOpen ? (
-                        <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-[#6B7280] shrink-0 rtl:rotate-180" />
+                      <span
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          isActive
+                            ? 'bg-[#0B7A43] text-white'
+                            : 'bg-[#FFF3E6] text-[#F97316] group-hover:bg-[#E6F4EC] group-hover:text-[#0B7A43]'
+                        }`}
+                      >
+                        <Icon className="w-[18px] h-[18px]" strokeWidth={2.1} />
+                      </span>
+                      <span className="truncate flex-1 text-[14px] leading-snug text-start">
+                        {label}
+                      </span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="w-2 h-2 rounded-full bg-[#0B7A43] shrink-0"
+                        />
                       )}
-                      {isCatOpen ? (
-                        <FolderOpen className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={2} />
-                      ) : (
-                        <Folder className="w-4 h-4 text-[#1E7A4C] shrink-0" strokeWidth={1.9} />
-                      )}
-                      <span className="truncate flex-1">{catLabel}</span>
-                    </button>
-
-                    {isCatOpen && (
-                      <ul className="ms-4 border-s border-[#D1E7DC] divide-y divide-[#F3F4F6] bg-[#FCFCFC]">
-                        {category.folderIds.map((folderKey) => renderFolderByKey(folderKey))}
-                      </ul>
-                    )}
+                    </a>
                   </li>
                 );
               })}
             </ul>
           </nav>
+        </div>
+
+        {/* Prominent Bottom Action: View All Reports */}
+        <div className="shrink-0 p-3.5 pt-3 border-t border-[#E6DFD2] bg-white/85">
+          <a
+            href={getRoutePath('insights')}
+            onClick={(e) => handleLinkClick(e, 'insights')}
+            className="flex items-center gap-3 w-full px-4 py-3.5 rounded-2xl bg-[#F97316] hover:bg-[#EA580C] active:scale-[0.99] text-white shadow-[0_6px_16px_-6px_rgba(249,115,22,0.55)] transition-all"
+          >
+            <span className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <BarChart3 className="w-5 h-5 text-white" strokeWidth={2.2} />
+            </span>
+            <span className="min-w-0 flex-1 text-start">
+              <span className="block text-[14.5px] font-extrabold leading-tight truncate">
+                {isUr ? 'تمام رپورٹس دیکھیں' : 'View All Reports'}
+              </span>
+              <span className="block text-[11.5px] font-medium text-white/90 leading-tight truncate mt-0.5">
+                {isUr
+                  ? 'رپورٹس، جائزہ اور تجزیہ'
+                  : 'Reports, Insights & Analytics'}
+              </span>
+            </span>
+          </a>
         </div>
       </aside>
     </div>
