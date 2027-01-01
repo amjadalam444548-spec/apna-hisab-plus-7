@@ -12,13 +12,17 @@ import {
 import {
   collection,
   doc,
-  getDocFromServer,
   getDocs,
   getFirestore,
   limit,
+  onSnapshot,
   query,
+  setDoc,
+  type DocumentData,
+  type QuerySnapshot,
 } from 'firebase/firestore';
 import {
+  createEmptyRatesByCity,
   RASHAN_CITIES,
   RASHAN_ITEMS,
   type RashanCity,
@@ -36,7 +40,13 @@ const firebaseConfig = {
   appId: '1:988434222667:web:3dde988ffe58cfbbf987ce',
 };
 
-export const OWNER_EMAIL = 'amjidattari565@gmail.com';
+export const OWNER_EMAILS = [
+  'amjidattari565@gmail.com',
+  'amjadalam444548@gmail.com',
+] as const;
+
+export const OWNER_EMAIL = OWNER_EMAILS[0];
+const OWNER_EMAIL_SET = new Set<string>(OWNER_EMAILS);
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app);
@@ -47,7 +57,7 @@ void setPersistence(auth, browserLocalPersistence).catch(() => undefined);
 
 export function isVerifiedOwnerUser(user: User | null | undefined): boolean {
   if (!user || !user.email || !user.emailVerified) return false;
-  return user.email.trim().toLowerCase() === OWNER_EMAIL;
+  return OWNER_EMAIL_SET.has(user.email.trim().toLowerCase());
 }
 
 export function subscribeToOwnerAuth(callback: (user: User | null) => void): () => void {
@@ -69,6 +79,7 @@ export async function signOutOwner(): Promise<void> {
 enum OperationType {
   GET = 'get',
   LIST = 'list',
+  WRITE = 'write',
 }
 
 interface FirestoreErrorInfo {
@@ -84,19 +95,6 @@ function logFirestoreError(error: unknown, operationType: OperationType, path: s
     path,
   };
   console.error('Firestore Error:', JSON.stringify(errInfo));
-}
-
-let connectionChecked = false;
-async function testConnection(): Promise<void> {
-  if (connectionChecked) return;
-  connectionChecked = true;
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Firestore appears offline. Please check your Firebase configuration.');
-    }
-  }
 }
 
 export interface FirestoreRateDoc {
@@ -240,77 +238,254 @@ function isNewerOrEqualDate(candidate: string | null, existing: string | null): 
   return true;
 }
 
+function normalizeFirestoreDoc(raw: Record<string, unknown> | undefined): FirestoreRateDoc | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const normalized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const cleanKey = key.trim().toLowerCase();
+    if (!cleanKey) continue;
+    if (!(cleanKey in normalized) || normalized[cleanKey] === undefined || normalized[cleanKey] === null) {
+      normalized[cleanKey] = value;
+    }
+  }
+  return normalized as FirestoreRateDoc;
+}
+
+export type FirestoreRatesStatus =
+  | 'loading'
+  | 'server_valid'
+  | 'server_empty'
+  | 'cached'
+  | 'offline_empty'
+  | 'error';
+
+export interface FirestoreSnapshotMetadata {
+  fromCache: boolean;
+  hasPendingWrites: boolean;
+  empty: boolean;
+  size: number;
+}
+
+export interface FirestoreRatesResult {
+  status: FirestoreRatesStatus;
+  rates: Record<RashanCity, Record<string, RashanRateRecord>> | null;
+  metadata: FirestoreSnapshotMetadata | null;
+  error?: unknown;
+}
+
 /**
- * Reads owner-only prices from Firestore collection "rates" (fields: item, city, price, unit, date).
- * Only executes when the verified Owner is authenticated via Firebase Auth.
- * Returns null if unauthenticated, empty, unreachable, or denied so callers safely fall back.
+ * Matches only the known untouched Firestore synthetic test record (rates/rates: Karachi potato 999 on 2026-12-31)
+ * so it stays preserved in Firestore while never appearing as a genuine public market price.
+ */
+export function isKnownSyntheticTestRate(rec: RashanRateRecord): boolean {
+  return (
+    rec.sourceName === 'Firebase Firestore' &&
+    rec.itemId === 'sabzi_aloo' &&
+    rec.city === 'Karachi' &&
+    rec.price === 999 &&
+    rec.date === '2026-12-31'
+  );
+}
+
+function parseRatesSnapshot(
+  querySnapshot: QuerySnapshot<DocumentData>
+): Record<RashanCity, Record<string, RashanRateRecord>> | null {
+  if (querySnapshot.empty) {
+    return null;
+  }
+
+  const ratesByCity = createEmptyRatesByCity();
+
+  let loadedCount = 0;
+  querySnapshot.forEach((docSnap) => {
+    const data = normalizeFirestoreDoc(docSnap.data() as Record<string, unknown>);
+    if (!data) return;
+
+    const matchedItem = matchRashanItem(data.item);
+    if (!matchedItem) return;
+
+    const matchedCities = matchRashanCities(data.city);
+    if (matchedCities.length === 0) return;
+
+    const priceNum = parsePrice(data.price);
+    if (priceNum === null) return;
+
+    const dateStr = parseRateDate(data.date);
+    const unitStr = typeof data.unit === 'string' && data.unit.trim() ? data.unit.trim() : undefined;
+
+    for (const city of matchedCities) {
+      const candidate: RashanRateRecord = {
+        itemId: matchedItem.id,
+        city,
+        price: priceNum,
+        ...(unitStr ? { unit: unitStr } : {}),
+        currency: 'PKR',
+        date: dateStr,
+        sourceName: 'Firebase Firestore',
+        isAvailable: true,
+        isStale: false,
+      };
+      if (isKnownSyntheticTestRate(candidate)) {
+        continue;
+      }
+      const existing = ratesByCity[city][matchedItem.id];
+      if (existing && !isNewerOrEqualDate(dateStr, existing.date)) {
+        continue;
+      }
+      ratesByCity[city][matchedItem.id] = candidate;
+      loadedCount++;
+    }
+  });
+
+  if (loadedCount === 0) return null;
+  return ratesByCity;
+}
+
+function buildSnapshotResult(querySnapshot: QuerySnapshot<DocumentData>): FirestoreRatesResult {
+  const metadata: FirestoreSnapshotMetadata = {
+    fromCache: querySnapshot.metadata.fromCache,
+    hasPendingWrites: querySnapshot.metadata.hasPendingWrites,
+    empty: querySnapshot.empty,
+    size: querySnapshot.size,
+  };
+  const rates = parseRatesSnapshot(querySnapshot);
+  const status: FirestoreRatesStatus = metadata.fromCache
+    ? rates
+      ? 'cached'
+      : 'offline_empty'
+    : rates
+      ? 'server_valid'
+      : 'server_empty';
+  return { status, rates, metadata };
+}
+
+/**
+ * Reads public prices from Firestore collection "rates" with explicit snapshot status & metadata.
+ * Preserves error status instead of converting failures into empty success states.
+ */
+export async function fetchFirestoreRatesStatus(): Promise<FirestoreRatesResult> {
+  try {
+    const q = query(collection(db, RATES_COLLECTION), limit(RATES_QUERY_LIMIT));
+    const querySnapshot = await getDocs(q);
+    return buildSnapshotResult(querySnapshot);
+  } catch (err) {
+    logFirestoreError(err, OperationType.LIST, RATES_COLLECTION);
+    return {
+      status: 'error',
+      rates: null,
+      metadata: null,
+      error: err,
+    };
+  }
+}
+
+/**
+ * Reads public prices from Firestore collection "rates" (fields: item, city, price, unit, date).
+ * Normalizes trailing/leading whitespace in field names and values.
+ * Returns null if empty, unreachable, or denied so callers safely fall back to rates.json.
  */
 export async function fetchFirestoreRates(): Promise<
   Record<RashanCity, Record<string, RashanRateRecord>> | null
 > {
-  if (!isVerifiedOwnerUser(auth.currentUser)) {
-    return null;
-  }
-  void testConnection();
-  try {
-    const q = query(collection(db, RATES_COLLECTION), limit(RATES_QUERY_LIMIT));
-    const querySnapshot = await getDocs(q);
-    if (querySnapshot.empty) {
-      return null;
+  const result = await fetchFirestoreRatesStatus();
+  return result.rates;
+}
+
+/**
+ * Subscribes to live updates from Firestore collection "rates" using onSnapshot with metadata changes.
+ * Distinguishes cached data, empty offline cache, confirmed server data, empty server data, and errors.
+ */
+export function subscribeToFirestoreRates(
+  onResult: (result: FirestoreRatesResult) => void,
+  onError?: (error: unknown) => void
+): () => void {
+  const q = query(collection(db, RATES_COLLECTION), limit(RATES_QUERY_LIMIT));
+  return onSnapshot(
+    q,
+    { includeMetadataChanges: true },
+    (querySnapshot) => {
+      onResult(buildSnapshotResult(querySnapshot));
+    },
+    (err) => {
+      logFirestoreError(err, OperationType.LIST, RATES_COLLECTION);
+      onResult({
+        status: 'error',
+        rates: null,
+        metadata: null,
+        error: err,
+      });
+      onError?.(err);
     }
+  );
+}
 
-    const ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> = {
-      Karachi: {},
-      Lahore: {},
-      Islamabad: {},
-      Rawalpindi: {},
-      Faisalabad: {},
-      Multan: {},
-      Peshawar: {},
-      Quetta: {},
-    };
+export interface SaveFirestoreRateInput {
+  item: string;
+  city: string;
+  price: number;
+  unit: string;
+  date: string;
+}
 
-    let loadedCount = 0;
-    querySnapshot.forEach((docSnap) => {
-      const data = docSnap.data() as FirestoreRateDoc;
-      if (!data) return;
+function toDocIdSegment(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+}
 
-      const matchedItem = matchRashanItem(data.item);
-      if (!matchedItem) return;
+/**
+ * Writes a validated rate document to Firestore collection "rates".
+ * Strictly restricted to the verified Owner session (enforced client-side AND by firestore.rules).
+ */
+export async function saveFirestoreRate(input: SaveFirestoreRateInput): Promise<string> {
+  if (!isVerifiedOwnerUser(auth.currentUser)) {
+    throw new Error('Unauthorized: only the verified owner can publish rates to Firestore.');
+  }
 
-      const matchedCities = matchRashanCities(data.city);
-      if (matchedCities.length === 0) return;
+  const item = input.item.trim();
+  const city = input.city.trim();
+  const unit = input.unit.trim();
+  const date = input.date.trim();
+  const price = Number(input.price);
 
-      const priceNum = parsePrice(data.price);
-      if (priceNum === null) return;
+  if (!item || item.length > 100) {
+    throw new Error('Invalid item name (must be 1-100 characters).');
+  }
+  if (!city || city.length > 60) {
+    throw new Error('Invalid city name (must be 1-60 characters).');
+  }
+  if (!unit || unit.length > 40) {
+    throw new Error('Invalid unit (must be 1-40 characters).');
+  }
+  if (!Number.isFinite(price) || price <= 0 || price > 10000000) {
+    throw new Error('Invalid price (must be a positive number up to 10,000,000).');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new Error('Invalid date (expected YYYY-MM-DD).');
+  }
 
-      const dateStr = parseRateDate(data.date);
-      const unitStr = typeof data.unit === 'string' && data.unit.trim() ? data.unit.trim() : undefined;
+  const citySlug = toDocIdSegment(city);
+  const itemSlug = toDocIdSegment(item);
+  if (!citySlug || !itemSlug) {
+    throw new Error('Could not build a valid Firestore document ID from city and item.');
+  }
 
-      for (const city of matchedCities) {
-        const existing = ratesByCity[city][matchedItem.id];
-        if (existing && !isNewerOrEqualDate(dateStr, existing.date)) {
-          continue;
-        }
-        ratesByCity[city][matchedItem.id] = {
-          itemId: matchedItem.id,
-          city,
-          price: priceNum,
-          ...(unitStr ? { unit: unitStr } : {}),
-          currency: 'PKR',
-          date: dateStr,
-          sourceName: 'Firebase Firestore',
-          isAvailable: true,
-          isStale: false,
-        };
-        loadedCount++;
-      }
+  const docId = `${citySlug}_${itemSlug}`;
+  const path = `${RATES_COLLECTION}/${docId}`;
+  try {
+    await setDoc(doc(db, RATES_COLLECTION, docId), {
+      item,
+      city,
+      price: Math.round(price * 100) / 100,
+      unit,
+      date,
     });
-
-    if (loadedCount === 0) return null;
-    return ratesByCity;
+    return docId;
   } catch (err) {
-    logFirestoreError(err, OperationType.LIST, RATES_COLLECTION);
-    return null;
+    logFirestoreError(err, OperationType.WRITE, path);
+    throw err;
   }
 }

@@ -5,6 +5,8 @@ on:
     # 3 times daily Pakistan Standard Time (PKT = UTC+5):
     # 6:00 AM PKT = 01:00 UTC | 10:00 AM PKT = 05:00 UTC | 2:00 PM PKT = 09:00 UTC
     - cron: '0 1,5,9 * * *'
+    # Extra Thursday evening PKT run (7:00 PM PKT = 14:00 UTC) for newly published PBS Weekly SPI reports
+    - cron: '0 14 * * 4'
   workflow_dispatch:
 
 permissions:

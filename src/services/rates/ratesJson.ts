@@ -1,4 +1,5 @@
 import {
+  createEmptyRatesByCity,
   RASHAN_CITIES,
   RASHAN_ITEMS,
   type RashanCadence,
@@ -106,13 +107,21 @@ export function getCachedRatesJson(): RatesJsonPayload | null {
   return readCachedJson();
 }
 
+export interface RatesJsonLoadResult {
+  data: RatesJsonPayload | null;
+  fromNetwork: boolean;
+  fromCache: boolean;
+  failed: boolean;
+}
+
 /**
- * Loads /rates.json (updated 3x daily by GitHub Actions).
- * On network error or offline, returns the last cached copy so old verified rates stay visible with their date.
+ * Loads /rates.json and reports whether the payload came fresh from the network
+ * or fell back to localStorage/memory cache after a failure.
  */
-export async function loadRatesJson(forceNetwork = false): Promise<RatesJsonPayload | null> {
+export async function fetchRatesJsonWithStatus(
+  forceNetwork = false
+): Promise<RatesJsonLoadResult> {
   if (!forceNetwork && memoryCache) {
-    // Refresh in background after initial read
     void fetch('/rates.json', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: RatesJsonPayload | null) => {
@@ -121,7 +130,7 @@ export async function loadRatesJson(forceNetwork = false): Promise<RatesJsonPayl
         }
       })
       .catch(() => undefined);
-    return memoryCache;
+    return { data: memoryCache, fromNetwork: false, fromCache: true, failed: false };
   }
 
   try {
@@ -137,14 +146,29 @@ export async function loadRatesJson(forceNetwork = false): Promise<RatesJsonPayl
       const data = (await res.json()) as RatesJsonPayload;
       if (data && data.gasBijli && data.cities) {
         writeCachedJson(data);
-        return data;
+        return { data, fromNetwork: true, fromCache: false, failed: false };
       }
     }
   } catch {
     // Offline or transient error -> fall back to cached rates.json
   }
 
-  return readCachedJson();
+  const cached = readCachedJson();
+  return {
+    data: cached,
+    fromNetwork: false,
+    fromCache: Boolean(cached),
+    failed: true,
+  };
+}
+
+/**
+ * Loads /rates.json (updated 3x daily by GitHub Actions).
+ * On network error or offline, returns the last cached copy so old verified rates stay visible with their date.
+ */
+export async function loadRatesJson(forceNetwork = false): Promise<RatesJsonPayload | null> {
+  const result = await fetchRatesJsonWithStatus(forceNetwork);
+  return result.data;
 }
 
 /**
@@ -254,51 +278,48 @@ function mapJsonItemToRashanRecord(
   return record;
 }
 
+function isPbsSourceUrl(sourceUrl?: string | null): boolean {
+  if (!sourceUrl || typeof sourceUrl !== 'string') return false;
+  try {
+    const host = new URL(sourceUrl.trim()).hostname.toLowerCase();
+    return host === 'pbs.gov.pk' || host.endsWith('.pbs.gov.pk');
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Maps public/rates.json into the exact city-keyed structure used by Sabzi, Phal, Rashan, and Gas Bijli views.
+ * Maps public/rates.json into the exact city-keyed structure used by Daily Tools,
+ * strictly keeping only records verified from Pakistan Bureau of Statistics (pbs.gov.pk).
  */
 export function buildRatesByCityFromJson(
   payload: RatesJsonPayload | null
 ): Record<RashanCity, Record<string, RashanRateRecord>> {
-  const result: Record<RashanCity, Record<string, RashanRateRecord>> = {
-    Karachi: {},
-    Lahore: {},
-    Islamabad: {},
-    Rawalpindi: {},
-    Faisalabad: {},
-    Multan: {},
-    Peshawar: {},
-    Quetta: {},
-  };
+  const result = createEmptyRatesByCity();
   if (!payload) return result;
 
   for (const city of RASHAN_CITIES) {
-    // 1. Gas Bijli (shared national official/reference rates)
+    // 1. Gas Bijli (PBS Weekly SPI items only — standalone Petrol/Diesel/Oil/Bijli remain untouched)
     for (const [slug, entry] of Object.entries(payload.gasBijli || {})) {
       const itemId = SLUG_TO_ITEM_ID[slug];
-      if (!itemId || !entry) continue;
-      result[city][itemId] = mapJsonItemToRashanRecord(
-        itemId,
-        city,
-        entry,
-        slug === 'cng' ? 'weekly' : 'daily'
-      );
+      if (!itemId || !entry || !isPbsSourceUrl(entry.sourceUrl)) continue;
+      const mapped = mapJsonItemToRashanRecord(itemId, city, entry, 'weekly');
+      // PBS Weekly SPI publishes weekly — prevent legacy "daily" JSON tags from misclassifying PBS utilities
+      mapped.cadence = 'weekly';
+      result[city][itemId] = mapped;
     }
 
-    // 2. City-specific Sabzi (18), Phal (14), Rashan (20)
+    // 2. City-specific Sabzi (4 PBS items), Phal (1 PBS item), Rashan (19 PBS items)
     const cityBucket = payload.cities?.[city];
     if (!cityBucket) continue;
     for (const section of ['sabzi', 'phal', 'rashan'] as const) {
       const map = cityBucket[section] || {};
       for (const [slug, entry] of Object.entries(map)) {
         const itemId = SLUG_TO_ITEM_ID[slug];
-        if (!itemId || !entry) continue;
-        result[city][itemId] = mapJsonItemToRashanRecord(
-          itemId,
-          city,
-          entry,
-          section === 'rashan' ? 'weekly' : 'daily'
-        );
+        if (!itemId || !entry || !isPbsSourceUrl(entry.sourceUrl)) continue;
+        const mapped = mapJsonItemToRashanRecord(itemId, city, entry, 'weekly');
+        mapped.cadence = 'weekly';
+        result[city][itemId] = mapped;
       }
     }
   }

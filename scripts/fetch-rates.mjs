@@ -57,6 +57,15 @@ export const CITIES = [
   'Multan',
   'Peshawar',
   'Quetta',
+  'Gujranwala',
+  'Sialkot',
+  'Sargodha',
+  'Bahawalpur',
+  'Hyderabad',
+  'Sukkur',
+  'Larkana',
+  'Bannu',
+  'Khuzdar',
 ];
 
 const PUNJAB_CITIES = ['Lahore', 'Faisalabad', 'Rawalpindi', 'Multan'];
@@ -253,10 +262,20 @@ export function updateItemRecord(
   }
 
   const rounded = Math.round(nextPrice * 100) / 100;
-  if (!isSafePrice(ruleKey, rounded, base.rate)) {
+  const prevHostForGuard = getUrlHostname(prevObj.sourceUrl);
+  const nextHostForGuard = getUrlHostname(sourceUrl || base.sourceUrl);
+  const isSameSourceHost = Boolean(
+    !prevHostForGuard || !nextHostForGuard || prevHostForGuard === nextHostForGuard
+  );
+  const isPbsHost = Boolean(
+    nextHostForGuard && (nextHostForGuard === 'pbs.gov.pk' || nextHostForGuard.endsWith('.pbs.gov.pk'))
+  );
+  // Always enforce absolute [min, max] bounds; only enforce relative jump % when comparing the same source host
+  const priceCheckPrev = isSameSourceHost ? base.rate : null;
+  if (!isSafePrice(ruleKey, rounded, priceCheckPrev)) {
     const bounds = SAFETY_BOUNDS[ruleKey];
     const reason =
-      hasValidPrevRate && bounds && rounded >= bounds.min && rounded <= bounds.max
+      priceCheckPrev !== null && hasValidPrevRate && bounds && rounded >= bounds.min && rounded <= bounds.max
         ? `Rejected abnormal price jump for ${ruleKey}: ${base.rate} -> ${rounded} (max ${(bounds.maxJumpPct * 100).toFixed(0)}%)`
         : `Rejected out-of-bounds price for ${ruleKey}: ${rounded}`;
     onWarning?.(reason);
@@ -279,7 +298,8 @@ export function updateItemRecord(
     onWarning?.(`Skipped price update (${rounded}) for ${ruleKey}: missing effective date`);
     return base;
   }
-  if (base.date && effectiveDate < base.date) {
+  // Reject older dates on the same source host; allow upgrading a non-PBS slot back to an official PBS release preserving PBS's true date
+  if (base.date && effectiveDate < base.date && (isSameSourceHost || !isPbsHost)) {
     onWarning?.(`Rejected older effective date for ${ruleKey}: incoming ${effectiveDate} < existing ${base.date}`);
     return base;
   }
@@ -381,32 +401,68 @@ export function updateItemRecord(
   return merged;
 }
 
-async function fetchBuffer(url, opts = {}) {
+export async function fetchBuffer(url, opts = {}) {
   const {
     maxBytes = MAX_HTML_BYTES,
     accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     referer,
     timeoutMs = FETCH_TIMEOUT_MS,
+    maxRetries = 2,
+    retryBaseDelayMs = 400,
+    fetchImpl = fetch,
   } = opts;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      method: 'GET',
-      signal: controller.signal,
-      headers: buildBrowserHeaders(referer, accept),
-      redirect: 'follow',
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
-    const contentLength = Number(res.headers.get('content-length') || 0);
-    if (contentLength > maxBytes) throw new Error(`Response too large: ${contentLength}`);
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.byteLength > maxBytes) throw new Error(`Body too large: ${buf.byteLength}`);
-    return buf;
-  } finally {
-    clearTimeout(timer);
+  let lastErr = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetchImpl(url, {
+        method: 'GET',
+        signal: controller.signal,
+        headers: buildBrowserHeaders(referer, accept),
+        redirect: 'follow',
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} from ${url}`);
+        // Retry only HTTP 5xx server errors; never retry permanent HTTP 4xx failures
+        err.retryable = res.status >= 500 && res.status <= 599;
+        throw err;
+      }
+      const contentLength = Number(res.headers.get('content-length') || 0);
+      if (contentLength > maxBytes) {
+        const err = new Error(`Response too large: ${contentLength}`);
+        err.retryable = false;
+        throw err;
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.byteLength > maxBytes) {
+        const err = new Error(`Body too large: ${buf.byteLength}`);
+        err.retryable = false;
+        throw err;
+      }
+      return buf;
+    } catch (err) {
+      lastErr = err;
+      const isPermanent = err && err.retryable === false;
+      const isTransientStatus = Boolean(err && err.retryable === true);
+      const isTransientNetwork = Boolean(
+        err &&
+          (err.name === 'AbortError' ||
+            err.name === 'TimeoutError' ||
+            err.name === 'TypeError' ||
+            /timeout|aborted|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed/i.test(String(err.message || '')))
+      );
+      if (isPermanent || attempt >= maxRetries || (!isTransientStatus && !isTransientNetwork)) {
+        throw err;
+      }
+      const delayMs = retryBaseDelayMs * Math.pow(2, attempt);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastErr || new Error(`Failed to fetch ${url}`);
 }
 
 function cleanHtmlText(str) {
@@ -1195,6 +1251,15 @@ const PBS_CITY_HEADER_MAP = {
   multan: 'Multan',
   peshawar: 'Peshawar',
   quetta: 'Quetta',
+  gujranwala: 'Gujranwala',
+  sialkot: 'Sialkot',
+  sargodha: 'Sargodha',
+  bahawalpur: 'Bahawalpur',
+  hyderabad: 'Hyderabad',
+  sukkur: 'Sukkur',
+  larkana: 'Larkana',
+  bannu: 'Bannu',
+  khuzdar: 'Khuzdar',
 };
 
 async function fetchPbsSpiXlsx() {
@@ -2345,6 +2410,12 @@ async function fetchHajjFromMora(prevHajj) {
 async function main() {
   const raw = await fs.readFile(RATES_JSON_PATH, 'utf8');
   const data = JSON.parse(raw);
+  const previousSnapshot = JSON.stringify({
+    gasBijli: data.gasBijli,
+    cities: data.cities,
+    hajj: data.hajj,
+    umrah: data.umrah,
+  });
 
   const report = {};
   const updateWarnings = [];
@@ -2538,8 +2609,29 @@ async function main() {
   // Lahore & Punjab cities: PBS + AMIS Punjab daily mandi.
   // All other cities: PBS official retail rate.
   for (const city of CITIES) {
-    if (!data.cities[city]) continue;
     const pbsCity = pbsData?.byCity?.[city] || {};
+    if (!data.cities[city]) {
+      // Initialize newly added PBS cities cleanly without fabricating prices
+      if (Object.keys(pbsCity).length === 0) continue;
+      data.cities[city] = { sabzi: {}, phal: {}, rashan: {} };
+      for (const rule of PBS_ITEM_RULES) {
+        const section = SABZI_SLUGS.has(rule.slug)
+          ? 'sabzi'
+          : PHAL_SLUGS.has(rule.slug)
+            ? 'phal'
+            : 'rashan';
+        data.cities[city][section][rule.slug] = {
+          rate: null,
+          previousRate: null,
+          changeAmount: 0,
+          unit: rule.targetUnit,
+          date: null,
+          cadence: 'weekly',
+          outOfSeason: false,
+          sourceUrl: null,
+        };
+      }
+    }
     const amisCity = amisData?.byCity?.[city] || {};
     const ckCity = city === 'Karachi' && ckData?.bySlug ? ckData.bySlug : {};
     const zaratCity = city === 'Peshawar' && zaratData?.bySlug ? zaratData.bySlug : {};
@@ -2551,12 +2643,12 @@ async function main() {
         const ckHit = (section === 'sabzi' || section === 'phal') ? ckCity[slug] : null;
         const zaratHit = (section === 'sabzi' || section === 'phal') ? zaratCity[slug] : null;
         const pbsHit = pbsCity[slug];
-        const fresherZaratOrPbs =
-          zaratHit && (!pbsHit || (zaratHit.date && pbsHit.date && zaratHit.date >= pbsHit.date))
-            ? zaratHit
-            : pbsHit;
-        const ckRejected = city === 'Karachi' && (section === 'sabzi' || section === 'phal') && ckData?.rejectedSlugs?.includes(slug);
-        const hit = ckHit || fresherZaratOrPbs || amisCity[slug];
+        const ckRejected =
+          city === 'Karachi' &&
+          (section === 'sabzi' || section === 'phal') &&
+          Boolean(ckData?.rejectedSlugs?.includes(slug));
+        // Official PBS Weekly SPI prices always take priority and must never be overwritten by non-PBS sources
+        const hit = pbsHit || ckHit || zaratHit || amisCity[slug];
         const nextUnit = DOZEN_UNIT_SLUGS.has(slug) ? 'dozen' : prevEntry?.unit ?? 'kg';
         const unitChanged = prevEntry?.unit && prevEntry.unit !== nextUnit;
         const baseEntry = unitChanged
@@ -2571,26 +2663,26 @@ async function main() {
             }
           : { ...prevEntry, unit: nextUnit };
 
-        if (hit && !(city === 'Karachi' && ckRejected && !fresherZaratOrPbs)) {
+        if (hit && !(city === 'Karachi' && ckRejected && !pbsHit)) {
           const hitMeta =
-            hit === ckHit
+            hit === pbsHit
               ? {
-                  sourceName: 'Commissioner Karachi Division (Bachat Bazaar OCR)',
-                  priceType: ckHit.priceType,
-                  wholesalePrice: ckHit.wholesalePrice,
-                  ocrConfidence: ckHit.ocrConfidence,
-                  sourceClassification: ckHit.sourceClassification,
-                  dataStatus: ckHit.dataStatus,
-                  isOfficial: ckHit.isOfficial,
-                  note: ckHit.note,
+                  sourceName: 'PBS Weekly SPI Retail Survey',
+                  sourceClassification: 'official',
+                  dataStatus: 'official',
+                  isOfficial: true,
+                  priceType: 'retail_survey',
                 }
-              : hit === pbsHit
+              : hit === ckHit
                 ? {
-                    sourceName: 'PBS Weekly SPI Retail Survey',
-                    sourceClassification: 'official',
-                    dataStatus: 'official',
-                    isOfficial: true,
-                    priceType: 'retail_survey',
+                    sourceName: 'Commissioner Karachi Division (Bachat Bazaar OCR)',
+                    priceType: ckHit.priceType,
+                    wholesalePrice: ckHit.wholesalePrice,
+                    ocrConfidence: ckHit.ocrConfidence,
+                    sourceClassification: ckHit.sourceClassification,
+                    dataStatus: ckHit.dataStatus,
+                    isOfficial: ckHit.isOfficial,
+                    note: ckHit.note,
                   }
                 : hit === amisCity[slug]
                   ? {
@@ -2612,7 +2704,7 @@ async function main() {
             hit.date,
             hit.sourceUrl,
             getCategoryRuleKey(slug),
-            ckHit || hit === zaratHit ? 'daily' : pbsHit ? 'weekly' : 'daily',
+            hit === pbsHit ? 'weekly' : 'daily',
             false,
             hitMeta,
             (msg) => updateWarnings.push(`cities.${city}.${section}.${slug}: ${msg}`)
@@ -2640,8 +2732,39 @@ async function main() {
   data.hajj = hajjRes.hajj;
   report.MoRA_Hajj = hajjRes.status;
 
-  data.updatedAt = new Date().toISOString();
-  data.updatedDatePKT = getTodayPKT();
+  // Track per-source status & preserve lastSuccessAt when a source fails
+  const runIso = new Date().toISOString();
+  const prevSourceStatus = data.sourceStatus && typeof data.sourceStatus === 'object' ? data.sourceStatus : {};
+  const nextSourceStatus = { ...prevSourceStatus };
+  const recordSourceMeta = (key, ok, latestDate = null) => {
+    const prev = prevSourceStatus[key] && typeof prevSourceStatus[key] === 'object' ? prevSourceStatus[key] : {};
+    nextSourceStatus[key] = {
+      status: report[key] || (ok ? 'OK' : 'FAILED'),
+      lastSuccessAt: ok ? runIso : prev.lastSuccessAt ?? null,
+      latestDate: ok && latestDate ? latestDate : prev.latestDate ?? null,
+    };
+  };
+  recordSourceMeta('PBS_SPI', Boolean(pbsData), pbsData?.reportDate ?? null);
+  recordSourceMeta('OGRA', Boolean(ograData && Object.keys(ograData.items).length > 0), ograData?.items?.petrol?.date ?? ograData?.items?.diesel?.date ?? null);
+  recordSourceMeta('PSO_Fuels', Boolean(psoData), psoData?.effectiveDate ?? null);
+  recordSourceMeta('AMIS_Punjab', Boolean(amisData), amisData?.date ?? null);
+  recordSourceMeta('Commissioner_Karachi', Boolean(ckData && !ckData.liveFetchError), ckData?.liveVeg?.date ?? ckData?.liveFruit?.date ?? null);
+  recordSourceMeta('DISCO_FESCO_Bijli', Boolean(fescoData), fescoData?.date ?? null);
+  recordSourceMeta('KP_Zarat_Peshawar', Boolean(zaratData && !zaratData.stale), zaratData?.date ?? null);
+  data.sourceStatus = nextSourceStatus;
+
+  // Only advance global updatedAt / updatedDatePKT when actual rate data changed;
+  // failed or unchanged runs must never falsely imply newly updated prices.
+  const currentSnapshot = JSON.stringify({
+    gasBijli: data.gasBijli,
+    cities: data.cities,
+    hajj: data.hajj,
+    umrah: data.umrah,
+  });
+  if (currentSnapshot !== previousSnapshot) {
+    data.updatedAt = runIso;
+    data.updatedDatePKT = getTodayPKT();
+  }
 
   await fs.writeFile(RATES_JSON_PATH, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 

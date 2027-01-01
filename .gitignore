@@ -10,3 +10,4 @@ coverage/
 *.local
 *.zip
 !public/apna-hisab-plus-website.zip
+eng.traineddata

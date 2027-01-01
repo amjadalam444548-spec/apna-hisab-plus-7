@@ -40,6 +40,15 @@ export const EXPECTED_CITIES = Object.freeze([
   'Multan',
   'Peshawar',
   'Quetta',
+  'Gujranwala',
+  'Sialkot',
+  'Sargodha',
+  'Bahawalpur',
+  'Hyderabad',
+  'Sukkur',
+  'Larkana',
+  'Bannu',
+  'Khuzdar',
 ]);
 
 export const REQUIRED_GAS_BIJLI_SLUGS = Object.freeze([

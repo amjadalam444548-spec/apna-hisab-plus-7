@@ -6,6 +6,7 @@
  */
 export {
   OWNER_EMAIL,
+  OWNER_EMAILS,
   isVerifiedOwnerUser,
   signInOwnerWithGoogle,
   signOutOwner,

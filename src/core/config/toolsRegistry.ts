@@ -40,7 +40,6 @@ export const MAIN_TOOLS_REGISTRY: ToolRegistryEntry[] = [
     subtitleEn: 'Daily essentials',
     subtitleUr: 'روزمرہ راشن',
     pakistanOnly: true,
-    ownerOnly: true,
   },
   {
     id: 'gold',

@@ -514,23 +514,19 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const resolved: RouteId =
-      next === 'daily_rashan' && (!isOwner || settings.country !== 'PK') ? 'home' : next;
+    const resolved: RouteId = next;
     setRoute(resolved);
     syncBrowserUrl(resolved);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [isOwner, settings.country, syncBrowserUrl]);
+  }, [syncBrowserUrl]);
 
   useEffect(() => {
-    if (route === 'daily_rashan' && ownerAuthReady && (!isOwner || settings.country !== 'PK')) {
-      setRoute('home');
-      syncBrowserUrl('home', undefined, true);
-    } else if (route === 'profile_intro') {
+    if (route === 'profile_intro') {
       setShowOnboarding(true);
       setRoute('profile_app_info');
       syncBrowserUrl('profile_app_info', undefined, true);
     }
-  }, [isOwner, ownerAuthReady, route, settings.country, syncBrowserUrl]);
+  }, [route, syncBrowserUrl]);
 
   const handleOpenGoal = useCallback((goalId: string) => {
     setActiveGoalId(goalId);
@@ -1106,14 +1102,7 @@ export default function App() {
                 />
               )}
 
-              {route === 'daily_rashan' && !ownerAuthReady && (
-                <div className="py-24 text-center">
-                  <ApnaHisabLogo size={64} showWordmark />
-                  <p className="text-sm text-[#777777] mt-4">{t.loading}</p>
-                </div>
-              )}
-
-              {route === 'daily_rashan' && ownerAuthReady && isOwner && settings.country === 'PK' && (
+              {route === 'daily_rashan' && (
                 <DailyRashanTool
                   settings={settings}
                   rates={rates}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowLeft,
   Ban,
   Calendar,
   ChevronDown,
@@ -128,14 +129,14 @@ interface PhalRatesViewProps {
   sourceNotice?: string | null;
   favorites: string[];
   onToggleFavorite: (itemId: string) => void;
+  onBack: () => void;
 }
 
 /**
- * Dedicated 2nd-card ("Phal") screen matching the reference design:
- * - "Phal ke Rates" heading + "Aaj ke taza mandi bhav · 14 Items" + "Rozana Update" badge
- * - Light-green "Taza Phal, Behtareen Qeemat" banner with fresh fruits image
+ * Dedicated 2nd-card ("Phal") screen:
+ * - "Phal ke Rates" heading + shared left Back button + "Weekly PBS" badge
+ * - Light-green "Taza Phal, Behtareen Qeemat" banner with wrapping text (no clipping)
  * - 2-column horizontal cards, strictly ONE item and ONE rate per card
- * - Unavailable / out-of-season items strictly render in grey with "Not Available ⊘"
  */
 function describePhalSource(record?: RashanRateRecord): string | null {
   if (!record || typeof record.price !== 'number' || !Number.isFinite(record.price) || record.price <= 0) {
@@ -151,22 +152,13 @@ function describePhalSource(record?: RashanRateRecord): string | null {
           ? 'Retail Survey'
           : null;
 
-  if (url.includes('commissionerkarachi.gos.pk')) {
-    return `Comm. Karachi · ${priceTag ?? 'Official List'}`;
-  }
   if (url.includes('pbs.gov.pk')) {
     return `PBS SPI · ${priceTag ?? 'Retail Survey'}`;
   }
-  if (url.includes('amis.pk')) {
-    return `AMIS · ${priceTag ?? 'Wholesale/Market'}`;
+  if (record.sourceName === 'Firebase Firestore') {
+    return 'Firebase Firestore';
   }
-  if (url.includes('zarat.kp.gov.pk')) {
-    return `KP Zarat · ${priceTag ?? 'Market Ref.'}`;
-  }
-  if (record.sourceName) {
-    return priceTag ? `${record.sourceName} · ${priceTag}` : record.sourceName;
-  }
-  return priceTag ?? 'Unclassified';
+  return record.sourceName || priceTag || 'Unclassified';
 }
 
 export function PhalRatesView({
@@ -176,6 +168,7 @@ export function PhalRatesView({
   sourceNotice,
   favorites,
   onToggleFavorite,
+  onBack,
 }: PhalRatesViewProps) {
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const province = RASHAN_CITY_PROVINCE[selectedCity];
@@ -183,34 +176,44 @@ export function PhalRatesView({
 
   return (
     <section className="space-y-2.5">
-      {/* Heading Row: Phal ke Rates + subtitle | Rozana Update badge */}
+      {/* Heading Row: Shared Back button + Phal ke Rates + subtitle | Weekly PBS badge */}
       <div className="flex items-start justify-between gap-2 px-0.5">
-        <div className="min-w-0">
-          <h1 className="text-[20px] font-extrabold text-[#171717] tracking-tight leading-tight">
-            Phal ke Rates
-          </h1>
-          <p className="text-[11.5px] font-medium text-[#4B5563] mt-0.5 leading-snug">
-            Aaj ke taza mandi bhav <span aria-hidden="true">·</span> {items.length} Items
-          </p>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer shrink-0"
+            aria-label="Back to Daily Rashan categories"
+          >
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <div className="min-w-0">
+            <h1 className="text-[19px] font-extrabold text-[#171717] tracking-tight leading-tight">
+              Phal ke Rates
+            </h1>
+            <p className="text-[11px] font-medium text-[#4B5563] mt-0.5 leading-snug">
+              PBS Weekly SPI <span aria-hidden="true">·</span> {items.length} Item{items.length === 1 ? '' : 's'}
+            </p>
+          </div>
         </div>
 
-        <span className="shrink-0 h-8 px-3 rounded-full bg-[#119B4A] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-sm whitespace-nowrap mt-0.5">
+        <span className="shrink-0 h-8 px-2.5 rounded-full bg-[#119B4A] text-white text-[10.5px] font-bold inline-flex items-center gap-1 shadow-sm whitespace-nowrap mt-1">
           <Leaf className="w-3.5 h-3.5" />
-          <span>Rozana Update</span>
+          <span>Weekly PBS</span>
         </span>
       </div>
 
       {/* Banner: Taza Phal, Behtareen Qeemat */}
       <div className="relative rounded-2xl bg-gradient-to-r from-[#E6F7E8] via-[#F2FBF0] to-[#E5F4E6] border border-[#CFEAD2] px-3 py-2.5 flex items-center gap-2.5 overflow-hidden shadow-sm">
-        <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0">
-          <Leaf className="w-5 h-5 text-[#119B4A]" strokeWidth={2.2} />
+        <div className="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0 relative z-10">
+          <Leaf className="w-4.5 h-4.5 text-[#119B4A]" strokeWidth={2.2} />
         </div>
-        <div className="min-w-0 flex-1 pr-14">
-          <p className="text-[13px] font-extrabold text-[#0E6A33] leading-snug truncate">
+        <div className="min-w-0 flex-1 pr-12 relative z-10">
+          <p className="text-[12.5px] font-extrabold text-[#0E6A33] leading-snug">
             Taza Phal, Behtareen Qeemat
           </p>
-          <p className="text-[10.5px] text-[#3B5E46] leading-snug mt-0.5 truncate">
-            Mandi ke aaj ke rates {cityProvinceText} ke hisaab se
+          <p className="text-[10.5px] text-[#3B5E46] leading-snug mt-0.5">
+            PBS Weekly SPI · {cityProvinceText}
           </p>
         </div>
         <img
@@ -320,17 +323,29 @@ export function PhalRatesView({
                           {sourceLabel}
                         </p>
                       )}
-                      <div className="mt-1 flex items-center justify-between gap-1">
-                        <span className="inline-flex items-center gap-1 text-[9.5px] text-[#6B7280] tabular-nums whitespace-nowrap">
+                      <div className="mt-1 flex items-center justify-between gap-1 flex-wrap">
+                        <span className="inline-flex items-center gap-1 text-[9px] text-[#6B7280] tabular-nums whitespace-nowrap">
                           <Calendar className="w-2.5 h-2.5 shrink-0" />
-                          <span>{resolved.dateText}</span>
+                          <span>
+                            {resolved.isWeeklyCarriedForward
+                              ? `Eff ${resolved.effectiveDateText}`
+                              : resolved.dateText}
+                          </span>
                           {cadenceLabel && (
                             <>
                               <span aria-hidden="true">·</span>
                               <span>{cadenceLabel}</span>
                             </>
                           )}
+                          {resolved.isStale && (
+                            <span className="font-bold text-[#B45309]">· Stale</span>
+                          )}
                         </span>
+                        {resolved.isWeeklyCarriedForward && (
+                          <span className="text-[8.5px] text-[#9CA3AF] tabular-nums whitespace-nowrap">
+                            Pub {resolved.publicationDateText}
+                          </span>
+                        )}
 
                         {resolved.deltaAmount !== null && resolved.deltaDirection && (
                           <span
@@ -381,7 +396,8 @@ export function PhalRatesView({
         </div>
       )}
       <p className="text-[10.5px] text-[#4B5563] bg-[#FFF8F0] border border-[#EAE2CE] rounded-xl px-3 py-2 leading-snug">
-        Wholesale Mandi rates and Retail / Survey rates (Bachat Bazaar / PBS SPI) are distinct categories and labeled per card. Out-of-season items are never shown as 0.
+        Source notes: Fruit rates shown here are verified from official{' '}
+        <span className="font-semibold">PBS Weekly SPI (pbs.gov.pk)</span> retail surveys across 17 cities. Weekly prices remain active until the next official PBS release; &ldquo;Eff&rdquo; shows today&rsquo;s Pakistan date (Asia/Karachi) and &ldquo;Pub&rdquo; shows the original PBS publication date.
       </p>
     </section>
   );

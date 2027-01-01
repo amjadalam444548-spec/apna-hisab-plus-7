@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Apple,
   ArrowLeft,
@@ -26,17 +26,18 @@ import { ApnaHisabLogo } from '../../../core/components/ApnaHisabLogo';
 import { formatLocalDateTime } from '../../dashboard/home/BalanceHeroCard';
 import {
   buildGasBijliShareText,
-  buildOfficialGasBijliRates,
   buildPhalShareText,
   buildSabziShareText,
   formatCadenceLabel,
   loadRashanFavorites,
   loadSavedRashanCity,
   RASHAN_CITIES,
+  RASHAN_CITY_PROVINCE,
   RASHAN_ITEMS,
   resolveRashanRate,
   saveRashanCity,
   saveRashanFavorites,
+  type RashanCadence,
   type RashanCategoryId,
   type RashanCity,
   type RashanItem,
@@ -44,11 +45,18 @@ import {
 } from '../../../services/rates/dailyRashan';
 import {
   buildRatesByCityFromJson,
+  fetchRatesJsonWithStatus,
   getCachedRatesJson,
-  loadRatesJson,
   type RatesJsonPayload,
 } from '../../../services/rates/ratesJson';
-import { fetchFirestoreRates } from '../../../services/rates/firestoreRates';
+import {
+  fetchFirestoreRatesStatus,
+  isKnownSyntheticTestRate,
+  subscribeToFirestoreRates,
+  type FirestoreRatesResult,
+  type FirestoreRatesStatus,
+  type FirestoreSnapshotMetadata,
+} from '../../../services/rates/firestoreRates';
 import { RashanRatesView } from './RashanRatesView';
 import { SabziRatesView } from './SabziRatesView';
 import { PhalRatesView } from './PhalRatesView';
@@ -155,6 +163,7 @@ export function DailyRashanTool({
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<RashanTab>('home');
   const [activeCategory, setActiveCategory] = useState<RashanCategoryId | 'all'>('all');
+  const [activeCadence, setActiveCadence] = useState<'all' | Extract<RashanCadence, 'daily' | 'weekly' | 'fortnightly'>>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => loadRashanFavorites());
@@ -164,33 +173,160 @@ export function DailyRashanTool({
   const [shareOpen, setShareOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [ratesJson, setRatesJson] = useState<RatesJsonPayload | null>(() => getCachedRatesJson());
+  const [ratesJsonLoaded, setRatesJsonLoaded] = useState<boolean>(() => Boolean(getCachedRatesJson()));
+  const [ratesJsonError, setRatesJsonError] = useState(false);
+  const [ratesJsonRefreshFailed, setRatesJsonRefreshFailed] = useState(false);
   const [firestoreRates, setFirestoreRates] = useState<Record<string, Record<string, RashanRateRecord>> | null>(null);
+  const [firestoreStatus, setFirestoreStatus] = useState<FirestoreRatesStatus>('loading');
+  const [firestoreMetadata, setFirestoreMetadata] = useState<FirestoreSnapshotMetadata | null>(null);
+  const [firestoreSlowFallback, setFirestoreSlowFallback] = useState(false);
   const cityRef = useRef<HTMLDivElement>(null);
+  const ratesJsonRef = useRef<RatesJsonPayload | null>(ratesJson);
+  const firestoreStatusRef = useRef<FirestoreRatesStatus>(firestoreStatus);
+  const ratesJsonInFlightRef = useRef<Promise<RatesJsonPayload | null> | null>(null);
+  const firestoreRefreshInFlightRef = useRef(false);
 
-  // Load Firestore rates from collection "rates" with fallback
+  ratesJsonRef.current = ratesJson;
+  firestoreStatusRef.current = firestoreStatus;
+
+  const refreshRatesJson = useCallback(async (markFailureOnCached = false): Promise<RatesJsonPayload | null> => {
+    if (ratesJsonInFlightRef.current) {
+      return ratesJsonInFlightRef.current;
+    }
+    const promise = fetchRatesJsonWithStatus(true)
+      .then((result) => {
+        if (result.data) {
+          setRatesJson(result.data);
+          setRatesJsonError(false);
+        }
+        if (result.failed) {
+          if (markFailureOnCached && (result.data || ratesJsonRef.current)) {
+            setRatesJsonRefreshFailed(true);
+          }
+          if (!result.data && !ratesJsonRef.current) {
+            setRatesJsonError(true);
+          }
+        } else if (result.fromNetwork) {
+          setRatesJsonRefreshFailed(false);
+        }
+        setRatesJsonLoaded(true);
+        return result.data;
+      })
+      .catch(() => {
+        if (markFailureOnCached && ratesJsonRef.current) {
+          setRatesJsonRefreshFailed(true);
+        }
+        if (!ratesJsonRef.current) {
+          setRatesJsonError(true);
+        }
+        setRatesJsonLoaded(true);
+        return null;
+      })
+      .finally(() => {
+        ratesJsonInFlightRef.current = null;
+      });
+    ratesJsonInFlightRef.current = promise;
+    return promise;
+  }, []);
+
+  // Subscribe to real-time Firestore rates from collection "rates" with fallback to rates.json
   useEffect(() => {
-    let active = true;
-    void fetchFirestoreRates().then((data) => {
-      if (active && data) {
-        setFirestoreRates(data);
+    let settled = false;
+    // Non-destructive notice if Firestore SDK stays offline/empty-cached or retries silently
+    const slowTimer = window.setTimeout(() => {
+      if (!settled) {
+        setFirestoreSlowFallback(true);
       }
+    }, 4500);
+    const unsubscribe = subscribeToFirestoreRates((result) => {
+      setFirestoreStatus(result.status);
+      setFirestoreMetadata(result.metadata);
+      if (result.status === 'offline_empty') {
+        // Never cancel the 4.5s slow timer for an empty cached snapshot
+        return;
+      }
+      if (result.status === 'cached') {
+        // Surface cached usable rates immediately while keeping slowTimer active until server confirms
+        setFirestoreRates(result.rates);
+        return;
+      }
+      settled = true;
+      window.clearTimeout(slowTimer);
+      if (result.status === 'error') {
+        // Keep existing or fallback rates on Firestore errors without wiping them
+        return;
+      }
+      setFirestoreRates(result.rates);
+      setFirestoreSlowFallback(false);
     });
     return () => {
-      active = false;
+      window.clearTimeout(slowTimer);
+      unsubscribe();
     };
   }, []);
 
-  // Load latest rates.json (updated 3x daily by GitHub Actions) and check live Gold/Dollar
+  // Sync browser Back button cleanly when navigating between Daily Rashan Home and sub-views
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      const state = e.state as { rashanTab?: RashanTab; rashanCategory?: RashanCategoryId | 'all' } | null;
+      if (state && state.rashanTab) {
+        setActiveTab(state.rashanTab);
+        if (state.rashanCategory) setActiveCategory(state.rashanCategory);
+      } else {
+        setActiveTab('home');
+        setActiveCategory('all');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Load latest rates.json (updated 3x daily + Thu evening PKT by GitHub Actions)
   useEffect(() => {
     onRefreshRates?.(false);
-    let active = true;
-    void loadRatesJson(true).then((data) => {
-      if (active && data) setRatesJson(data);
-    });
-    return () => {
-      active = false;
+    void refreshRatesJson(false);
+  }, [onRefreshRates, refreshRatesJson]);
+
+  // Automatically re-fetch fresh rates once when internet connectivity returns
+  useEffect(() => {
+    const handleOnline = () => {
+      onRefreshRates?.(false);
+      void refreshRatesJson(true);
+      const currentFs = firestoreStatusRef.current;
+      if (
+        (currentFs === 'offline_empty' || currentFs === 'error' || currentFs === 'cached') &&
+        !firestoreRefreshInFlightRef.current
+      ) {
+        firestoreRefreshInFlightRef.current = true;
+        void fetchFirestoreRatesStatus()
+          .catch(
+            (err): FirestoreRatesResult => ({
+              status: 'error',
+              rates: null,
+              metadata: null,
+              error: err,
+            })
+          )
+          .then((freshFsResult) => {
+            setFirestoreStatus(freshFsResult.status);
+            setFirestoreMetadata(freshFsResult.metadata);
+            if (freshFsResult.status === 'error' || freshFsResult.status === 'offline_empty') {
+              setFirestoreSlowFallback(true);
+            } else if (freshFsResult.status === 'cached') {
+              setFirestoreRates(freshFsResult.rates);
+            } else {
+              setFirestoreRates(freshFsResult.rates);
+              setFirestoreSlowFallback(false);
+            }
+          })
+          .finally(() => {
+            firestoreRefreshInFlightRef.current = false;
+          });
+      }
     };
-  }, [onRefreshRates]);
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [onRefreshRates, refreshRatesJson]);
 
   // Live clock updating every second using user's device local date & time
   useEffect(() => {
@@ -234,28 +370,122 @@ export function DailyRashanTool({
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const [freshJson, freshFirestore] = await Promise.all([
-        loadRatesJson(true),
-        fetchFirestoreRates(),
+      const [, freshFsResult] = await Promise.all([
+        refreshRatesJson(true),
+        fetchFirestoreRatesStatus().catch(
+          (err): FirestoreRatesResult => ({
+            status: 'error',
+            rates: null,
+            metadata: null,
+            error: err,
+          })
+        ),
         onRefreshRates?.(true),
       ]);
-      if (freshJson) setRatesJson(freshJson);
-      setFirestoreRates(freshFirestore);
+      setFirestoreStatus(freshFsResult.status);
+      setFirestoreMetadata(freshFsResult.metadata);
+      if (freshFsResult.status === 'error' || freshFsResult.status === 'offline_empty') {
+        // Preserve existing rates and surface fallback status instead of silently marking success
+        setFirestoreSlowFallback(true);
+      } else if (freshFsResult.status === 'cached') {
+        setFirestoreRates(freshFsResult.rates);
+      } else {
+        setFirestoreRates(freshFsResult.rates);
+        setFirestoreSlowFallback(false);
+      }
     } finally {
       window.setTimeout(() => setRefreshing(false), 300);
     }
   };
 
   const openCategoryList = (category: RashanCategoryId | 'all') => {
+    if (activeTab !== 'rates' || activeCategory !== category) {
+      try {
+        window.history.pushState(
+          { rashanTab: 'rates', rashanCategory: category },
+          '',
+          window.location.href
+        );
+      } catch {
+        // ignore history API errors in restricted iframes
+      }
+    }
     setActiveCategory(category);
     setActiveTab('rates');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackToRashanHome = () => {
+    const state = window.history.state as { rashanTab?: RashanTab } | null;
+    if (state?.rashanTab && state.rashanTab !== 'home') {
+      window.history.back();
+      return;
+    }
+    setActiveTab('home');
+    setActiveCategory('all');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const activeItemsCatalog = RASHAN_ITEMS;
 
-  // Deduplicated, city-resolved items matching active category & search query
+  // Reads verified PBS Weekly SPI rates from public/rates.json with date-checked Firestore override
+  const apiRatesByCity = useMemo(() => {
+    const fromJson = buildRatesByCityFromJson(ratesJson);
+    const shouldApplyFirestoreRate = (
+      jsonRec: RashanRateRecord | undefined,
+      fsRec: RashanRateRecord | undefined
+    ): boolean => {
+      if (!fsRec || typeof fsRec.price !== 'number' || fsRec.price <= 0) return false;
+      // Defense-in-depth: exclude only the known untouched Firestore test record from public display
+      if (isKnownSyntheticTestRate(fsRec)) return false;
+      if (!jsonRec || typeof jsonRec.price !== 'number' || jsonRec.price <= 0) return true;
+      const fsIso = fsRec.date && /^\d{4}-\d{2}-\d{2}$/.test(fsRec.date) ? fsRec.date : null;
+      const jsonIso = jsonRec.date && /^\d{4}-\d{2}-\d{2}$/.test(jsonRec.date) ? jsonRec.date : null;
+      if (fsIso && jsonIso) return fsIso >= jsonIso;
+      if (!fsIso && jsonIso) return false;
+      return true;
+    };
+    if (firestoreRates) {
+      for (const city of RASHAN_CITIES) {
+        const cityFs = firestoreRates[city];
+        if (cityFs) {
+          for (const [itemId, rec] of Object.entries(cityFs)) {
+            if (shouldApplyFirestoreRate(fromJson[city][itemId], rec)) {
+              fromJson[city][itemId] = rec;
+            }
+          }
+        }
+      }
+    }
+    return fromJson;
+  }, [ratesJson, firestoreRates]);
+
+  const isLoadingRates =
+    !ratesJsonLoaded &&
+    (firestoreStatus === 'loading' || (firestoreStatus === 'offline_empty' && !firestoreSlowFallback));
+  const hasUsableFirestoreRates =
+    firestoreRates !== null &&
+    (firestoreStatus === 'server_valid' || firestoreStatus === 'cached');
+  const sourceNotice: string | null =
+    !isLoadingRates &&
+    !ratesJson &&
+    !hasUsableFirestoreRates &&
+    (ratesJsonError || firestoreStatus === 'error' || firestoreSlowFallback)
+      ? 'Rates could not be loaded right now. Please check your connection and tap Refresh.'
+      : ratesJson && ratesJsonRefreshFailed
+        ? 'Could not refresh latest rates after reconnecting. Showing last saved rates — tap Refresh to try again.'
+        : ratesJson &&
+            (firestoreStatus === 'error' ||
+              (firestoreSlowFallback &&
+                firestoreStatus !== 'server_valid' &&
+                firestoreStatus !== 'server_empty'))
+          ? 'Showing verified PBS fallback rates (rates.json) while live updates are temporarily unavailable.'
+          : ratesJson && firestoreStatus === 'cached'
+            ? 'Showing cached live rates alongside verified PBS rates (rates.json) while confirming latest server updates.'
+            : null;
+
+  // Deduplicated, city-resolved items matching active category, schedule & search query
   const filteredItems = useMemo(() => {
     return activeItemsCatalog.filter((item) => {
       if (activeTab === 'rates' && activeCategory !== 'all' && item.category !== activeCategory) {
@@ -263,6 +493,10 @@ export function DailyRashanTool({
       }
       if (activeTab === 'favorites' && !favorites.includes(item.id)) {
         return false;
+      }
+      if (activeCadence !== 'all') {
+        const rec = apiRatesByCity[selectedCity]?.[item.id];
+        if (!rec || rec.cadence !== activeCadence) return false;
       }
       if (!normalizedQuery) return true;
       const cat = CATEGORY_MAP[item.category];
@@ -273,46 +507,8 @@ export function DailyRashanTool({
         cat.subtitle.toLowerCase().includes(normalizedQuery)
       );
     });
-  }, [activeCategory, activeItemsCatalog, activeTab, favorites, normalizedQuery]);
-
-  // Reads from Firestore collection "rates" with fallback to rates.json
-  const apiRatesByCity = useMemo(() => {
-    const fromJson = buildRatesByCityFromJson(ratesJson);
-    const liveFuel = buildOfficialGasBijliRates(rates);
-    const shouldPreferLiveFuel = (
-      jsonRec: RashanRateRecord | undefined,
-      liveRec: RashanRateRecord | undefined
-    ): boolean => {
-      if (!liveRec || typeof liveRec.price !== 'number' || liveRec.price <= 0) return false;
-      if (!jsonRec || typeof jsonRec.price !== 'number' || jsonRec.price <= 0) return true;
-      if (jsonRec.isStale && !liveRec.isStale) return true;
-      if (!jsonRec.isStale && liveRec.isStale) return false;
-      if (liveRec.date && (!jsonRec.date || liveRec.date >= jsonRec.date)) return true;
-      return false;
-    };
-    for (const city of RASHAN_CITIES) {
-      if (shouldPreferLiveFuel(fromJson[city].util_petrol, liveFuel[city].util_petrol)) {
-        fromJson[city].util_petrol = liveFuel[city].util_petrol;
-      }
-      if (shouldPreferLiveFuel(fromJson[city].util_diesel, liveFuel[city].util_diesel)) {
-        fromJson[city].util_diesel = liveFuel[city].util_diesel;
-      }
-    }
-    if (firestoreRates) {
-      for (const city of RASHAN_CITIES) {
-        const cityFs = firestoreRates[city];
-        if (cityFs) {
-          for (const [itemId, rec] of Object.entries(cityFs)) {
-            if (rec && typeof rec.price === 'number' && rec.price > 0) {
-              fromJson[city][itemId] = rec;
-            }
-          }
-        }
-      }
-    }
-    return fromJson;
-  }, [ratesJson, rates, firestoreRates]);
-  const sourceNotice: string | null = null;
+  }, [activeCadence, activeCategory, activeItemsCatalog, activeTab, apiRatesByCity, favorites, normalizedQuery, selectedCity]);
+  const isLoadingHome = isLoadingRates;
 
   const isSearchingOnHome = activeTab === 'home' && normalizedQuery.length > 0;
   const isRashanCategoryOpen = activeTab === 'rates' && activeCategory === 'rashan';
@@ -321,7 +517,7 @@ export function DailyRashanTool({
   const isGasBijliCategoryOpen = activeTab === 'rates' && activeCategory === 'gas_bijli';
   const showHeaderShare = isSabziCategoryOpen || isPhalCategoryOpen || isGasBijliCategoryOpen;
   const searchPlaceholder = isGasBijliCategoryOpen
-    ? 'Petrol, bijli ka rate dhoondain...'
+    ? 'LPG, CNG, Sui Gas ka rate dhoondain...'
     : isPhalCategoryOpen
       ? 'Phal ka rate dhoondain...'
       : isSabziCategoryOpen
@@ -401,27 +597,13 @@ export function DailyRashanTool({
     const url = String(record?.sourceUrl ?? '').toLowerCase();
     const sourceTag = !resolved.available
       ? null
-      : url.includes('ogra.org.pk')
-        ? 'Official OGRA'
-        : url.includes('psopk.com')
-          ? 'PSO Ref.'
-          : url.includes('pbs.gov.pk')
-            ? item.id === 'util_lpg_kg' || item.id === 'util_lpg_cylinder'
-              ? 'PBS Derived (11.67 kg)'
-              : 'PBS Retail Survey'
-            : url.includes('amis.pk')
-              ? 'AMIS Wholesale/Market'
-              : url.includes('commissionerkarachi.gos.pk')
-                ? record?.priceType === 'wholesale_mandi'
-                  ? 'CK Wholesale'
-                  : record?.priceType === 'bachat_bazaar_retail'
-                    ? 'CK Bachat Retail'
-                    : 'Comm. Karachi'
-                : url.includes('zarat.kp.gov.pk')
-                  ? 'KP Zarat'
-                  : url.includes('fesco.com.pk')
-                    ? 'DISCO Tariff Ref.'
-                    : record?.sourceName || null;
+      : url.includes('pbs.gov.pk')
+        ? item.id === 'util_lpg_kg' || item.id === 'util_lpg_cylinder'
+          ? 'PBS Derived (11.67 kg)'
+          : 'PBS Retail Survey'
+        : record?.sourceName === 'Firebase Firestore'
+          ? 'Firebase Firestore'
+          : null;
 
     return (
       <div
@@ -447,9 +629,19 @@ export function DailyRashanTool({
         <div className="flex items-center gap-2 shrink-0">
           <div className="text-end tabular-nums">
             <p className="text-[10px] text-[#6B7280] leading-tight whitespace-nowrap">
-              {resolved.dateText}
+              {resolved.isWeeklyCarriedForward
+                ? `Eff: ${resolved.effectiveDateText}`
+                : resolved.dateText}
               {cadenceLabel ? ` · ${cadenceLabel}` : ''}
+              {resolved.isStale ? (
+                <span className="ml-1 font-bold text-[#B45309]">· Stale</span>
+              ) : null}
             </p>
+            {resolved.isWeeklyCarriedForward && (
+              <p className="text-[9px] text-[#9CA3AF] leading-tight whitespace-nowrap">
+                Pub: {resolved.publicationDateText}
+              </p>
+            )}
             <p
               className={`text-[12px] font-bold leading-tight whitespace-nowrap mt-0.5 ${
                 resolved.available ? 'text-[#0E8D43]' : 'text-[#6B7280]'
@@ -474,7 +666,16 @@ export function DailyRashanTool({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FAF3DF] via-[#FCF7E8] to-[#F6EED8] -mx-3 px-3 pb-8">
+    <div
+      className="min-h-screen bg-gradient-to-b from-[#FAF3DF] via-[#FCF7E8] to-[#F6EED8] -mx-3 px-3 pb-8"
+      data-firestore-status={firestoreStatus}
+      data-firestore-from-cache={firestoreMetadata ? String(firestoreMetadata.fromCache) : undefined}
+      data-firestore-pending-writes={
+        firestoreMetadata ? String(firestoreMetadata.hasPendingWrites) : undefined
+      }
+      data-firestore-empty={firestoreMetadata ? String(firestoreMetadata.empty) : undefined}
+      data-firestore-size={firestoreMetadata ? String(firestoreMetadata.size) : undefined}
+    >
       {/* Green Top Header matching reference image */}
       <header className="bg-gradient-to-b from-[#0E9144] via-[#0D863F] to-[#0A7738] text-white -mx-3 px-3.5 pt-3 pb-3.5 shadow-sm">
         {/* Top Row: Logo + App Name + Selected City | Refresh + Language + Menu */}
@@ -554,7 +755,7 @@ export function DailyRashanTool({
                 <div
                   role="listbox"
                   aria-label="Select City"
-                  className="absolute end-0 mt-1.5 w-48 rounded-2xl bg-white border border-[#E5DFCD] shadow-xl overflow-hidden z-[70] py-1"
+                  className="absolute end-0 mt-1.5 w-52 max-h-72 overflow-y-auto rounded-2xl bg-white border border-[#E5DFCD] shadow-xl z-[70] py-1"
                 >
                   {RASHAN_CITIES.map((city) => {
                     const active = city === selectedCity;
@@ -571,11 +772,14 @@ export function DailyRashanTool({
                             : 'text-[#171717] hover:bg-[#FAF5E6] font-medium'
                         }`}
                       >
-                        <span className="flex items-center gap-2">
-                          <MapPin className={`w-3.5 h-3.5 ${active ? 'text-[#0E8D43]' : 'text-[#9CA3AF]'}`} />
-                          {city}
+                        <span className="flex items-center gap-2 min-w-0">
+                          <MapPin className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#0E8D43]' : 'text-[#9CA3AF]'}`} />
+                          <span className="truncate">{city}</span>
+                          <span className="text-[10px] text-[#9CA3AF] font-normal shrink-0">
+                            {RASHAN_CITY_PROVINCE[city] === 'Khyber Pakhtunkhwa' ? 'KP' : RASHAN_CITY_PROVINCE[city]}
+                          </span>
                         </span>
-                        {active && <Check className="w-4 h-4 text-[#0E8D43]" />}
+                        {active && <Check className="w-4 h-4 text-[#0E8D43] shrink-0" />}
                       </button>
                     );
                   })}
@@ -640,34 +844,81 @@ export function DailyRashanTool({
           </button>
         </div>
 
-        {/* Optional quick category filter row when filter icon tapped */}
+        {/* Loading indicator on cold start before either source resolves */}
+        {isLoadingHome && (
+          <div
+            role="status"
+            className="rounded-xl bg-white/90 border border-[#EAE2CE] px-3.5 py-2.5 text-[12px] font-medium text-[#4B5563] flex items-center gap-2"
+          >
+            <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#0E8D43] shrink-0" />
+            <span>Loading latest verified PBS rates...</span>
+          </div>
+        )}
+
+        {/* Fallback or error notice on Home view */}
+        {!isLoadingHome && sourceNotice && activeTab === 'home' && !isSearchingOnHome && (
+          <div
+            role="status"
+            className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2.5 text-[11.5px] text-[#92400E] leading-snug"
+          >
+            {sourceNotice}
+          </div>
+        )}
+
+        {/* Optional quick category & reporting-schedule filter rows when filter icon tapped */}
         {showFilters && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <button
-              type="button"
-              onClick={() => openCategoryList('all')}
-              className={`h-8 px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                activeTab === 'rates' && activeCategory === 'all'
-                  ? 'bg-[#0E8D43] text-white'
-                  : 'bg-white border border-[#E5DFCD] text-[#374151]'
-              }`}
-            >
-              All
-            </button>
-            {CATEGORY_META.map((cat) => (
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
               <button
-                key={cat.id}
                 type="button"
-                onClick={() => openCategoryList(cat.id)}
+                onClick={() => openCategoryList('all')}
                 className={`h-8 px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  activeTab === 'rates' && activeCategory === cat.id
+                  activeTab === 'rates' && activeCategory === 'all'
                     ? 'bg-[#0E8D43] text-white'
                     : 'bg-white border border-[#E5DFCD] text-[#374151]'
                 }`}
               >
-                {cat.title}
+                All
               </button>
-            ))}
+              {CATEGORY_META.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => openCategoryList(cat.id)}
+                  className={`h-8 px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeTab === 'rates' && activeCategory === cat.id
+                      ? 'bg-[#0E8D43] text-white'
+                      : 'bg-white border border-[#E5DFCD] text-[#374151]'
+                  }`}
+                >
+                  {cat.title}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {([
+                { id: 'all', label: 'All Schedules' },
+                { id: 'daily', label: 'Daily' },
+                { id: 'weekly', label: 'Weekly (PBS)' },
+                { id: 'fortnightly', label: '15-Day (1st & 16th)' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveCadence(opt.id);
+                    if (activeTab === 'home') openCategoryList('all');
+                  }}
+                  className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    activeCadence === opt.id
+                      ? 'bg-[#F97316] text-white'
+                      : 'bg-white border border-[#E5DFCD] text-[#4B5563]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -722,7 +973,7 @@ export function DailyRashanTool({
                       <h2 className="text-[22px] font-extrabold text-white leading-none tracking-tight drop-shadow-sm">
                         {cat.title}
                       </h2>
-                      <p className="text-[11px] font-semibold text-white/95 leading-snug drop-shadow-sm truncate">
+                      <p className="text-[11px] font-semibold text-white/95 leading-snug drop-shadow-sm">
                         {cat.subtitle}
                       </p>
                       <span
@@ -769,6 +1020,7 @@ export function DailyRashanTool({
             sourceNotice={sourceNotice}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
+            onBack={handleBackToRashanHome}
           />
         )}
 
@@ -781,6 +1033,7 @@ export function DailyRashanTool({
             sourceNotice={sourceNotice}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
+            onBack={handleBackToRashanHome}
           />
         )}
 
@@ -793,6 +1046,7 @@ export function DailyRashanTool({
             sourceNotice={sourceNotice}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
+            onBack={handleBackToRashanHome}
           />
         )}
 
@@ -805,6 +1059,7 @@ export function DailyRashanTool({
             sourceNotice={sourceNotice}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
+            onBack={handleBackToRashanHome}
           />
         )}
 
@@ -818,20 +1073,20 @@ export function DailyRashanTool({
           activeTab === 'favorites') && (
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => {
                     if (isSearchingOnHome) {
                       setSearchQuery('');
                     } else {
-                      setActiveTab('home');
+                      handleBackToRashanHome();
                     }
                   }}
                   aria-label="Back to Daily Rashan categories"
-                  className="w-9 h-9 rounded-xl bg-white border border-[#E5DFCD] flex items-center justify-center text-[#0E8D43] hover:bg-[#E8F5EC] cursor-pointer shrink-0"
+                  className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer shrink-0"
                 >
-                  <ArrowLeft className="w-4.5 h-4.5 rtl:rotate-180" />
+                  <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
                 </button>
                 <div className="min-w-0">
                   <h2 className="text-[17px] font-extrabold text-[#171717] truncate leading-tight">
@@ -897,12 +1152,22 @@ export function DailyRashanTool({
             ) : (
               <div className="rounded-2xl bg-white border border-[#EAE2CE] px-4 py-10 text-center space-y-1.5">
                 <p className="text-sm font-bold text-[#171717]">
-                  {activeTab === 'favorites' ? 'No favorite items yet' : 'No matching items found'}
+                  {activeTab === 'favorites'
+                    ? 'No favorite items yet'
+                    : activeCadence === 'fortnightly'
+                      ? 'No verified 15-day (1st & 16th) rates available yet'
+                      : activeCadence === 'daily'
+                        ? 'No verified daily PBS rates available yet'
+                        : 'No matching items found'}
                 </p>
                 <p className="text-xs text-[#6B7280]">
                   {activeTab === 'favorites'
                     ? 'Tap the heart icon on any item in Rates to save it here.'
-                    : 'Try searching for Cheeni, Atta, Aloo, Seb, or LPG.'}
+                    : activeCadence === 'fortnightly'
+                      ? 'Only officially published 1st & 16th schedules from verified government sources appear here.'
+                      : activeCadence === 'daily'
+                        ? 'Verified PBS Weekly SPI rates appear under Weekly (PBS).'
+                        : 'Try searching for Cheeni, Atta, Aloo, Kela, or LPG.'}
                 </p>
               </div>
             )}

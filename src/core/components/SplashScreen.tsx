@@ -8,7 +8,7 @@ interface SplashScreenProps {
   onComplete: () => void;
 }
 
-const SPLASH_HOLD_MS = 3950;
+const SPLASH_HOLD_MS = 1950;
 const SPLASH_EXIT_MS = 550;
 const SPLASH_TOTAL_MS = SPLASH_HOLD_MS + SPLASH_EXIT_MS;
 

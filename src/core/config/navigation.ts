@@ -156,11 +156,10 @@ export const NAVIGATION_FOLDERS: NavFolderDef[] = [
         route: 'daily_rashan',
         labelEn: 'Rashan Rate',
         labelUr: 'راشن ریٹ',
-        descriptionEn: 'Daily Sabzi, Phal, Atta, Cheeni, Gas & Bijli rates',
-        descriptionUr: 'سبزی، پھل، آٹا، چینی، گیس اور بجلی کے روزانہ ریٹس',
+        descriptionEn: 'Weekly PBS SPI Sabzi, Phal, Atta, Cheeni, Gas & Rashan rates',
+        descriptionUr: 'پی بی ایس ہفتہ وار سبزی، پھل، آٹا، چینی، گیس اور راشن ریٹس',
         icon: ShoppingBasket,
         pakistanOnly: true,
-        ownerOnly: true,
       },
       {
         route: 'currency_exchange',

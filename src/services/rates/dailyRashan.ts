@@ -9,6 +9,15 @@ export const RASHAN_CITIES = [
   'Multan',
   'Peshawar',
   'Quetta',
+  'Gujranwala',
+  'Sialkot',
+  'Sargodha',
+  'Bahawalpur',
+  'Hyderabad',
+  'Sukkur',
+  'Larkana',
+  'Bannu',
+  'Khuzdar',
 ] as const;
 
 export type RashanCity = (typeof RASHAN_CITIES)[number];
@@ -62,9 +71,18 @@ export const RASHAN_CITY_PROVINCE: Record<RashanCity, string> = {
   Multan: 'Punjab',
   Peshawar: 'Khyber Pakhtunkhwa',
   Quetta: 'Balochistan',
+  Gujranwala: 'Punjab',
+  Sialkot: 'Punjab',
+  Sargodha: 'Punjab',
+  Bahawalpur: 'Punjab',
+  Hyderabad: 'Sindh',
+  Sukkur: 'Sindh',
+  Larkana: 'Sindh',
+  Bannu: 'Khyber Pakhtunkhwa',
+  Khuzdar: 'Balochistan',
 };
 
-export type RashanCadence = 'daily' | 'weekly' | 'monthly';
+export type RashanCadence = 'daily' | 'weekly' | 'fortnightly' | 'monthly';
 
 export interface RashanRateRecord {
   itemId: string;
@@ -100,46 +118,16 @@ export const RASHAN_FAVORITES_STORAGE_KEY = 'apna_hisab_daily_rashan_favorites_v
 export const RASHAN_CITY_STORAGE_KEY = 'apna_hisab_daily_rashan_city_v1';
 
 const RAW_RASHAN_ITEMS: RashanItem[] = [
-  // Sabzi (18 unique items)
+  // Sabzi (4 verified PBS Weekly SPI items)
   { id: 'sabzi_aloo', slug: 'aloo', category: 'sabzi', nameEn: 'Aloo', nameUr: 'آلو', unit: 'kg' },
   { id: 'sabzi_pyaz', slug: 'pyaz', category: 'sabzi', nameEn: 'Pyaz', nameUr: 'پیاز', unit: 'kg' },
   { id: 'sabzi_tamatar', slug: 'tamatar', category: 'sabzi', nameEn: 'Tamatar', nameUr: 'ٹماٹر', unit: 'kg' },
-  { id: 'sabzi_adrak', slug: 'adrak', category: 'sabzi', nameEn: 'Adrak', nameUr: 'ادرک', unit: 'kg' },
   { id: 'sabzi_lehsan', slug: 'lehsan', category: 'sabzi', nameEn: 'Lehsun', nameUr: 'لہسن', unit: 'kg' },
-  { id: 'sabzi_hari_mirch', slug: 'hari-mirch', category: 'sabzi', nameEn: 'Hari Mirch', nameUr: 'ہری مرچ', unit: 'kg' },
-  { id: 'sabzi_phool_gobhi', slug: 'phool-gobhi', category: 'sabzi', nameEn: 'Phool Gobhi', nameUr: 'پھول گوبھی', unit: 'kg' },
-  { id: 'sabzi_band_gobhi', slug: 'band-gobhi', category: 'sabzi', nameEn: 'Band Gobhi', nameUr: 'بند گوبھی', unit: 'kg' },
-  { id: 'sabzi_palak', slug: 'palak', category: 'sabzi', nameEn: 'Palak', nameUr: 'پالک', unit: 'kg' },
-  { id: 'sabzi_baingan', slug: 'baingan', category: 'sabzi', nameEn: 'Baingan', nameUr: 'بینگن', unit: 'kg' },
-  { id: 'sabzi_kheera', slug: 'kheera', category: 'sabzi', nameEn: 'Kheera', nameUr: 'کھیرا', unit: 'kg' },
-  { id: 'sabzi_gajar', slug: 'gajar', category: 'sabzi', nameEn: 'Gajar', nameUr: 'گاجر', unit: 'kg' },
-  { id: 'sabzi_matar', slug: 'matar', category: 'sabzi', nameEn: 'Matar', nameUr: 'مٹر', unit: 'kg' },
-  { id: 'sabzi_bhindi', slug: 'bhindi', category: 'sabzi', nameEn: 'Bhindi', nameUr: 'بھنڈی', unit: 'kg' },
-  { id: 'sabzi_shimla_mirch', slug: 'shimla-mirch', category: 'sabzi', nameEn: 'Shimla Mirch', nameUr: 'شملہ مرچ', unit: 'kg' },
-  { id: 'sabzi_mooli', slug: 'mooli', category: 'sabzi', nameEn: 'Mooli', nameUr: 'مولی', unit: 'kg' },
-  { id: 'sabzi_lauki', slug: 'lauki', category: 'sabzi', nameEn: 'Lauki', nameUr: 'لوکی', unit: 'kg' },
-  { id: 'sabzi_lemon', slug: 'lemon', category: 'sabzi', nameEn: 'Lemon', nameUr: 'لیموں', unit: 'kg' },
 
-  // Phal (14 unique items)
-  { id: 'phal_seb', slug: 'seb', category: 'phal', nameEn: 'Seb', nameUr: 'سیب', unit: 'kg' },
+  // Phal (1 verified PBS Weekly SPI item)
   { id: 'phal_kela', slug: 'kela', category: 'phal', nameEn: 'Kela', nameUr: 'کیلا', unit: 'dozen' },
-  { id: 'phal_amrood', slug: 'amrood', category: 'phal', nameEn: 'Amrood', nameUr: 'امرود', unit: 'kg' },
-  { id: 'phal_anaar', slug: 'anaar', category: 'phal', nameEn: 'Anaar', nameUr: 'انار', unit: 'kg' },
-  { id: 'phal_angoor', slug: 'angoor', category: 'phal', nameEn: 'Angoor', nameUr: 'انگور', unit: 'kg' },
-  { id: 'phal_papita', slug: 'papita', category: 'phal', nameEn: 'Papita', nameUr: 'پپیتا', unit: 'kg' },
-  { id: 'phal_cheeku', slug: 'cheeku', category: 'phal', nameEn: 'Cheeku', nameUr: 'چیکو', unit: 'kg' },
-  { id: 'phal_kharbooza', slug: 'kharbooza', category: 'phal', nameEn: 'Kharbooza', nameUr: 'خربوزہ', unit: 'kg' },
-  { id: 'phal_tarbooz', slug: 'tarbooz', category: 'phal', nameEn: 'Tarbooz', nameUr: 'تربوز', unit: 'kg' },
-  { id: 'phal_aam', slug: 'aam', category: 'phal', nameEn: 'Aam', nameUr: 'آم', unit: 'kg' },
-  { id: 'phal_malta', slug: 'malta', category: 'phal', nameEn: 'Malta', nameUr: 'مالٹا', unit: 'dozen' },
-  { id: 'phal_kinnow', slug: 'kinnow', category: 'phal', nameEn: 'Kinnow', nameUr: 'کینو', unit: 'dozen' },
-  { id: 'phal_nashpati', slug: 'nashpati', category: 'phal', nameEn: 'Nashpati', nameUr: 'ناشپاتی', unit: 'kg' },
-  { id: 'phal_khajoor', slug: 'khajoor', category: 'phal', nameEn: 'Khajoor', nameUr: 'کھجور', unit: 'kg' },
 
-  // Gas Bijli (9 unique items — Petrol & Diesel come strictly from verified OGRA notifications)
-  { id: 'util_petrol', slug: 'petrol', category: 'gas_bijli', nameEn: 'Petrol', nameUr: 'پیٹرول', unit: 'litre', unitKind: 'per_litre' },
-  { id: 'util_diesel', slug: 'diesel', category: 'gas_bijli', nameEn: 'Diesel', nameUr: 'ڈیزل', unit: 'litre', unitKind: 'per_litre' },
-  { id: 'util_hi_octane', slug: 'hi-octane', category: 'gas_bijli', nameEn: 'Hi-Octane', nameUr: 'ہائی آکٹین', unit: 'litre', unitKind: 'per_litre' },
+  // Gas Bijli (4 verified PBS Weekly SPI items — Petrol/Diesel/Oil/Bijli remain untouched in standalone tools)
   {
     id: 'util_lpg_kg',
     slug: 'lpg-per-kg',
@@ -164,11 +152,9 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
     conversionNote: 'Domestic 11.8 kg equivalent. When sourced from PBS SPI (11.67 kg survey cylinder), derived via per-kg rate — not OGRA notified LPG price.',
   },
   { id: 'util_cng', slug: 'cng', category: 'gas_bijli', nameEn: 'CNG', nameUr: 'سی این جی', unit: 'kg', unitKind: 'per_kg' },
-  { id: 'util_mitti_ka_tel', slug: 'mitti-ka-tel', category: 'gas_bijli', nameEn: 'Mitti Ka Tel', nameUr: 'مٹی کا تیل', unit: 'litre', unitKind: 'per_litre' },
-  { id: 'util_bijli_unit', slug: 'bijli-unit', category: 'gas_bijli', nameEn: 'Bijli Unit', nameUr: 'بجلی یونٹ', unit: 'unit', unitKind: 'per_unit', conversionNote: 'GOP uniform residential variable charge per kWh (unit).' },
   { id: 'util_sui_gas_unit', slug: 'sui-gas-unit', category: 'gas_bijli', nameEn: 'Sui Gas Unit', nameUr: 'سوئی گیس یونٹ', unit: 'MMBTU', unitKind: 'per_mmbtu', conversionNote: 'PBS Weekly SPI Q1 gas charges per MMBTU.' },
 
-  // Rashan (20 unique items)
+  // Rashan (19 verified PBS Weekly SPI items, incl. PBS-reported milk, curd, and eggs; non-PBS besan removed)
   {
     id: 'rashan_atta',
     slug: 'atta',
@@ -200,7 +186,6 @@ const RAW_RASHAN_ITEMS: RashanItem[] = [
   { id: 'rashan_daal_moong', slug: 'daal-moong', category: 'rashan', nameEn: 'Daal Moong', nameUr: 'دال مونگ', unit: 'kg', unitKind: 'per_kg' },
   { id: 'rashan_daal_mash', slug: 'daal-mash', category: 'rashan', nameEn: 'Daal Mash', nameUr: 'دال ماش', unit: 'kg', unitKind: 'per_kg' },
   { id: 'rashan_daal_chana', slug: 'daal-chana', category: 'rashan', nameEn: 'Daal Chana', nameUr: 'دال چنا', unit: 'kg', unitKind: 'per_kg' },
-  { id: 'rashan_besan', slug: 'besan', category: 'rashan', nameEn: 'Besan', nameUr: 'بیسن', unit: 'kg', unitKind: 'per_kg' },
   { id: 'rashan_doodh', slug: 'doodh', category: 'rashan', nameEn: 'Doodh', nameUr: 'دودھ', unit: 'litre', unitKind: 'per_litre' },
   { id: 'rashan_dahi', slug: 'dahi', category: 'rashan', nameEn: 'Dahi', nameUr: 'دہی', unit: 'kg', unitKind: 'per_kg' },
   { id: 'rashan_anda', slug: 'anda', category: 'rashan', nameEn: 'Anda', nameUr: 'انڈے', unit: 'dozen', unitKind: 'per_dozen' },
@@ -251,30 +236,71 @@ export function deduplicateRashanItems(items: RashanItem[]): RashanItem[] {
 
 export const RASHAN_ITEMS: RashanItem[] = deduplicateRashanItems(RAW_RASHAN_ITEMS);
 
-export const RASHAN_RATES_BY_CITY: Record<RashanCity, Record<string, RashanRateRecord>> = {
-  Karachi: {},
-  Lahore: {},
-  Islamabad: {},
-  Rawalpindi: {},
-  Faisalabad: {},
-  Multan: {},
-  Peshawar: {},
-  Quetta: {},
-};
+export function createEmptyRatesByCity(): Record<RashanCity, Record<string, RashanRateRecord>> {
+  return Object.fromEntries(RASHAN_CITIES.map((city) => [city, {}])) as Record<
+    RashanCity,
+    Record<string, RashanRateRecord>
+  >;
+}
+
+export const RASHAN_RATES_BY_CITY: Record<RashanCity, Record<string, RashanRateRecord>> =
+  createEmptyRatesByCity();
+
+export const MAX_WEEKLY_RATE_AGE_DAYS = 14;
 
 export interface ResolvedRashanRate {
   available: boolean;
   outOfSeason?: boolean;
   priceText: string;
+  /** Original source publication date (formatted DD-MM-YYYY or '—') */
   dateText: string;
+  /** Original PBS/source publication date (formatted DD-MM-YYYY or '—') */
+  publicationDateText: string;
+  /** Daily active effective/display date in Asia/Karachi (never falsifies publication date) */
+  effectiveDateText: string;
+  /** True when a verified weekly PBS price is carried forward to today's PKT effective date */
+  isWeeklyCarriedForward?: boolean;
+  /** True when a weekly rate is older than MAX_WEEKLY_RATE_AGE_DAYS or marked stale by its source */
+  isStale?: boolean;
+  /** Whole calendar days elapsed in Asia/Karachi since publication date (null when date missing) */
+  ageDays?: number | null;
   cadence: RashanCadence | null;
   deltaAmount: number | null;
   deltaDirection: 'up' | 'down' | 'flat' | null;
 }
 
+function diffIsoCalendarDays(fromIso: string, toIso: string): number | null {
+  const fromMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fromIso);
+  const toMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(toIso);
+  if (!fromMatch || !toMatch) return null;
+  const fromMs = Date.UTC(Number(fromMatch[1]), Number(fromMatch[2]) - 1, Number(fromMatch[3]));
+  const toMs = Date.UTC(Number(toMatch[1]), Number(toMatch[2]) - 1, Number(toMatch[3]));
+  return Math.round((toMs - fromMs) / 86400000);
+}
+
+export function getTodayPktDateISO(now: Date = new Date()): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Karachi',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+    const y = parts.find((p) => p.type === 'year')?.value;
+    const m = parts.find((p) => p.type === 'month')?.value;
+    const d = parts.find((p) => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch {
+    // Fallback to UTC+5 offset calculation
+  }
+  const pktMs = now.getTime() + 5 * 60 * 60 * 1000;
+  return new Date(pktMs).toISOString().slice(0, 10);
+}
+
 export function formatCadenceLabel(cadence: RashanCadence | null | undefined): string | null {
   if (cadence === 'daily') return 'Daily';
   if (cadence === 'weekly') return 'Weekly';
+  if (cadence === 'fortnightly') return '15-Day';
   if (cadence === 'monthly') return 'Monthly';
   return null;
 }
@@ -300,16 +326,7 @@ function extractEffectiveIsoDate(sourceUpdatedAt: string | undefined): string | 
 export function buildOfficialGasBijliRates(
   rates?: RatesState | null
 ): Record<RashanCity, Record<string, RashanRateRecord>> {
-  const result: Record<RashanCity, Record<string, RashanRateRecord>> = {
-    Karachi: {},
-    Lahore: {},
-    Islamabad: {},
-    Rawalpindi: {},
-    Faisalabad: {},
-    Multan: {},
-    Peshawar: {},
-    Quetta: {},
-  };
+  const result = createEmptyRatesByCity();
 
   if (!rates) return result;
 
@@ -458,7 +475,8 @@ const OUT_OF_SEASON_PHAL_IDS = new Set([
 export function resolveRashanRate(
   itemId: string,
   city: RashanCity,
-  ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> = RASHAN_RATES_BY_CITY
+  ratesByCity: Record<RashanCity, Record<string, RashanRateRecord>> = RASHAN_RATES_BY_CITY,
+  referenceDate: Date = new Date()
 ): ResolvedRashanRate {
   const record = ratesByCity[city]?.[itemId];
   if (
@@ -471,11 +489,17 @@ export function resolveRashanRate(
     const outOfSeason =
       Boolean(record?.outOfSeason) ||
       OUT_OF_SEASON_PHAL_IDS.has(itemId);
+    const pubText = formatRashanDate(record?.date);
     return {
       available: false,
       outOfSeason,
       priceText: outOfSeason ? 'Mausam Nahi Hai' : 'Not Available',
-      dateText: formatRashanDate(record?.date),
+      dateText: pubText,
+      publicationDateText: pubText,
+      effectiveDateText: '—',
+      isWeeklyCarriedForward: false,
+      isStale: false,
+      ageDays: null,
       cadence: record?.cadence ?? null,
       deltaAmount: null,
       deltaDirection: null,
@@ -502,11 +526,38 @@ export function resolveRashanRate(
     deltaDirection = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
   }
 
+  const pubIso =
+    typeof record.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(record.date.trim())
+      ? record.date.trim()
+      : null;
+  const todayPktIso = getTodayPktDateISO(referenceDate);
+  const pubText = formatRashanDate(record.date);
+  const isWeekly = record.cadence === 'weekly';
+  const ageDays = pubIso ? diffIsoCalendarDays(pubIso, todayPktIso) : null;
+  const isWeeklyStale = Boolean(
+    isWeekly && ageDays !== null && ageDays > MAX_WEEKLY_RATE_AGE_DAYS
+  );
+  const isStale = isWeeklyStale || Boolean(record.isStale);
+  const isWeeklyCarriedForward = Boolean(
+    isWeekly && pubIso && !isWeeklyStale && ageDays !== null && ageDays > 0
+  );
+  const effectiveIso = isWeekly
+    ? isWeeklyCarriedForward
+      ? todayPktIso
+      : pubIso
+    : pubIso;
+  const effectiveDateText = formatRashanDate(effectiveIso);
+
   return {
     available: true,
     outOfSeason: false,
     priceText: `PKR ${Number.isInteger(record.price) ? record.price.toLocaleString('en-PK') : record.price.toFixed(2)}`,
-    dateText: formatRashanDate(record.date),
+    dateText: pubText,
+    publicationDateText: pubText,
+    effectiveDateText,
+    isWeeklyCarriedForward,
+    isStale,
+    ageDays,
     cadence: record.cadence ?? null,
     deltaAmount,
     deltaDirection,
