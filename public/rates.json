@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T09:53:30.216Z",
+  "updatedAt": "2027-01-01T17:13:42.289Z",
   "updatedDatePKT": "2027-01-01",
   "nearestCityMap": {
     "Gujranwala": "Lahore",
@@ -46,13 +46,14 @@
       "cadence": "daily",
       "outOfSeason": false,
       "sourceUrl": "https://www.ogra.org.pk/download/19781?lang=en",
-      "dataStatus": "official",
-      "isStale": false,
+      "dataStatus": "stale",
+      "isStale": true,
       "sourceClassification": "official",
       "isOfficial": true,
       "isDerived": false,
       "notificationId": "19781",
-      "note": "Formula cross-checked (calculated + rounding = total)"
+      "note": "Formula cross-checked (calculated + rounding = total)",
+      "unavailableReason": "OGRA notification extraction unavailable for petrol"
     },
     "diesel": {
       "rate": 309,
@@ -63,13 +64,14 @@
       "cadence": "daily",
       "outOfSeason": false,
       "sourceUrl": "https://www.ogra.org.pk/download/19781?lang=en",
-      "dataStatus": "official",
-      "isStale": false,
+      "dataStatus": "stale",
+      "isStale": true,
       "sourceClassification": "official",
       "isOfficial": true,
       "isDerived": false,
       "notificationId": "19781",
-      "note": "Formula cross-checked (calculated + rounding = total)"
+      "note": "Formula cross-checked (calculated + rounding = total)",
+      "unavailableReason": "OGRA notification extraction unavailable for diesel"
     },
     "hi-octane": {
       "rate": 385,
@@ -9927,17 +9929,17 @@
   "sourceStatus": {
     "PBS_SPI": {
       "status": "OK (https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_31.12.2026.xlsx, date 2026-12-31)",
-      "lastSuccessAt": "2027-01-01T09:53:30.216Z",
+      "lastSuccessAt": "2027-01-01T17:13:42.289Z",
       "latestDate": "2026-12-31"
     },
     "OGRA": {
-      "status": "OK (petrol, diesel)",
+      "status": "FAILED (HTTP 403 from https://www.ogra.org.pk/price-publications)",
       "lastSuccessAt": "2027-01-01T09:53:30.216Z",
       "latestDate": "2027-01-01"
     },
     "PSO_Fuels": {
       "status": "OK (hi-octane: Rs 385, mitti-ka-tel: Rs 229.16, effective 2026-12-08)",
-      "lastSuccessAt": "2027-01-01T09:53:30.216Z",
+      "lastSuccessAt": "2027-01-01T17:13:42.289Z",
       "latestDate": "2026-12-08"
     },
     "AMIS_Punjab": {
@@ -9946,17 +9948,17 @@
       "latestDate": null
     },
     "Commissioner_Karachi": {
-      "status": "OK (Bazaar Grade-1, portal veg: 2027-01-01, fruit: 2027-01-01 | veg OCR 17/18 accepted (rejected: mooli) | fruit OCR 11/14 accepted (rejected: aam, angoor, nashpati))",
+      "status": "OK (Bazaar Grade-1, live portal unreachable (fetch failed); preserved verified rates)",
       "lastSuccessAt": "2027-01-01T09:53:30.216Z",
       "latestDate": "2027-01-01"
     },
     "DISCO_FESCO_Bijli": {
-      "status": "OK (Rs 33.1/kWh — 201-300 Units (Un-Protected, GOP Uniform Tariff))",
+      "status": "FAILED (fetch failed)",
       "lastSuccessAt": "2027-01-01T09:53:30.216Z",
       "latestDate": null
     },
     "KP_Zarat_Peshawar": {
-      "status": "OK (date 2027-01-01, 11 items)",
+      "status": "FAILED (fetch failed)",
       "lastSuccessAt": "2027-01-01T09:53:30.216Z",
       "latestDate": "2027-01-01"
     }
