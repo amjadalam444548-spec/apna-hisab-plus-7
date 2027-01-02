@@ -2,8 +2,12 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'node:url';
 import {defineConfig} from 'vite';
-import {OG_IMAGE_URL, ROUTE_SEO_META, SITE_ORIGIN} from './src/core/config/seoRoutes';
+import {VitePWA} from 'vite-plugin-pwa';
+import {OG_IMAGE_URL, ROUTE_SEO_META, SITE_ORIGIN} from './src/core/config/seoRoutes.ts';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 function escapeHtmlAttr(value: string): string {
   return value
@@ -70,6 +74,51 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'og-image.png', 'rates.json'],
+        manifest: false,
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json}'],
+          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+          runtimeCaching: [
+            {
+              urlPattern: /\/api\/rates/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'api-rates-cache',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/rates\.json$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'rates-json-cache',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 6,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
+        },
+        devOptions: {
+          enabled: true,
+          type: 'module',
+        },
+      }),
       // Dev-only middleware: prevent Vite from serving /api/rates.js as raw text/javascript
       // and execute the exact same self-contained official-source handler used in production.
       {
@@ -78,7 +127,7 @@ export default defineConfig(() => {
         configureServer(server): void {
           server.middlewares.use('/api/rates', async (req, res) => {
             try {
-              const modPath = path.resolve(__dirname, 'api/rates.js');
+              const modPath = path.resolve(rootDir, 'api/rates.js');
               const { default: ratesHandler } = await import(modPath);
               const headersSent: Record<string, string> = {};
               const mockRes = {
@@ -125,8 +174,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -143,7 +192,7 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const distDir = path.resolve(rootDir, 'dist');
           const indexPath = path.join(distDir, 'index.html');
           if (!fs.existsSync(indexPath)) {
             return;
@@ -194,10 +243,18 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: [
+        'ais-dev-hxfgev7ssjs3jwdld5vxoh-373934804172.asia-northeast1.run.app',
+        'ais-pre-hxfgev7ssjs3jwdld5vxoh-373934804172.asia-northeast1.run.app',
+        'localhost',
+        '127.0.0.1',
+      ],
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

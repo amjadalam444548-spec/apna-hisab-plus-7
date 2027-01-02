@@ -15,6 +15,7 @@ import {
   karatMultiplier,
   tolaMashaRattiToGrams,
   TOLA_TO_GRAMS,
+  TROY_OUNCE_TO_GRAMS,
 } from '../../../services/calculations/accounting';
 import { getAllGoldUnitGrams, getCountryConfig, getGoldUnitLabel } from '../../../core/config/countries';
 import { formatRelativeTime, getUsdToCurrencyRate } from '../../../services/rates/rates';
@@ -123,18 +124,25 @@ export function GoldTool({
     ? getClassificationLabel(classifySourceName(usdEntry.sourceName, usdEntry.sourceUrl), settings.language)
     : t.unavailable;
 
+  const isPkr = currency === 'PKR';
+  const hasPkrSarafa = Boolean(isPkr && sarafa24 && sarafa24.value > 0);
+  const hasIntlSpot = Boolean(!isPkr && worldSpotXau && worldSpotXau.value > 0 && fxToCurrency > 0);
+
   let rate24kPerGram = 0;
   let sourceLabel = t.unavailable;
   let isStale = false;
   let effectiveDateText: string | undefined;
   let retrievedText: string | undefined;
-  const goldClass =
-    sarafa24 && sarafa24.value > 0 && currency === 'PKR'
-      ? classifySourceName(sarafa24.sourceName, sarafa24.sourceUrl)
+  const goldClass = hasPkrSarafa && sarafa24
+    ? classifySourceName(sarafa24.sourceName, sarafa24.sourceUrl)
+    : hasIntlSpot && worldSpotXau
+      ? worldSpotXau.sourceClassification === 'international_spot'
+        ? 'international_spot'
+        : classifySourceName(worldSpotXau.sourceName, worldSpotXau.sourceUrl)
       : 'unavailable';
   const goldClassLabel = getClassificationLabel(goldClass, settings.language);
 
-  if (sarafa24 && sarafa24.value > 0 && currency === 'PKR') {
+  if (hasPkrSarafa && sarafa24) {
     rate24kPerGram = sarafa24.value / TOLA_TO_GRAMS;
     sourceLabel = sarafa24.sourceName || 'Sarafa / Bullion Mirror (Unverified Source)';
     isStale = Boolean(sarafa24.isStale);
@@ -142,13 +150,27 @@ export function GoldTool({
       ? formatDateDDMMYYYY(sarafa24.sourceUpdatedAt)
       : isUr ? 'نامعلوم' : 'Not provided';
     retrievedText = `${formatPktDateTime(sarafa24.fetchedAt, settings.language)} (${formatRelativeTime(sarafa24.fetchedAt, settings.language)})`;
+  } else if (hasIntlSpot && worldSpotXau) {
+    rate24kPerGram = (worldSpotXau.value / TROY_OUNCE_TO_GRAMS) * fxToCurrency;
+    const fxSourceSuffix =
+      currency !== 'USD' && rates.fxMidMarketMeta?.sourceName
+        ? ` + ${rates.fxMidMarketMeta.sourceName}`
+        : '';
+    sourceLabel = `${worldSpotXau.sourceName || 'Intl. Spot XAU (USD/oz)'}${fxSourceSuffix}`;
+    isStale = Boolean(
+      worldSpotXau.isStale || (currency !== 'USD' && rates.fxMidMarketMeta?.isStale)
+    );
+    effectiveDateText = worldSpotXau.sourceUpdatedAt
+      ? formatDateDDMMYYYY(worldSpotXau.sourceUpdatedAt)
+      : isUr ? 'نامعلوم' : 'Not provided';
+    retrievedText = `${formatPktDateTime(worldSpotXau.fetchedAt, settings.language)} (${formatRelativeTime(worldSpotXau.fetchedAt, settings.language)})`;
   }
 
   // Hero unit follows country default (PK: Tola; others: country default unit)
   const heroUnit: GoldUnit = countryCfg.defaultGoldUnit;
   const heroUnitGrams = getAllGoldUnitGrams(heroUnit);
   const activeHeroPrice =
-    sarafa24 && sarafa24.value > 0 && currency === 'PKR' && heroUnit === 'tola'
+    hasPkrSarafa && sarafa24 && heroUnit === 'tola'
       ? sarafa24.value
       : rate24kPerGram * heroUnitGrams;
 
@@ -217,7 +239,7 @@ export function GoldTool({
 
   const activeChartTitle = useMemo(() => {
     if (currency !== 'PKR') {
-      return isUr ? 'عالمی اسپاٹ گولڈ (XAU)' : 'International Gold Spot (XAU)';
+      return isUr ? 'عالمی اسپاٹ گولڈ (XAU · USD/گرام)' : 'International Gold Spot (XAU · USD/g)';
     }
     if (chartTab === 'local_sarafa') {
       return isUr ? 'پاکستان مقامی صرافہ / APGJSA مرر' : 'PK Local Sarafa / APGJSA Mirror (24K / Tola)';
@@ -247,7 +269,8 @@ export function GoldTool({
   }, [chartTab, currency, isUr]);
 
   const karatRatePerGram = rate24kPerGram * karatMultiplier(karat);
-  const isSelectedKaratDerived = karat !== 24 && !(karat === 22 && sarafa22 && sarafa22.value > 0);
+  const isSelectedKaratDerived =
+    karat !== 24 && !(isPkr && karat === 22 && sarafa22 && sarafa22.value > 0);
 
   const useTraditionalTmr = hasTmr && selectedUnit === 'tola';
   const weightGrams = useTraditionalTmr
@@ -277,9 +300,11 @@ export function GoldTool({
       ratePerGram: karatRatePerGram,
       estimatedValue,
       currency,
-      rateSourceLabel: sarafa24?.sourceName
-        ? `${sarafa24.sourceName} (${goldClassLabel}${isSelectedKaratDerived ? ', Derived' : ''})`
-        : 'Sarafa Mirror',
+      rateSourceLabel: isPkr
+        ? sarafa24?.sourceName
+          ? `${sarafa24.sourceName} (${goldClassLabel}${isSelectedKaratDerived ? ', Derived' : ''})`
+          : 'Sarafa Mirror'
+        : `${sourceLabel} (${goldClassLabel}${isSelectedKaratDerived ? ', Derived' : ''})`,
       city: isPK ? settings.goldRateCity : settings.city,
       createdAt: Date.now(),
     });
@@ -405,12 +430,25 @@ export function GoldTool({
                 </>
               )}
               {worldSpotXau && worldSpotXau.value > 0 && (
-                <span>
-                  Intl. XAU Spot (USD/oz):{' '}
-                  <strong className="text-[#171717]">
-                    ${worldSpotXau.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </strong>
-                </span>
+                <>
+                  <span>
+                    Intl. XAU Spot (USD/oz):{' '}
+                    <strong className="text-[#171717]">
+                      ${worldSpotXau.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </strong>
+                  </span>
+                  {!isPkr && currency !== 'USD' && fxToCurrency > 0 && (
+                    <span>
+                      USD/{currency}: <strong className="text-[#171717]">{fxToCurrency.toFixed(4)}</strong>
+                    </span>
+                  )}
+                  {!isPkr && rate24kPerGram > 0 && (
+                    <span>
+                      1g 24K (Derived):{' '}
+                      <strong className="text-[#171717]">{formatMoney(rate24kPerGram, currency)}</strong>
+                    </span>
+                  )}
+                </>
               )}
             </div>
           ) : null

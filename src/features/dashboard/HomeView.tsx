@@ -23,6 +23,7 @@ import { classifySourceName } from '../../services/storage/marketHistory';
 import { MAIN_TOOLS_REGISTRY } from '../../core/config/toolsRegistry';
 import { BalanceHeroCard, type RateCardItem } from './home/BalanceHeroCard';
 import { ToolCardGrid, type ToolCardItem } from './home/ToolCardGrid';
+import { PWAInstallButton } from '../../core/components/pwa/PWAInstallButton';
 
 interface HomeViewProps {
   settings: AppSettings;
@@ -286,6 +287,18 @@ export function HomeView({
       <div className="rounded-xl bg-[#E8F5F0] border border-[#D1E7DC] px-3 py-2 flex items-start gap-2 text-[10.5px] text-[#1E7A4C] leading-snug">
         <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
         <span>{t.homeTempNotice}</span>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-[#C4E2D2] p-3 shadow-sm">
+        <div className="min-w-0 pr-2">
+          <p className="text-xs font-bold text-[#171717] truncate">
+            {settings.language === 'ur' ? 'اپنا حساب پلس کو موبائل پر انسٹال کریں' : 'Install Apna Hisab Plus'}
+          </p>
+          <p className="text-[11px] text-[#777777] truncate mt-0.5">
+            {settings.language === 'ur' ? 'آف لائن رسائی اور تیز رفتار تجربہ' : 'Fast offline access & native app experience'}
+          </p>
+        </div>
+        <PWAInstallButton lang={settings.language} />
       </div>
     </div>
   );

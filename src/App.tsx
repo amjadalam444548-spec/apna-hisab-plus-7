@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Menu } from 'lucide-react';
 import type {
@@ -12,7 +12,6 @@ import type {
   FuelLog,
   GoldHistoryItem,
   InsightsSection,
-  Language,
   PriceHistoryRecord,
   ProfileSubPage,
   RatesState,
@@ -40,8 +39,6 @@ import {
   computeLedgerSummary,
   generateId,
   getTodayISO,
-  TOLA_TO_GRAMS,
-  TROY_OUNCE_TO_GRAMS,
 } from './services/calculations/accounting';
 import { computeBusinessSummary } from './services/calculations/businessAccounting';
 import {
@@ -49,7 +46,7 @@ import {
   computeSixGoalsTotalSaved,
   computeTotalSavingsEntriesNet,
 } from './services/calculations/savingsAccounting';
-import { getTranslations, isRtlLanguage, LANGUAGE_OPTIONS } from './core/config/i18n';
+import { getTranslations, isRtlLanguage } from './core/config/i18n';
 import {
   detectCountryByIp,
   getCountryConfig,
@@ -72,6 +69,11 @@ import {
   getRoutePath,
   resolveRouteLocationFromUrl,
 } from './core/config/seoRoutes';
+import {
+  getParentRouteFallback,
+  readAhpDepthFromState,
+  type AppHistoryState,
+} from './core/config/navigationHistory';
 import { HomeView } from './features/dashboard/HomeView';
 import { HomeHisabView } from './features/money-management/home/HomeHisabView';
 import { GoldTool } from './features/rates/tools/GoldTool';
@@ -126,6 +128,7 @@ export default function App() {
   const [activeGoalId, setActiveGoalId] = useState<string>(
     () => initialUrlLocation?.goalId ?? 'saving_money'
   );
+  const navDepthRef = useRef<number>(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [focusProfileToken] = useState(0);
   const [loadingDb, setLoadingDb] = useState(true);
@@ -144,7 +147,6 @@ export default function App() {
   const [mapsSyncKey, setMapsSyncKey] = useState(0);
   const [backupFeedback, setBackupFeedback] = useState<BackupFeedback | null>(null);
   const [ownerUser, setOwnerUser] = useState<User | null>(null);
-  const [ownerAuthReady, setOwnerAuthReady] = useState(false);
   const [ownerAuthBusy, setOwnerAuthBusy] = useState(false);
   const [ownerAuthError, setOwnerAuthError] = useState<string | null>(null);
   const isOwner = useMemo(() => isVerifiedOwnerUser(ownerUser), [ownerUser]);
@@ -154,7 +156,6 @@ export default function App() {
     clearLegacyOwnerFlag();
     const unsubscribe = subscribeToOwnerAuth((user) => {
       setOwnerUser(user);
-      setOwnerAuthReady(true);
     });
     return unsubscribe;
   }, []);
@@ -232,19 +233,40 @@ export default function App() {
     applyRouteSeoMetadata(route, route === 'goal_detail' ? activeGoalId : undefined);
   }, [route, activeGoalId]);
 
-  // Upgrade legacy `/?tool=...` links to clean standalone URLs on first load
+  // Upgrade legacy `/?tool=...` links and stamp initial __ahp depth = 0 on first load
   useEffect(() => {
-    if (initialUrlLocation?.isLegacyQuery) {
-      const targetPath = getRoutePath(initialUrlLocation.route, initialUrlLocation.goalId);
-      if (window.location.pathname !== targetPath || window.location.search) {
-        window.history.replaceState({}, '', targetPath);
-      }
+    const startRoute = initialUrlLocation?.route ?? 'home';
+    const startGoalId =
+      startRoute === 'goal_detail' ? initialUrlLocation?.goalId ?? 'saving_money' : undefined;
+    const targetPath = getRoutePath(startRoute, startGoalId);
+    try {
+      const existing =
+        typeof window.history.state === 'object' && window.history.state !== null
+          ? (window.history.state as Record<string, unknown>)
+          : {};
+      const nextUrl =
+        initialUrlLocation?.isLegacyQuery &&
+        (window.location.pathname !== targetPath || window.location.search)
+          ? targetPath
+          : window.location.pathname + window.location.search + window.location.hash;
+      window.history.replaceState(
+        {
+          ...existing,
+          __ahp: { depth: 0, route: startRoute, goalId: startGoalId },
+        },
+        '',
+        nextUrl
+      );
+      navDepthRef.current = 0;
+    } catch {
+      // ignore history API errors in restricted iframes
     }
   }, [initialUrlLocation]);
 
-  // Keep React route synced when user presses browser Back/Forward buttons
+  // Keep React route & history depth synced when user presses browser Back/Forward buttons
   useEffect(() => {
-    const handlePopState = () => {
+    const handlePopState = (e: PopStateEvent) => {
+      navDepthRef.current = readAhpDepthFromState(e.state, 0);
       const matched = resolveRouteLocationFromUrl();
       if (!matched) {
         setRoute('home');
@@ -487,38 +509,88 @@ export default function App() {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  const syncBrowserUrl = useCallback((nextRoute: RouteId, goalId?: string, replace = false) => {
-    if (typeof window === 'undefined') return;
-    const targetPath = getRoutePath(nextRoute, goalId);
-    if (window.location.pathname === targetPath && !window.location.search) return;
-    if (replace) {
-      window.history.replaceState({}, '', targetPath);
-    } else {
-      window.history.pushState({}, '', targetPath);
-    }
-  }, []);
+  const syncBrowserUrl = useCallback(
+    (nextRoute: RouteId, goalId?: string, replace = false) => {
+      if (typeof window === 'undefined') return;
+      const targetPath = getRoutePath(nextRoute, goalId);
+      const currentDepth = readAhpDepthFromState(window.history.state, navDepthRef.current);
+      if (replace) {
+        try {
+          window.history.replaceState(
+            { __ahp: { depth: currentDepth, route: nextRoute, goalId } },
+            '',
+            targetPath
+          );
+          navDepthRef.current = currentDepth;
+        } catch {
+          // ignore history API errors in restricted iframes
+        }
+        return;
+      }
+      if (window.location.pathname === targetPath && !window.location.search) return;
+      const nextDepth = currentDepth + 1;
+      try {
+        window.history.pushState(
+          { __ahp: { depth: nextDepth, route: nextRoute, goalId } },
+          '',
+          targetPath
+        );
+        navDepthRef.current = nextDepth;
+      } catch {
+        // ignore history API errors in restricted iframes
+      }
+    },
+    []
+  );
 
   const openMenu = useCallback(() => {
     setMenuOpen(true);
   }, []);
 
-  const navigate = useCallback((next: RouteId, goalId?: string) => {
-    if (next === 'profile_intro') {
-      setShowOnboarding(true);
-      return;
-    }
-    if (next === 'goal_detail' && goalId) {
-      setActiveGoalId(goalId);
-      setRoute('goal_detail');
-      syncBrowserUrl('goal_detail', goalId);
+  const navigate = useCallback(
+    (next: RouteId, goalId?: string, options?: { replace?: boolean }) => {
+      if (next === 'profile_intro') {
+        setShowOnboarding(true);
+        return;
+      }
+      if (next === 'goal_detail' && goalId) {
+        if (!options?.replace && route === 'goal_detail' && activeGoalId === goalId) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        setActiveGoalId(goalId);
+        setRoute('goal_detail');
+        syncBrowserUrl('goal_detail', goalId, Boolean(options?.replace));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const resolved: RouteId = next;
+      if (!options?.replace && route === resolved) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      setRoute(resolved);
+      syncBrowserUrl(resolved, undefined, Boolean(options?.replace));
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
+    },
+    [activeGoalId, route, syncBrowserUrl]
+  );
+
+  const goBack = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const state = window.history.state as AppHistoryState | null;
+      const currentDepth = readAhpDepthFromState(state, navDepthRef.current);
+      const isInsideRashanSubView =
+        route === 'daily_rashan' && Boolean(state?.rashanTab && state.rashanTab !== 'home');
+      if (currentDepth > 0 && !isInsideRashanSubView) {
+        window.history.back();
+        return;
+      }
     }
-    const resolved: RouteId = next;
-    setRoute(resolved);
-    syncBrowserUrl(resolved);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [syncBrowserUrl]);
+    const fallback = getParentRouteFallback(route);
+    if (fallback === route) return;
+    navigate(fallback, undefined, { replace: true });
+  }, [navigate, route]);
 
   useEffect(() => {
     if (route === 'profile_intro') {
@@ -528,12 +600,12 @@ export default function App() {
     }
   }, [route, syncBrowserUrl]);
 
-  const handleOpenGoal = useCallback((goalId: string) => {
-    setActiveGoalId(goalId);
-    setRoute('goal_detail');
-    syncBrowserUrl('goal_detail', goalId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [syncBrowserUrl]);
+  const handleOpenGoal = useCallback(
+    (goalId: string) => {
+      navigate('goal_detail', goalId);
+    },
+    [navigate]
+  );
 
   // Transaction CRUD
   const openAddTx = useCallback(
@@ -1084,19 +1156,20 @@ export default function App() {
                   route={route}
                   settings={settings}
                   isOwner={isOwner}
+                  onBack={goBack}
                   onNavigate={navigate}
                 />
               )}
 
               {route === 'my_maps' && (
-                <MyMapsView settings={settings} syncKey={mapsSyncKey} onBack={() => navigate('home')} />
+                <MyMapsView settings={settings} syncKey={mapsSyncKey} onBack={goBack} />
               )}
 
               {route === 'home_hisab' && (
                 <HomeHisabView
                   settings={settings}
                   transactions={transactions}
-                  onBack={() => navigate('home')}
+                  onBack={goBack}
                   onSaveTx={handleSaveTx}
                   onDeleteTx={requestDeleteTx}
                 />
@@ -1107,7 +1180,7 @@ export default function App() {
                   settings={settings}
                   rates={rates}
                   onRefreshRates={handleRefreshRates}
-                  onBack={() => navigate('home')}
+                  onBack={goBack}
                   onToggleLanguage={() =>
                     updateSettings({
                       language: settings.language === 'ur' ? 'en' : 'ur',
@@ -1124,7 +1197,7 @@ export default function App() {
                     settings={settings}
                     rates={rates}
                     goldHistory={goldHistory}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onRefreshRates={handleRefreshRates}
                     onSaveGoldHistory={handleSaveGoldHistory}
                     onDeleteGoldHistory={handleDeleteGoldHistory}
@@ -1141,7 +1214,7 @@ export default function App() {
                     settings={settings}
                     rates={rates}
                     fuelLogs={fuelLogs}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onRefreshRates={handleRefreshRates}
                     onSaveFuelLog={handleSaveFuelLog}
                     onDeleteFuelLog={handleDeleteFuelLog}
@@ -1154,7 +1227,7 @@ export default function App() {
                   <DollarTool
                     settings={settings}
                     rates={rates}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onRefreshRates={handleRefreshRates}
                     onAddExchangeTransaction={() =>
                       openAddTx('income', 'dollar', 'Currency Exchange')
@@ -1169,7 +1242,7 @@ export default function App() {
                   <CurrencyExchangeTool
                     settings={settings}
                     rates={rates}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onRefreshRates={handleRefreshRates}
                     onSwitchToDollar={() => navigate('dollar')}
                   />
@@ -1182,7 +1255,7 @@ export default function App() {
                     settings={settings}
                     rates={rates}
                     fuelLogs={fuelLogs}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onRefreshRates={handleRefreshRates}
                     onSaveFuelLog={handleSaveFuelLog}
                     onDeleteFuelLog={handleDeleteFuelLog}
@@ -1195,7 +1268,7 @@ export default function App() {
                   <HajjZakatTool
                     settings={settings}
                     rates={rates}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onNavigate={navigate}
                   />
                 </div>
@@ -1234,6 +1307,8 @@ export default function App() {
                       entries={businessEntries}
                       loans={businessLoans}
                       initialSubPage={businessSubMap[route] ?? 'hub'}
+                      onBack={goBack}
+                      onSubPageBack={goBack}
                       onSubPageChange={(sub) => navigate(subToRouteMap[sub])}
                       onSaveBusinessProfile={handleSaveBusinessProfile}
                       onSaveEntry={handleSaveBusinessEntry}
@@ -1255,7 +1330,7 @@ export default function App() {
                     settings={settings}
                     goals={goals}
                     savingsEntries={savingsEntries}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onSaveGoal={handleSaveGoal}
                     onDeleteCustomGoal={handleDeleteCustomGoal}
                     onSaveEntry={handleSaveSavingsEntry}
@@ -1271,7 +1346,7 @@ export default function App() {
                     goals={goals}
                     savingsEntries={savingsEntries}
                     transactions={transactions}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onSaveGoal={handleSaveGoal}
                     onSaveSavingsEntry={handleSaveSavingsEntry}
                     onDeleteSavingsEntry={handleDeleteSavingsEntry}
@@ -1288,7 +1363,7 @@ export default function App() {
                     goals={goals}
                     savingsEntries={savingsEntries}
                     transactions={transactions}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onSaveEducationProfile={handleSaveEducationProfile}
                     onSaveGoal={handleSaveGoal}
                     onSaveSavingsEntry={handleSaveSavingsEntry}
@@ -1304,7 +1379,7 @@ export default function App() {
                   <HistoryView
                     settings={settings}
                     transactions={transactions}
-                    onBack={() => navigate('home')}
+                    onBack={goBack}
                     onAddTransaction={() => openAddTx('expense', 'general')}
                     onEditTx={openEditTx}
                     onDeleteTx={requestDeleteTx}
@@ -1322,6 +1397,7 @@ export default function App() {
                     businessEntries={businessEntries}
                     businessLoans={businessLoans}
                     businessProfile={businessProfile}
+                    onBack={goBack}
                     onNavigate={navigate}
                     onOpenGoal={handleOpenGoal}
                     onToggleHideBalances={() =>
@@ -1345,7 +1421,7 @@ export default function App() {
                       businessEntries={businessEntries}
                       businessLoans={businessLoans}
                       businessProfile={businessProfile}
-                      onBack={() => navigate('map')}
+                      onBack={goBack}
                       onOpenBusinessLedger={() => navigate('business')}
                       onSaveGoal={handleSaveGoal}
                       onSaveSavingsEntry={handleSaveSavingsEntry}
@@ -1381,6 +1457,7 @@ export default function App() {
                       savingsEntries={savingsEntries}
                       transactions={transactions}
                       section={sectionMap[route] ?? 'overview'}
+                      onBack={goBack}
                       onNavigate={navigate}
                     />
                   </div>
@@ -1421,7 +1498,7 @@ export default function App() {
                       ownerAuthError={ownerAuthError}
                       onOwnerSignIn={handleOwnerSignIn}
                       onOwnerSignOut={handleOwnerSignOut}
-                      onBack={() => navigate('home')}
+                      onBack={goBack}
                       onNavigate={navigate}
                       onSaveProfile={handleSaveProfile}
                       onUpdateSettings={updateSettings}

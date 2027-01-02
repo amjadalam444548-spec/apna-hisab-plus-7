@@ -191,33 +191,9 @@ export function ProfileView({
     onNavigate(route);
   };
 
-  const goBackTarget = (): RouteId => {
-    if (
-      subPage === 'create_account' ||
-      subPage === 'sign_in' ||
-      subPage === 'cloud_backup'
-    ) {
-      return 'profile_backup';
-    }
-    if (
-      subPage === 'rate_app' ||
-      subPage === 'privacy' ||
-      subPage === 'about' ||
-      subPage === 'contact' ||
-      subPage === 'rate_sharing' ||
-      subPage === 'whatsapp'
-    ) {
-      return 'profile_app_info';
-    }
-    if (subPage === 'account' || subPage === 'backup' || subPage === 'app_info') {
-      return 'profile';
-    }
-    return 'home';
-  };
-
   const handleHeaderBack = () => {
     if (onNavigate) {
-      onNavigate(goBackTarget());
+      onBack();
     } else if (subPage !== 'main') {
       setSubPage('main');
     } else {
@@ -239,7 +215,11 @@ export function ProfileView({
         </span>
       </div>
 
-      <p className="text-xs text-[#777777] leading-relaxed">{t.localDataNotice}</p>
+      <p className="text-xs text-[#777777] leading-relaxed">
+        {isUr
+          ? 'آپ کا ذاتی اور کاروباری مالی ریکارڈ صرف اسی براؤزر (LocalStorage) میں محفوظ رہتا ہے اور کلاؤڈ پر اپ لوڈ نہیں ہوتا۔ (روزانہ راشن کے عوامی نرخ فائربیس فائرسٹور سے لوڈ ہوتے ہیں۔)'
+          : 'Your personal and business financial records remain stored locally in this browser (LocalStorage) and are never uploaded to Firebase or any cloud database. (Shared public Pakistan Daily Rashan rates load from Firebase Firestore.)'}
+      </p>
 
       <div className="rounded-xl bg-[#FFF8F0] border border-[#F97316]/35 px-3 py-2 flex items-start gap-2 text-[11px] text-[#777777]">
         <AlertTriangle className="w-4 h-4 text-[#F97316] shrink-0 mt-0.5" />
@@ -707,13 +687,13 @@ export function ProfileView({
               <div className="flex items-center gap-2 text-[#087A43]">
                 <Cloud className="w-5 h-5" />
                 <h2 className="text-sm font-bold">
-                  {isUr ? 'کلاؤڈ ڈیٹا بیس استعمال نہیں ہوتا' : 'No Cloud Database Used'}
+                  {isUr ? 'آپ کا مالی ریکارڈ صرف مقامی ڈیوائس پر محفوظ ہے' : 'Your Financial Ledgers Stay Local-Only'}
                 </h2>
               </div>
               <p className="text-sm text-[#374151] leading-relaxed">
                 {isUr
-                  ? 'آپ کا مالی ریکارڈ کسی سرور یا کلاؤڈ پر اپ لوڈ نہیں ہوتا۔ حفاظت کے لیے نیچے سے JSON بیک اپ فائل ڈاؤن لوڈ کریں اور کسی بھی وقت دوبارہ بحال کریں۔'
-                  : 'Apna Hisab Plus has no Firebase or cloud backend, so your financial data is never uploaded online. Use the local JSON export and restore controls below to save a copy safely.'}
+                  ? 'آپ کا ذاتی، گھریلو یا کاروباری مالی ریکارڈ فائربیس یا کسی کلاؤڈ ڈیٹا بیس پر اپ لوڈ نہیں ہوتا — یہ صرف آپ کے براؤزر میں رہتا ہے۔ (فائربیس فائرسٹور صرف عوامی روزانہ راشن ریٹس دکھانے کے لیے استعمال ہوتا ہے۔) حفاظت کے لیے نیچے سے JSON بیک اپ فائل ڈاؤن لوڈ کریں۔'
+                  : 'Your personal, household, savings, and business financial records are never uploaded to Firebase or any cloud database — they remain strictly in your browser LocalStorage. (Firebase Firestore is used only for shared public Pakistan Daily Rashan rates, and Google sign-in is restricted to verified website owners.) Use the JSON export and restore controls below to save a copy safely.'}
               </p>
             </div>
             {renderBackupCard()}
@@ -779,8 +759,8 @@ export function ProfileView({
             </div>
             <p className="text-sm text-[#374151] leading-relaxed">
               {isUr
-                ? 'آپ کی رائے ہمیں ایپ کو مزید بہتر بنانے میں مدد دیتی ہے۔ نیچے بٹن سے براہ راست ای میل کے ذریعے اپنا فیڈ بیک بھیجیں۔'
-                : 'Your feedback helps us improve Apna Hisab Plus. Since this website is ad-free and has no tracking server, send your rating or suggestions directly by email.'}
+                ? 'آپ کی رائے ہمیں ایپ کو مزید بہتر بنانے میں مدد دیتی ہے۔ یہ ویب سائٹ اشتہارات سے پاک ہے اور آپ کا مالی ریکارڈ آپ کی ڈیوائس پر محفوظ رہتا ہے۔ نیچے بٹن سے ای میل کے ذریعے اپنا فیڈ بیک بھیجیں۔'
+                : 'Your feedback helps us improve Apna Hisab Plus. This website is ad-free (only privacy-friendly aggregate page metrics via Vercel Web Analytics are active), and your personal accounting records stay on your device. Send your rating or suggestions directly by email.'}
             </p>
             <a
               href={`mailto:${encodeURIComponent(SUPPORT_EMAIL)}?subject=${encodeURIComponent('Apna Hisab Plus Feedback')}`}
@@ -810,14 +790,18 @@ export function ProfileView({
             <p className="text-sm text-[#171717] leading-relaxed">
               Apna Hisab Plus is a global personal and small-business accounting web application supporting 10 languages, automatic IP-based country detection (no GPS), live exchange rates, country-specific gold calculators, household budgeting, business ledgers, and savings goals.
             </p>
-            <p className="text-xs text-[#777777]">{t.localDataNotice}</p>
+            <p className="text-xs text-[#777777]">
+              {isUr
+                ? 'آپ کے ذاتی مالی ریکارڈز آپ کے براؤزر (LocalStorage) میں رہتے ہیں اور کبھی کلاؤڈ پر اپ لوڈ نہیں ہوتے، جبکہ عوامی مارکیٹ ریٹس بیرونی APIs اور فائربیس فائرسٹور سے حاصل کیے جاتے ہیں۔'
+                : 'All personal and business accounting records stay locally in your browser (LocalStorage) and are never uploaded to any cloud server, while public market rates and exchange rates are fetched from external APIs and Firebase Firestore.'}
+            </p>
           </div>
         )}
 
         {subPage === 'privacy' && (
           <div className="card-surface p-5 space-y-4 text-sm text-[#171717] leading-relaxed">
             <p className="text-xs text-[#777777]">
-              Effective for Apna Hisab Plus - Website. This Privacy Policy accurately reflects how this static, ad-free website works without user accounts, Firebase, or a private application backend.
+              Effective for Apna Hisab Plus - Website. This Privacy Policy accurately explains how your personal financial data stays local in your browser while public market rates, optional owner tools, and aggregate analytics operate.
             </p>
 
             <section className="space-y-1">
@@ -830,64 +814,64 @@ export function ProfileView({
             <section className="space-y-1">
               <h2 className="font-bold text-[#087A43]">2. LocalStorage-Based Financial Data Storage (Unencrypted)</h2>
               <p className="text-[#777777]">
-                All financial records you create—including transactions, household income and expenses, savings goals, savings records, My Maps saving grids, business entries, loans, fuel logs, gold calculations, and local preferences—are stored exclusively inside your browser&apos;s LocalStorage on your own device as <strong>plain, unencrypted JSON data</strong>. Anyone with direct access to your unlocked device or browser profile may view or modify local storage. Clearing browser data, resetting site storage, or uninstalling your browser can permanently delete these records unless you maintain exported JSON backups.
+                All personal and business financial records you create—including transactions, household income and expenses, savings goals, savings records, My Maps saving grids, business entries, loans, fuel logs, gold calculations, and local preferences—are stored exclusively inside your browser&apos;s LocalStorage on your own device as <strong>plain, unencrypted JSON data</strong>. Your personal accounting data is <strong>not</strong> uploaded to Firebase or Firestore. Anyone with direct access to your unlocked device or browser profile may view or modify local storage, and clearing browser data or uninstalling your browser can permanently delete these records unless you maintain exported JSON backups.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">3. No Account or Login Requirement</h2>
+              <h2 className="font-bold text-[#087A43]">3. No Visitor Account Required (Optional Owner Sign-In Only)</h2>
               <p className="text-[#777777]">
-                Apna Hisab Plus opens directly with zero registration, Google Login, email login, password, or authentication screens. Every financial tool works immediately without creating an account.
+                Apna Hisab Plus opens directly with zero visitor registration, login, or password required—every accounting and calculator tool works immediately for all users. An optional <strong>Google Owner Authentication</strong> control in Profile &rarr; Account &amp; Backup &rarr; Sign In uses Firebase Authentication strictly for verified website owners to manage public Pakistan Daily Rashan rates.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">4. No Firebase, No Backend &amp; No Advertisements</h2>
+              <h2 className="font-bold text-[#087A43]">4. Firebase Firestore, Vercel Analytics &amp; Ad-Free Commitment</h2>
               <p className="text-[#777777]">
-                This website does not use Firebase, Firestore, Firebase Authentication, advertising networks, AdSense/AdMob SDKs, analytics trackers, or any private application backend server to process or store your financial records. This release is permanently ad-free.
+                This website is permanently ad-free and uses no AdSense/AdMob SDKs or ad-targeting trackers. It uses <strong>Firebase Firestore</strong> strictly to store and serve shared public Pakistan Daily Rashan market prices (never your personal financial records), optional <strong>Firebase Authentication</strong> restricted to verified website owners, and <strong>Vercel Web Analytics</strong> to collect privacy-friendly aggregate website usage and performance metrics (without cross-site advertising tracking or access to your LocalStorage financial records).
               </p>
             </section>
 
             <section className="space-y-1">
-              <h2 className="font-bold text-[#087A43]">5. No Cloud Financial Data Storage</h2>
+              <h2 className="font-bold text-[#087A43]">5. No Cloud Storage of Personal Financial Records</h2>
               <p className="text-[#777777]">
-                We do not upload, synchronize, or back up your financial ledger records to any cloud database or remote server operated by Apna Hisab Plus. Standard web hosting providers, however, may process routine technical request metadata (such as IP address, browser type, and request timestamp) required to serve static website files securely.
+                We do not upload, synchronize, or back up your personal financial ledger records to any cloud database or remote server. Standard hosting infrastructure, API providers, and Vercel Web Analytics process routine technical request and aggregate usage metadata required to deliver static files, market rates, and service reliability.
               </p>
             </section>
 
             <section className="space-y-1">
               <h2 className="font-bold text-[#087A43]">6. No Collection of Unnecessary Personal Information</h2>
               <p className="text-[#777777]">
-                You are never required to enter your name, email address, phone number, home address, identity number, or bank account details. Any optional display preferences you choose to fill in on the Profile page (such as a display name or shop name) remain strictly in your device&apos;s LocalStorage.
+                Visitors are never required to enter their name, email address, phone number, home address, identity number, or bank account details. Any optional display preferences you choose to fill in on the Profile page (such as a display name or shop name) remain strictly in your device&apos;s LocalStorage.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-bold text-[#087A43]">7. Third-Party External Services &amp; Public APIs</h2>
+              <h2 className="font-bold text-[#087A43]">7. Third-Party Services, Firebase &amp; Market-Rate APIs</h2>
               <p className="text-[#777777]">
-                To provide optional live market rates, fonts, and user-initiated sharing, your browser makes direct HTTPS requests to the external services listed below. Each service technically receives standard HTTP request data (such as your IP address, user agent, and requested URL). None of the market-rate, geolocation, or font services receive your personal financial records, balances, transactions, income, expenses, or savings entries.
+                To load live market prices, currency rates, Daily Rashan data, aggregate website analytics, fonts, and user-initiated sharing, the website communicates with the services below. None of these services receive your personal financial records, balances, transactions, income, expenses, or savings entries.
               </p>
               <ul className="list-disc ps-5 space-y-1.5 text-xs text-[#777777]">
                 <li>
-                  <strong>OGRA (ogra.org.pk):</strong> Official Pakistan Petrol (MS) and High Speed Diesel (HSD) notification rates and PDF links. Financial records sent: <strong>No</strong>.
+                  <strong>Firebase Firestore &amp; Firebase Auth (Google):</strong> Reads public Pakistan Daily Rashan rates and supports optional Google Sign-In strictly for verified website owners. Personal financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>PSO (psopk.com):</strong> Official Hi-Octane and Kerosene (SKO) fuel prices. Financial records sent: <strong>No</strong>.
+                  <strong>Vercel Web Analytics:</strong> Collects aggregate website traffic and performance metrics without advertisements. Personal financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>PBS (pbs.gov.pk) &amp; AMIS Punjab (amis.pk):</strong> Official retail and mandi commodity prices. Financial records sent: <strong>No</strong>.
+                  <strong>Live Market-Rate Endpoint (<code>/api/rates</code> &amp; external feeds):</strong> Fetches OGRA Petrol/Diesel notification PDFs (<code>ogra.org.pk</code>) and market/FX/gold benchmarks (including SBP, APGJSA-attributed, and international XAU spot references via <code>investify.pk</code> mirrors when direct feeds are unavailable). Personal financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>State Bank of Pakistan (sbp.org.pk):</strong> Official Mark-to-Market USD/PKR exchange rate reference. Financial records sent: <strong>No</strong>.
+                  <strong>Currency &amp; Spot History APIs (<code>cdn.jsdelivr.net</code>, <code>open.er-api.com</code>):</strong> Fetches live international mid-market FX rates and 30-day historical USD/XAU spot series. Personal financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>All Pakistan Gems and Jewellers Sarafa Association (APGJSA):</strong> Announced daily 24K and 22K gold rates per tola. Financial records sent: <strong>No</strong>.
+                  <strong>PSO, PBS, AMIS Punjab &amp; Commissioner Karachi Feeds:</strong> Official retail, tariff, and mandi rate sources reflected in Pakistan market rate snapshots. Personal financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>ipwho.is &amp; GeoJS (ipwho.is, get.geojs.io):</strong> First-visit approximate IP-based country detection (no GPS). Financial records sent: <strong>No</strong>.
+                  <strong>ipwho.is &amp; GeoJS (ipwho.is, get.geojs.io):</strong> First-visit approximate IP-based country detection (no GPS). Personal financial records sent: <strong>No</strong>.
                 </li>
                 <li>
-                  <strong>Google Fonts:</strong> Loads display fonts for UI readability. Financial records sent: <strong>No</strong>.
+                  <strong>Google Fonts:</strong> Loads display fonts for UI readability. Personal financial records sent: <strong>No</strong>.
                 </li>
                 <li>
                   <strong>WhatsApp Share Links (wa.me):</strong> Opened strictly when you tap a share button.

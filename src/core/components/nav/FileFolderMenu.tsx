@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   BarChart3,
   Briefcase,
-  ChevronDown,
   HelpCircle,
   Info,
   Landmark,
   LayoutDashboard,
+  MessageCircle,
   Settings,
   TrendingUp,
   Wallet,
@@ -18,7 +18,6 @@ import type {
   RouteId,
   SavingsGoal,
 } from '../../types/types';
-import { NAVIGATION_FOLDERS } from '../../config/navigation';
 import { getRoutePath } from '../../config/seoRoutes';
 import { ApnaHisabLogo } from '../ApnaHisabLogo';
 
@@ -70,8 +69,6 @@ const MONEY_MANAGEMENT_ROUTES = new Set<RouteId>([
   'my_maps',
 ]);
 
-const BUSINESS_FOLDER = NAVIGATION_FOLDERS.find((folder) => folder.id === 'business');
-
 const TOP_LEVEL_ITEMS: TopLevelNavItem[] = [
   {
     id: 'dashboard',
@@ -106,6 +103,22 @@ const TOP_LEVEL_ITEMS: TopLevelNavItem[] = [
     matches: (route) => MONEY_MANAGEMENT_ROUTES.has(route),
   },
   {
+    id: 'business_hisab',
+    route: 'business',
+    labelEn: 'Business Hisab',
+    labelUr: 'بزنس حساب',
+    icon: Briefcase,
+    matches: (route) => route === 'business' || route.startsWith('business_'),
+  },
+  {
+    id: 'whatsapp_share',
+    route: 'profile_share_rates',
+    labelEn: 'WhatsApp',
+    labelUr: 'واٹس ایپ',
+    icon: MessageCircle,
+    matches: (route) => route === 'profile_share_rates',
+  },
+  {
     id: 'reports_account',
     route: 'insights',
     labelEn: 'Reports & Account',
@@ -126,7 +139,8 @@ const TOP_LEVEL_ITEMS: TopLevelNavItem[] = [
       route === 'profile' ||
       (route.startsWith('profile_') &&
         route !== 'profile_contact' &&
-        route !== 'profile_about'),
+        route !== 'profile_about' &&
+        route !== 'profile_share_rates'),
   },
   {
     id: 'help_support',
@@ -151,26 +165,11 @@ export function FileFolderMenu({
   activeRoute,
   settings,
   focusProfileToken,
-  isOwner = false,
   onClose,
   onNavigate,
 }: FileFolderMenuProps) {
   const isUr = settings.language === 'ur';
   const profileLinkRef = useRef<HTMLAnchorElement>(null);
-  const isBusinessRoute = activeRoute === 'business' || activeRoute.startsWith('business_');
-  const [businessExpanded, setBusinessExpanded] = useState<boolean>(isBusinessRoute);
-
-  useEffect(() => {
-    if (isBusinessRoute) {
-      setBusinessExpanded(true);
-    }
-  }, [isBusinessRoute]);
-
-  const visibleBusinessItems = (BUSINESS_FOLDER?.children ?? []).filter(
-    (item) =>
-      (!item.pakistanOnly || settings.country === 'PK') &&
-      (!item.ownerOnly || Boolean(isOwner))
-  );
 
   // Close on Escape key
   useEffect(() => {
@@ -248,7 +247,7 @@ export function FileFolderMenu({
           </button>
         </div>
 
-        {/* Navigation Menu Items + Restored Business Hisab Folder */}
+        {/* Navigation Menu Items + Direct Business Entry + WhatsApp Folder */}
         <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3.5">
           <nav aria-label={isUr ? 'مرکزی مینو' : 'Main menu'}>
             <ul className="space-y-1.5">
@@ -289,80 +288,6 @@ export function FileFolderMenu({
                         />
                       )}
                     </a>
-
-                    {item.id === 'money_management' && visibleBusinessItems.length > 0 && (
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setBusinessExpanded((prev) => !prev)}
-                          aria-expanded={businessExpanded}
-                          aria-controls="business-hisab-submenu"
-                          className={`group w-full flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer ${
-                            isBusinessRoute
-                              ? 'bg-[#E6F4EC] border-[#0B7A43]/25 text-[#0B7A43] font-bold shadow-[0_1px_2px_rgba(11,122,67,0.08)]'
-                              : 'bg-white/90 border-[#ECE3D4] text-[#171717] hover:bg-white hover:border-[#0B7A43]/30 font-semibold'
-                          }`}
-                        >
-                          <span
-                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                              isBusinessRoute
-                                ? 'bg-[#0B7A43] text-white'
-                                : 'bg-[#FFF3E6] text-[#F97316] group-hover:bg-[#E6F4EC] group-hover:text-[#0B7A43]'
-                            }`}
-                          >
-                            <Briefcase className="w-[18px] h-[18px]" strokeWidth={2.1} />
-                          </span>
-                          <span className="truncate flex-1 text-[14px] leading-snug text-start">
-                            {isUr ? 'بزنس حساب' : 'Business Hisab'}
-                          </span>
-                          <ChevronDown
-                            aria-hidden="true"
-                            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                              businessExpanded ? 'rotate-180' : ''
-                            } ${isBusinessRoute ? 'text-[#0B7A43]' : 'text-[#6B7280]'}`}
-                          />
-                        </button>
-
-                        {businessExpanded && (
-                          <ul
-                            id="business-hisab-submenu"
-                            className="mt-1.5 ms-4 ps-3 border-s-2 border-[#0B7A43]/20 space-y-1"
-                          >
-                            {visibleBusinessItems.map((child) => {
-                              const ChildIcon = child.icon;
-                              const childActive = activeRoute === child.route;
-                              return (
-                                <li key={child.route}>
-                                  <a
-                                    href={getRoutePath(child.route)}
-                                    onClick={(e) => handleLinkClick(e, child.route)}
-                                    aria-current={childActive ? 'page' : undefined}
-                                    className={`group flex items-center gap-2.5 min-h-[42px] px-3 py-2 rounded-xl border transition-colors ${
-                                      childActive
-                                        ? 'bg-[#E6F4EC] border-[#0B7A43]/25 text-[#0B7A43] font-bold shadow-[0_1px_2px_rgba(11,122,67,0.06)]'
-                                        : 'bg-white/80 border-[#ECE3D4] text-[#171717] hover:bg-white hover:border-[#0B7A43]/30 font-medium'
-                                    }`}
-                                  >
-                                    <span
-                                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                                        childActive
-                                          ? 'bg-[#0B7A43] text-white'
-                                          : 'bg-[#FFF3E6] text-[#F97316] group-hover:bg-[#E6F4EC] group-hover:text-[#0B7A43]'
-                                      }`}
-                                    >
-                                      <ChildIcon className="w-4 h-4" strokeWidth={2.1} />
-                                    </span>
-                                    <span className="truncate flex-1 text-[13px] leading-snug text-start">
-                                      {isUr ? child.labelUr : child.labelEn}
-                                    </span>
-                                  </a>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )}
-                      </div>
-                    )}
                   </li>
                 );
               })}

@@ -7,6 +7,7 @@ interface FolderDirectoryViewProps {
   route: 'rates_folder' | 'hajj_umrah_folder' | 'saving_folder';
   settings: AppSettings;
   isOwner?: boolean;
+  onBack?: () => void;
   onNavigate: (route: RouteId) => void;
 }
 
@@ -18,6 +19,7 @@ export function FolderDirectoryView({
   route,
   settings,
   isOwner = false,
+  onBack,
   onNavigate,
 }: FolderDirectoryViewProps) {
   const isUr = settings.language === 'ur';
@@ -38,20 +40,29 @@ export function FolderDirectoryView({
 
   return (
     <div className="space-y-4 pt-3">
-      {/* Breadcrumb + Back */}
-      <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-        <a
-          href={getRoutePath('home')}
-          onClick={(e) => handleLinkClick(e, 'home')}
-          className="inline-flex items-center gap-1 text-[#1E7A4C] font-semibold hover:underline"
+      {/* Header Row with Standard Back Button + Folder Title */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => (onBack ? onBack() : onNavigate('home'))}
+          className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer shrink-0"
+          aria-label={isUr ? 'واپس' : 'Back'}
         >
-          <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
-          <span>{isUr ? 'ڈیش بورڈ' : 'Dashboard'}</span>
-        </a>
-        <span>/</span>
-        <span className="font-semibold text-[#171717] truncate">
-          {isUr ? folder.labelUr : folder.labelEn}
-        </span>
+          <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+        </button>
+        <div className="flex items-center gap-1.5 text-xs text-[#6B7280] min-w-0">
+          <a
+            href={getRoutePath('home')}
+            onClick={(e) => handleLinkClick(e, 'home')}
+            className="text-[#1E7A4C] font-semibold hover:underline shrink-0"
+          >
+            {isUr ? 'ڈیش بورڈ' : 'Dashboard'}
+          </a>
+          <span>/</span>
+          <span className="font-semibold text-[#171717] truncate">
+            {isUr ? folder.labelUr : folder.labelEn}
+          </span>
+        </div>
       </div>
 
       {/* Folder Header Card */}

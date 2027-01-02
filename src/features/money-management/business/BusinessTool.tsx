@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownLeft,
+  ArrowLeft,
   ArrowUpRight,
   Briefcase,
   Coins,
@@ -34,6 +35,8 @@ interface BusinessToolProps {
   entries: BusinessEntry[];
   loans: BusinessLoan[];
   initialSubPage?: BusinessSubPage;
+  onBack?: () => void;
+  onSubPageBack?: () => void;
   onSubPageChange?: (sub: BusinessSubPage) => void;
   onSaveBusinessProfile: (bp: BusinessProfile) => void;
   onSaveEntry: (entry: BusinessEntry) => void;
@@ -52,6 +55,8 @@ export function BusinessTool({
   entries,
   loans,
   initialSubPage = 'hub',
+  onBack,
+  onSubPageBack,
   onSubPageChange,
   onSaveBusinessProfile,
   onSaveEntry,
@@ -74,6 +79,14 @@ export function BusinessTool({
   const changeSubPage = (next: BusinessSubPage) => {
     setSubPage(next);
     onSubPageChange?.(next);
+  };
+
+  const handleSubViewBack = () => {
+    if (onSubPageBack) {
+      onSubPageBack();
+    } else {
+      changeSubPage('hub');
+    }
   };
   const [editingShop, setEditingShop] = useState(false);
   const [shopName, setShopName] = useState(businessProfile.shopName);
@@ -182,7 +195,7 @@ export function BusinessTool({
           lang={settings.language}
           hideBalances={settings.hideBalances}
           initialPeriod={period}
-          onBack={() => changeSubPage('hub')}
+          onBack={handleSubViewBack}
           onAdd={() => setEntryModal({ open: true, kind: 'earning', editing: null })}
           onEdit={(entry) => setEntryModal({ open: true, kind: 'earning', editing: entry })}
           onDelete={onDeleteEntry}
@@ -202,7 +215,7 @@ export function BusinessTool({
           lang={settings.language}
           hideBalances={settings.hideBalances}
           initialPeriod={period}
-          onBack={() => changeSubPage('hub')}
+          onBack={handleSubViewBack}
           onAdd={() => setEntryModal({ open: true, kind: 'expense', editing: null })}
           onEdit={(entry) => setEntryModal({ open: true, kind: 'expense', editing: entry })}
           onDelete={onDeleteEntry}
@@ -221,7 +234,7 @@ export function BusinessTool({
           lang={settings.language}
           hideBalances={settings.hideBalances}
           initialPeriod={period}
-          onBack={() => changeSubPage('hub')}
+          onBack={handleSubViewBack}
         />
         {renderModals()}
       </>
@@ -237,7 +250,7 @@ export function BusinessTool({
           currency={settings.currency}
           lang={settings.language}
           hideBalances={settings.hideBalances}
-          onBack={() => changeSubPage('hub')}
+          onBack={handleSubViewBack}
           onAddLoan={() => setLoanModal({ open: true, direction: 'given', editing: null })}
           onEditLoan={(loan) => setLoanModal({ open: true, direction: 'given', editing: loan })}
           onDeleteLoan={onDeleteLoan}
@@ -258,7 +271,7 @@ export function BusinessTool({
           currency={settings.currency}
           lang={settings.language}
           hideBalances={settings.hideBalances}
-          onBack={() => changeSubPage('hub')}
+          onBack={handleSubViewBack}
           onAddLoan={() => setLoanModal({ open: true, direction: 'taken', editing: null })}
           onEditLoan={(loan) => setLoanModal({ open: true, direction: 'taken', editing: loan })}
           onDeleteLoan={onDeleteLoan}
@@ -281,7 +294,7 @@ export function BusinessTool({
           period={period}
           lang={settings.language}
           hideBalances={settings.hideBalances}
-          onBack={() => changeSubPage('hub')}
+          onBack={handleSubViewBack}
           onSaveOpeningCash={handleSaveOpeningCash}
         />
         {renderModals()}
@@ -396,6 +409,26 @@ export function BusinessTool({
 
   return (
     <div className="space-y-4">
+      {onBack && (
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer shrink-0"
+            aria-label={isUr ? 'واپس' : 'Back'}
+          >
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-bold text-[#171717] truncate">
+              {isUr ? 'کاروباری حساب' : 'Business Hisab'}
+            </h2>
+            <p className="text-xs text-[#777777] truncate">
+              {isUr ? 'دکان کا کھاتہ اور کیش لیجر' : 'Shop Account & Cash Ledger'}
+            </p>
+          </div>
+        </div>
+      )}
       {/* 1. Green Rounded Business Header + Four Filter Buttons */}
       <section className="bg-[#086B3C] text-white rounded-3xl p-4 sm:p-5 space-y-4">
         <div className="flex items-start justify-between gap-2">

@@ -1,6 +1,7 @@
 node_modules/
 build/
 dist/
+dev-dist/
 coverage/
 .DS_Store
 *.log
@@ -9,5 +10,4 @@ coverage/
 .vite/
 *.local
 *.zip
-!public/apna-hisab-plus-website.zip
 eng.traineddata

@@ -131,7 +131,7 @@ const EN_UI: OnboardingUIStrings = {
         'Zakat, Fitrana, Qurbani, Sadqa, and Hajj/Umrah planning calculators.',
         'My Maps interactive saving grids and flexible savings goals.',
       ],
-      note: 'No login, no ads, no cloud database. Export manual JSON backups regularly from Profile & Settings to protect your data.',
+      note: 'Ad-free with no visitor login required. Personal financial records stay in your browser LocalStorage, while public market rates use external APIs and Firestore. Export JSON backups regularly from Profile & Settings.',
     },
   ],
 };

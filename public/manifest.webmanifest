@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Apna Hisab Plus",
   "short_name": "Apna Hisab",
   "description": "Check today Gold, Petrol, Dollar, Diesel, and Rashan rates in Pakistan and manage your Ghar, Business, Saving, Hajj and Zakat hisab.",
@@ -12,10 +13,22 @@
   "background_color": "#FFF8F0",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

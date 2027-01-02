@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Briefcase,
   ChevronRight,
   Coins,
@@ -82,6 +83,7 @@ interface GoalsMapViewProps {
   businessEntries: BusinessEntry[];
   businessLoans: BusinessLoan[];
   businessProfile: BusinessProfile;
+  onBack?: () => void;
   onNavigate: (route: RouteId) => void;
   onOpenGoal: (goalId: string) => void;
   onToggleHideBalances: () => void;
@@ -109,6 +111,7 @@ export function GoalsMapView({
   businessEntries,
   businessLoans,
   businessProfile,
+  onBack,
   onNavigate,
   onOpenGoal,
   onToggleHideBalances,
@@ -160,6 +163,26 @@ export function GoalsMapView({
 
   return (
     <div className="space-y-4">
+      {onBack && (
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer shrink-0"
+            aria-label={t.back}
+          >
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <div className="min-w-0">
+            <p className="text-lg sm:text-xl font-bold text-[#171717] truncate">
+              {isUr ? 'اہداف ڈیش بورڈ' : 'Goals Dashboard'}
+            </p>
+            <p className="text-xs text-[#777777] truncate">
+              {t.mapSubtitle}
+            </p>
+          </div>
+        </div>
+      )}
       {/* Goals Dashboard — compact height, exact same width, colors & horizontal layout */}
       <section
         aria-label={isUr ? 'اہداف ڈیش بورڈ' : 'Goals Dashboard'}

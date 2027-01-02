@@ -31,6 +31,7 @@ interface InsightsViewProps {
   savingsEntries: SavingsEntry[];
   transactions: Transaction[];
   section?: InsightsSection;
+  onBack?: () => void;
   onNavigate?: (route: RouteId) => void;
 }
 
@@ -57,6 +58,7 @@ export function InsightsView({
   savingsEntries,
   transactions,
   section = 'overview',
+  onBack,
   onNavigate,
 }: InsightsViewProps) {
   const t = getTranslations(settings.language);
@@ -180,10 +182,18 @@ export function InsightsView({
 
   const renderBackToInsights = (titleEn: string, titleUr: string, subtitleEn: string, subtitleUr: string) => (
     <div className="flex items-center gap-3">
-      {onNavigate && (
+      {(onBack || onNavigate) && (
         <a
           href={getRoutePath('insights')}
-          onClick={(e) => handleLink(e, 'insights')}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            if (onBack) {
+              onBack();
+            } else {
+              onNavigate?.('insights');
+            }
+          }}
           className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC]"
           aria-label={t.back}
         >
@@ -572,10 +582,20 @@ export function InsightsView({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[42px] min-w-[42px] rounded-xl bg-white border border-[#C4E2D2] flex items-center justify-center text-[#087A43] hover:bg-[#E8F5EC] cursor-pointer shrink-0"
+            aria-label={t.back}
+          >
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+        )}
         <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] border border-[#C4E2D2] flex items-center justify-center text-[#087A43] shrink-0">
           <BarChart3 className="w-5 h-5" strokeWidth={2} />
         </div>
-        <div>
+        <div className="min-w-0">
           <h1 className="text-xl font-bold text-[#171717]">{t.insightsTitle}</h1>
           <p className="text-sm text-[#777777] mt-0.5">{t.insightsSubtitle}</p>
         </div>

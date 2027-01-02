@@ -153,7 +153,6 @@ const CATEGORY_MAP = Object.fromEntries(CATEGORY_META.map((c) => [c.id, c])) as 
 
 export function DailyRashanTool({
   settings,
-  rates,
   onRefreshRates,
   onBack,
   onToggleLanguage,
@@ -401,8 +400,21 @@ export function DailyRashanTool({
   const openCategoryList = (category: RashanCategoryId | 'all') => {
     if (activeTab !== 'rates' || activeCategory !== category) {
       try {
+        const prevState =
+          typeof window.history.state === 'object' && window.history.state !== null
+            ? (window.history.state as Record<string, unknown>)
+            : {};
+        const prevAhp =
+          prevState.__ahp && typeof prevState.__ahp === 'object'
+            ? (prevState.__ahp as { depth?: number; route?: string; goalId?: string })
+            : null;
         window.history.pushState(
-          { rashanTab: 'rates', rashanCategory: category },
+          {
+            ...prevState,
+            ...(prevAhp ? { __ahp: { ...prevAhp, depth: (prevAhp.depth ?? 0) + 1 } } : {}),
+            rashanTab: 'rates',
+            rashanCategory: category,
+          },
           '',
           window.location.href
         );
@@ -680,22 +692,29 @@ export function DailyRashanTool({
       <header className="bg-gradient-to-b from-[#0E9144] via-[#0D863F] to-[#0A7738] text-white -mx-3 px-3.5 pt-3 pb-3.5 shadow-sm">
         {/* Top Row: Logo + App Name + Selected City | Refresh + Language + Menu */}
         <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-2 min-w-0 text-start cursor-pointer group"
-            title="Back to Apna Hisab Plus Home"
-          >
-            <ApnaHisabLogo size={34} inverted />
-            <div className="min-w-0">
-              <p className="text-[14px] font-extrabold tracking-tight text-white truncate leading-tight">
-                Apna Hisab Plus
-              </p>
-              <p className="text-[10.5px] text-[#E8F5F0] truncate leading-tight">
-                🇵🇰 {selectedCity} · Pakistan
-              </p>
+          <div className="flex items-center gap-2 min-w-0">
+            {activeTab === 'home' && !isSearchingOnHome && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label={settings.language === 'ur' ? 'واپس' : 'Back'}
+                className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+              </button>
+            )}
+            <div className="flex items-center gap-2 min-w-0">
+              <ApnaHisabLogo size={34} inverted />
+              <div className="min-w-0">
+                <p className="text-[14px] font-extrabold tracking-tight text-white truncate leading-tight">
+                  Apna Hisab Plus
+                </p>
+                <p className="text-[10.5px] text-[#E8F5F0] truncate leading-tight">
+                  🇵🇰 {selectedCity} · Pakistan
+                </p>
+              </div>
             </div>
-          </button>
+          </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
